@@ -1,0 +1,227 @@
+/* docs/assets/screendrafts.css
+   Skins the Docsify "vue" theme to match the Screen Drafts site.
+   Tokens come from the app's tailwind.config.ts / global.css. */
+
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap');
+
+:root {
+  --sd-ink: #0d1430;
+  --sd-red: #cb2032;
+  --sd-red-dark: #a8182a;
+  --sd-blue: #1e448b;
+  --sd-light-blue: #88add0;
+  --sd-paper: #fbf7ee;
+  --sd-header-h: 72px;
+
+  /* Docsify theme variables */
+  --theme-color: var(--sd-red);
+  --sidebar-width: 280px;
+  --sidebar-name-color: var(--sd-ink);
+  --link-color: var(--sd-blue);
+  --base-font-size: 16px;
+}
+
+html, body {
+  background: var(--sd-paper);
+  color: var(--sd-ink);
+  font-family: 'Roboto', system-ui, sans-serif;
+  margin: 0;
+}
+
+/* ── Header (mirrors site-header.tsx) ───────────────────────── */
+.sd-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--sd-header-h);
+  box-sizing: border-box;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 24px;
+  background: #fff;
+  border-bottom: 4px solid var(--sd-red);
+}
+.sd-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  min-width: 0;
+}
+.sd-brand img {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.sd-wordmark {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--sd-ink);
+  white-space: nowrap;
+}
+.sd-tagline {
+  display: none;
+  margin-top: 4px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--sd-blue);
+}
+@media (min-width: 1200px) { .sd-tagline { display: block; } }
+
+.sd-header-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-family: 'Oswald', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+}
+.sd-header-links a {
+  color: var(--sd-ink);
+  text-decoration: none;
+  transition: color .15s;
+}
+.sd-header-links a:hover { color: var(--sd-red); }
+.sd-header-links a.sd-cta {
+  background: var(--sd-red);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 4px;
+  letter-spacing: 0.14em;
+}
+.sd-header-links a.sd-cta:hover { background: var(--sd-red-dark); color: #fff; }
+@media (max-width: 600px) {
+  .sd-header { padding: 0 12px; }
+  .sd-wordmark { font-size: 20px; }
+  .sd-header-links a:not(.sd-cta) { display: none; }
+}
+
+/* ── Layout offsets for the fixed header ────────────────────── */
+.sidebar { top: var(--sd-header-h); }
+.content { top: var(--sd-header-h); }
+.sidebar-toggle { z-index: 90; }
+
+/* ── Sidebar (mirrors mobile-nav.tsx) ───────────────────────── */
+.sidebar {
+  background: #fff;
+  border-right: 1px solid rgba(13, 20, 48, 0.1);
+  padding-top: 8px;
+  font-family: 'Roboto', sans-serif;
+}
+.sidebar ul li a {
+  color: var(--sd-ink);
+  font-size: 15px;
+  border-left: 4px solid transparent;
+  padding: 4px 16px;
+  transition: background .15s;
+}
+.sidebar ul li a:hover {
+  background: var(--sd-paper);
+  text-decoration: none;
+}
+.sidebar ul li.active > a {
+  color: var(--sd-ink);
+  font-weight: 500;
+  border-left-color: var(--sd-red);
+  background: var(--sd-paper);
+}
+.sidebar ul li ul { padding-left: 8px; }
+
+/* ── Content ────────────────────────────────────────────────── */
+.markdown-section {
+  max-width: 820px;
+  padding: 32px 32px 64px;
+  color: var(--sd-ink);
+}
+.markdown-section h1,
+.markdown-section h2,
+.markdown-section h3,
+.markdown-section h4 {
+  font-family: 'Oswald', sans-serif;
+  color: var(--sd-ink);
+  letter-spacing: 0.02em;
+}
+.markdown-section h1 {
+  font-weight: 700;
+  text-transform: uppercase;
+  margin: 0 0 1.2rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 4px solid var(--sd-red);
+}
+.markdown-section h2 {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 1.5rem;
+  margin: 2.2rem 0 0.8rem;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+.markdown-section h3 { font-weight: 500; color: var(--sd-blue); }
+
+.markdown-section a {
+  color: var(--sd-blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.markdown-section a:hover { color: var(--sd-red); }
+
+.markdown-section strong { color: var(--sd-ink); }
+
+.markdown-section blockquote {
+  background: #fff;
+  border-left: 4px solid var(--sd-red);
+  color: var(--sd-ink);
+  margin: 1.5em 0;
+  padding: 12px 20px;
+}
+
+.markdown-section code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85em;
+  background: rgba(13, 20, 48, 0.07);
+  color: var(--sd-ink);
+  border-radius: 3px;
+}
+.markdown-section pre {
+  background: var(--sd-ink);
+  border-radius: 6px;
+}
+.markdown-section pre > code {
+  background: transparent;
+  color: var(--sd-paper);
+}
+
+.markdown-section table { border-collapse: collapse; width: 100%; }
+.markdown-section th {
+  background: var(--sd-ink);
+  color: var(--sd-paper);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid var(--sd-ink);
+  padding: 8px 12px;
+}
+.markdown-section td {
+  background: #fff;
+  border: 1px solid rgba(13, 20, 48, 0.12);
+  padding: 8px 12px;
+}
+.markdown-section tr:nth-child(2n) td { background: var(--sd-paper); }
+
+.markdown-section hr { border-top: 1px solid rgba(13, 20, 48, 0.15); }
+
+.markdown-section img { border-radius: 6px; }
+
+/* Home page logo block (README.md) */
+.markdown-section p[align="center"] img { border-radius: 14px; }
+
+@media (max-width: 768px) {
+  .markdown-section { padding: 24px 16px 64px; }
+}

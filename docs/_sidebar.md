@@ -7,6 +7,7 @@
       * [Admin](/getting-started.md#admin)
       * [Drafters](/getting-started.md#drafters)
       * [Patreon](/getting-started.md#patreon)
+* [How a Draft Works](/how-a-draft-works.md)
 * [Drafts](/drafts.md)
    * [Current Draft](/drafts.md#current-draft)
    * [Past Drafts](/drafts.md#past-drafts)
