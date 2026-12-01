@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
 
 RUN apt-get update \
   && apt-get install -y --no-install-recommends libgssapi-krb5-2 \
@@ -12,7 +12,7 @@ EXPOSE 8081
 
 # The SDK stage always runs on the build machine's own CPU ($BUILDPLATFORM).
 # dotnet cross-compiles for the target CPU, so the arm64 image needs no emulation here.
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 ARG BUILD_CONFIGURATION=Release
 ARG TARGETARCH
 WORKDIR /src
