@@ -19,13 +19,17 @@ public sealed partial class DraftPart
       return Result.Failure(DraftPositionErrors.PositionDoesNotBelongToThisGameBoard);
     }
 
+    if (FindParticipant(participant)?.IsPhantom == true)
+    {
+      return Result.Failure(DraftPartErrors.PhantomCannotHoldPosition);
+    }
+
     if (!HasParticipant(participant))
     {
       _draftPartParticipants.Add(DraftPartParticipant.Create(this, participant));
     }
 
     var assignResult = position.AssignParticipant(participant);
-
     if (assignResult.IsFailure)
     {
       return assignResult;

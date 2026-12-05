@@ -22,7 +22,7 @@ import { DrafterPicker } from "../../drafter-teams/drafter-picker";
 import { CampaignResponse, CategoryResponse, SmartEnumResponse } from "@/lib/dto";
 import { formatDraftType } from "@/lib/draft-type-display";
 import { ParticipantsSection } from "./participants-section";
-import { CommunityConfig, CommunitySection, defaultCommunityConfig } from "./community-section";
+import { CommunityConfig, CommunitySection, defaultCommunityConfig, RULE_KIND_VALUE } from "./community-section";
 import { getDefaultPositions, isFixedPositionType, PositionConfig, PositionsEditor } from "./positions-editor";
 import { defaultPredictionConfig, PredictionConfig, PredictionRulesSection } from "./prediction-rules-section";
 import { MovieSearchPicker } from "./movie-search-picker";
@@ -551,11 +551,11 @@ export default function CreateDraftForm({
   const partialParticipantMessage = hasPartialParticipants
     ? partialParticipantParts.length === 1
       ? `${totalParticipants} participant${totalParticipants !== 1 ? "s" : ""} selected, but ` +
-        `Part ${partialParticipantParts[0].partIndex} has ${partialParticipantParts[0].positions.length} position${partialParticipantParts[0].positions.length !== 1 ? "s" : ""} defined. ` +
-        `Select exactly ${partialParticipantParts[0].positions.length}, or clear all participants and add them later.`
+      `Part ${partialParticipantParts[0].partIndex} has ${partialParticipantParts[0].positions.length} position${partialParticipantParts[0].positions.length !== 1 ? "s" : ""} defined. ` +
+      `Select exactly ${partialParticipantParts[0].positions.length}, or clear all participants and add them later.`
       : `${totalParticipants} participant${totalParticipants !== 1 ? "s" : ""} selected, but these parts don't have a matching number of positions: ` +
-        `${partialParticipantParts.map((p) => `Part ${p.partIndex} (${p.positions.length})`).join(", ")}. ` +
-        `Select a matching count, or clear all participants and add them later.`
+      `${partialParticipantParts.map((p) => `Part ${p.partIndex} (${p.positions.length})`).join(", ")}. ` +
+      `Select a matching count, or clear all participants and add them later.`
     : null;
 
   const canSubmit =
@@ -589,7 +589,7 @@ export default function CreateDraftForm({
               filmRules: part.communityConfig.filmRules
                 .filter((r) => r.status !== "removing")
                 .map((r) => ({
-                  ruleKind: r.ruleKind === "BoostersVeto" ? 0 : 1,
+                  ruleKind: RULE_KIND_VALUE[r.ruleKind],
                   targetSlot: r.targetSlot ?? null,
                   tmdbId: r.tmdbId ?? null,
                 })),
@@ -604,12 +604,12 @@ export default function CreateDraftForm({
             totalParticipants === 0 && !isSpeedDraft
               ? []
               : part.positions.map((p) => ({
-                  name: p.name,
-                  picks: p.picks,
-                  hasBonusVeto: p.hasBonusVeto,
-                  hasBonusVetoOverride: p.hasBonusVetoOverride,
-                  hasBonusFungibleToken: p.hasBonusFungibleToken,
-                })),
+                name: p.name,
+                picks: p.picks,
+                hasBonusVeto: p.hasBonusVeto,
+                hasBonusVetoOverride: p.hasBonusVetoOverride,
+                hasBonusFungibleToken: p.hasBonusFungibleToken,
+              })),
         })),
         hosts: hosts.map((h) => ({
           hostPublicId: h.publicId,
@@ -861,7 +861,7 @@ export default function CreateDraftForm({
       <section>
         <h2 className={SECTION_HEADING}>Parts Configuration</h2>
         {!isSpeedDraft && (
-          <div className="mb-6 max-w-[160px]">
+          <div className="mb-6 max-w-40">
             <label className={LABEL}>Number of Parts</label>
             <input
               type="number"
@@ -894,7 +894,7 @@ export default function CreateDraftForm({
 
         {numParts === 1 && !parts[0]?.maxLocked && (
           <div className="space-y-4">
-            <div className="max-w-[160px]">
+            <div className="max-w-40">
               <label className={LABEL}>Max Positions</label>
               <input
                 type="number"
@@ -1141,9 +1141,8 @@ export default function CreateDraftForm({
 
       {isSpeedDraft && (
         <p
-          className={`text-sm font-mono ${
-            speedDraftHasValidRoster ? "text-sd-ink/50" : "text-sd-red"
-          }`}
+          className={`text-sm font-mono ${speedDraftHasValidRoster ? "text-sd-ink/50" : "text-sd-red"
+            }`}
         >
           Speed Drafts need exactly 2 individual drafters (Drafter A / Drafter B) — no teams
           — currently {selectedDrafterIds.size} drafter
@@ -1284,15 +1283,15 @@ export default function CreateDraftForm({
                         prev.map((s, i) =>
                           i === idx
                             ? {
-                                ...s,
-                                subjectKind: nextKind,
-                                // Switching kind invalidates whatever was
-                                // resolved/typed before — Actor/Director
-                                // and Word aren't interchangeable values.
-                                subjectName: "",
-                                subjectImdbId: null,
-                                subjectPhotoUrl: null,
-                              }
+                              ...s,
+                              subjectKind: nextKind,
+                              // Switching kind invalidates whatever was
+                              // resolved/typed before — Actor/Director
+                              // and Word aren't interchangeable values.
+                              subjectName: "",
+                              subjectImdbId: null,
+                              subjectPhotoUrl: null,
+                            }
                             : s
                         )
                       );

@@ -228,6 +228,11 @@ public sealed partial class DraftPart : AggregateRoot<DraftPartId, Guid>
       return Result.Failure(DraftPartErrors.InvalidStatusForTriviaAssignment);
     }
 
+    if (results.Any(r => FindParticipant(r.participant)?.IsPhantom == true))
+    {
+      return Result.Failure(DraftPartErrors.PhantomCannotWinTrivia);
+    }
+
     _triviaResults.Clear();
 
     foreach (var (participant, position, questionsWon) in results)

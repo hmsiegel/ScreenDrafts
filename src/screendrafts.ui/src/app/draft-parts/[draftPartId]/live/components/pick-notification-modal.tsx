@@ -1,10 +1,13 @@
 // app/draft-parts/[draftPartId]/live/components/pick-notification-modal.tsx
-'use client';
+"use client";
 
-import { useEffect, useRef, useState } from 'react';
-import type { CommunityRuleAppliedPayload, GameplayNotification } from '../live-draft-context';
-import { useLiveDraft } from '../live-draft-context';
-import { undoVeto } from '../gameplay-fetchers';
+import { useEffect, useRef, useState } from "react";
+import type {
+  CommunityRuleAppliedPayload,
+  GameplayNotification,
+} from "../live-draft-context";
+import { useLiveDraft } from "../live-draft-context";
+import { undoVeto } from "../gameplay-fetchers";
 
 interface Props {
   notification: GameplayNotification;
@@ -18,19 +21,19 @@ interface Props {
 // ── Honorific name maps ───────────────────────────────────────────────────────
 
 const MOVIE_HONORIFIC_NAMES: Record<number, string> = {
-  0: 'None',
-  1: 'Marquee of Fame',
-  2: 'Hat Trick',
-  3: 'Grand Slam',
-  4: 'High Five',
+  0: "None",
+  1: "Marquee of Fame",
+  2: "Hat Trick",
+  3: "Grand Slam",
+  4: "High Five",
 };
 
 const DRAFTER_HONORIFIC_NAMES: Record<number, string> = {
-  0: 'None',
-  1: 'All-Star',
-  2: 'Hall of Fame',
-  3: 'MVP',
-  4: 'Legend',
+  0: "None",
+  1: "All-Star",
+  2: "Hall of Fame",
+  3: "MVP",
+  4: "Legend",
 };
 
 function movieHonorificName(value: number) {
@@ -64,7 +67,7 @@ export function PickNotificationModal({
   }, [notification, onDismiss]);
 
   async function handleUndoVeto() {
-    if (notification.kind !== 'VetoApplied') return;
+    if (notification.kind !== "VetoApplied") return;
     setUndoing(true);
     try {
       await undoVeto(accessToken, draftPartId, notification.payload.playOrder);
@@ -77,7 +80,8 @@ export function PickNotificationModal({
 
   function nameFor(participantId: string) {
     return (
-      participants.find((p) => p.participantId === participantId)?.participantName ?? participantId
+      participants.find((p) => p.participantId === participantId)
+        ?.participantName ?? participantId
     );
   }
 
@@ -87,8 +91,7 @@ export function PickNotificationModal({
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/70">
       <div className="bg-sd-ink border border-white/20 w-full max-w-md mx-4 p-8 relative">
-
-        {kind === 'PickAdded' && (
+        {kind === "PickAdded" && (
           <>
             <p className="font-oswald text-sd-red text-5xl font-bold mb-1">
               #{payload.boardPosition}
@@ -110,7 +113,7 @@ export function PickNotificationModal({
           </>
         )}
 
-        {kind === 'PickRevealed' && (
+        {kind === "PickRevealed" && (
           <>
             <p className="font-oswald text-sd-red text-5xl font-bold mb-1">
               #{payload.boardPosition}
@@ -132,7 +135,7 @@ export function PickNotificationModal({
           </>
         )}
 
-        {kind === 'VetoApplied' && (
+        {kind === "VetoApplied" && (
           <>
             <p className="font-oswald text-sd-red text-xl font-bold tracking-widest mb-3 uppercase">
               VETOED
@@ -141,7 +144,8 @@ export function PickNotificationModal({
               {payload.movieTitle}
             </h2>
             <p className="text-white/50 font-mono text-xs mb-6">
-              {nameFor(payload.vetoedByParticipantId)} vetoed {nameFor(payload.playedByParticipantId)}&apos;s pick
+              {nameFor(payload.vetoedByParticipantId)} vetoed{" "}
+              {nameFor(payload.playedByParticipantId)}&apos;s pick
             </p>
             {canUndoVeto && (
               <>
@@ -152,7 +156,7 @@ export function PickNotificationModal({
                       disabled={undoing}
                       className="px-4 py-2 bg-sd-red text-white font-oswald text-sm tracking-wider hover:bg-sd-red/80 disabled:opacity-50"
                     >
-                      {undoing ? 'UNDOING…' : 'CONFIRM UNDO'}
+                      {undoing ? "UNDOING…" : "CONFIRM UNDO"}
                     </button>
                     <button
                       onClick={() => setConfirming(false)}
@@ -174,7 +178,7 @@ export function PickNotificationModal({
           </>
         )}
 
-        {kind === 'VetoOverrideApplied' && (
+        {kind === "VetoOverrideApplied" && (
           <>
             <p className="font-oswald text-light-blue text-xl font-bold tracking-widest mb-3 uppercase">
               SAVED
@@ -188,7 +192,7 @@ export function PickNotificationModal({
           </>
         )}
 
-        {kind === 'CommissionerOverrideApplied' && (
+        {kind === "CommissionerOverrideApplied" && (
           <>
             <p className="font-oswald text-sd-red text-xl font-bold tracking-widest mb-3 uppercase">
               COMMISSIONER OVERRIDE
@@ -197,12 +201,13 @@ export function PickNotificationModal({
               {payload.movieTitle}
             </h2>
             <p className="text-white/50 font-mono text-xs">
-              Removed by the commissioners — {nameFor(payload.participantId)} picks again
+              Removed by the commissioners — {nameFor(payload.participantId)}{" "}
+              picks again
             </p>
           </>
         )}
 
-        {kind === 'VetoUndone' && (
+        {kind === "VetoUndone" && (
           <>
             <p className="font-oswald text-white/60 text-xl font-bold tracking-widest mb-3 uppercase">
               VETO REVERSED
@@ -213,7 +218,7 @@ export function PickNotificationModal({
           </>
         )}
 
-        {kind === 'PickUndone' && (
+        {kind === "PickUndone" && (
           <>
             <p className="font-oswald text-white/60 text-xl font-bold tracking-widest mb-3 uppercase">
               PICK REMOVED
@@ -224,44 +229,51 @@ export function PickNotificationModal({
           </>
         )}
 
-        {kind === 'MovieHonorificChanged' && (
+        {kind === "MovieHonorificChanged" && (
           <>
             <p className="font-oswald text-yellow-400 text-xl font-bold tracking-widest mb-3 uppercase">
-              {payload.newAppearanceHonorificValue > payload.previousAppearanceHonorificValue
-                ? 'HONORIFIC EARNED'
-                : 'HONORIFIC REVERTED'}
+              {payload.newAppearanceHonorificValue >
+              payload.previousAppearanceHonorificValue
+                ? "HONORIFIC EARNED"
+                : "HONORIFIC REVERTED"}
             </p>
             <h2 className="font-oswald text-sd-paper text-2xl font-bold mb-2">
               {payload.movieTitle}
             </h2>
             <p className="text-white/50 font-mono text-xs">
-              {movieHonorificName(payload.newAppearanceHonorificValue)} — {payload.appearanceCount} canonical appearance{payload.appearanceCount !== 1 ? 's' : ''}
+              {movieHonorificName(payload.newAppearanceHonorificValue)} —{" "}
+              {payload.appearanceCount} canonical appearance
+              {payload.appearanceCount !== 1 ? "s" : ""}
             </p>
           </>
         )}
 
-        {kind === 'DrafterHonorificChanged' && (
+        {kind === "DrafterHonorificChanged" && (
           <>
             <p className="font-oswald text-yellow-400 text-xl font-bold tracking-widest mb-3 uppercase">
               {payload.newHonorificValue > payload.previousHonorificValue
-                ? 'DRAFTER HONORIFIC EARNED'
-                : 'DRAFTER HONORIFIC REVERTED'}
+                ? "DRAFTER HONORIFIC EARNED"
+                : "DRAFTER HONORIFIC REVERTED"}
             </p>
             <h2 className="font-oswald text-sd-paper text-2xl font-bold mb-2">
               {nameFor(payload.drafterIdValue)}
             </h2>
             <p className="text-white/50 font-mono text-xs">
-              {drafterHonorificName(payload.newHonorificValue)} — {payload.appearanceCount} canonical appearance{payload.appearanceCount !== 1 ? 's' : ''}
+              {drafterHonorificName(payload.newHonorificValue)} —{" "}
+              {payload.appearanceCount} canonical appearance
+              {payload.appearanceCount !== 1 ? "s" : ""}
             </p>
           </>
         )}
 
-        {kind === 'CommunityRuleApplied' && (
+        {kind === "CommunityRuleApplied" && (
           <>
             <p className="font-oswald text-sd-red text-xl font-bold tracking-widest mb-3 uppercase">
               {(payload as CommunityRuleAppliedPayload).ruleKind === 0
-                ? 'BOOSTERS VETO'
-                : "BOOSTERS' PICK"}
+                ? "BOOSTERS VETO"
+                : (payload as CommunityRuleAppliedPayload).ruleKind >= 2
+                  ? "PHANTOM PICK"
+                  : "BOOSTERS' PICK"}
             </p>
             <h2 className="font-oswald text-sd-paper text-2xl font-bold mb-2">
               {(payload as CommunityRuleAppliedPayload).movieTitle}
@@ -269,7 +281,11 @@ export function PickNotificationModal({
             <p className="text-white/50 font-mono text-xs">
               {(payload as CommunityRuleAppliedPayload).ruleKind === 0
                 ? `The Patreon community voted this must land at slot ${(payload as CommunityRuleAppliedPayload).targetSlot} or higher. Auto-vetoed.`
-                : `The Patreon community voted this must be played at slot ${(payload as CommunityRuleAppliedPayload).targetSlot}. Auto-vetoed.`}
+                : (payload as CommunityRuleAppliedPayload).ruleKind === 2
+                  ? `Phantom pick: must land in the top ${(payload as CommunityRuleAppliedPayload).targetSlot}. Auto-vetoed.`
+                  : (payload as CommunityRuleAppliedPayload).ruleKind === 3
+                    ? `Phantom pick: must be played at slot ${(payload as CommunityRuleAppliedPayload).targetSlot}. Auto-vetoed.`
+                    : `The Patreon community voted this must be played at slot ${(payload as CommunityRuleAppliedPayload).targetSlot}. Auto-vetoed.`}
             </p>
           </>
         )}

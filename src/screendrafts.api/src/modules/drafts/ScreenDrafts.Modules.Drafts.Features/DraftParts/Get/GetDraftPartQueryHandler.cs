@@ -142,7 +142,8 @@ internal sealed class GetDraftPartQueryHandler(IDbConnectionFactory dbConnection
           pe.first_name || ' ' || pe.last_name,
           dt.name
         ) AS {nameof(GetDraft.GetDraftPartParticipantResponse.DisplayName)},
-        pe.public_id AS {nameof(GetDraft.GetDraftPartParticipantResponse.PersonPublicId)}
+        pe.public_id AS {nameof(GetDraft.GetDraftPartParticipantResponse.PersonPublicId)},
+        dpp.is_phantom AS {nameof(GetDraft.GetDraftPartParticipantResponse.IsPhantom)}
       FROM drafts.draft_part_participants dpp
       LEFT JOIN drafts.drafters dr
         ON dr.id = dpp.participant_id_value AND dpp.participant_kind_value = 0
@@ -170,7 +171,8 @@ internal sealed class GetDraftPartQueryHandler(IDbConnectionFactory dbConnection
       int FungibleTokensUsed,
       string? ParticipantPublicId,
       string? DisplayName,
-      string? PersonPublicId
+      string? PersonPublicId,
+      bool IsPhantom
     )>(new CommandDefinition(participantSql, new { partId }));
 
     foreach (var r in participantRows)
@@ -195,6 +197,7 @@ internal sealed class GetDraftPartQueryHandler(IDbConnectionFactory dbConnection
           ParticipantPublicId = r.ParticipantPublicId,
           DisplayName = r.DisplayName,
           PersonPublicId = r.PersonPublicId,
+          IsPhantom = r.IsPhantom,
         }
       );
     }

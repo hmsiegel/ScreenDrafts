@@ -36,7 +36,10 @@ public sealed partial class DraftPart
     var rule = result.Value;
     _communityFilmRules.Add(rule);
 
-    EnsureCommunityParticipant();
+    if (!IsPhantomRule(ruleKind))
+    {
+      EnsureCommunityParticipant();
+    }
 
     UpdatedAtUtc = DateTime.UtcNow;
 
@@ -67,6 +70,11 @@ public sealed partial class DraftPart
     }
 
     rule.Update(ruleKind: ruleKind, targetSlot: RequiresTargetSlot(ruleKind) ? targetSlot : null);
+
+    if (!IsPhantomRule(ruleKind))
+    {
+      EnsureCommunityParticipant();
+    }
 
     UpdatedAtUtc = DateTime.UtcNow;
 
@@ -121,6 +129,10 @@ public sealed partial class DraftPart
     || ruleKind == CommunityFilmRuleKind.PhantomTopN
     || ruleKind == CommunityFilmRuleKind.PhantomExactSlot;
 
+  private static bool IsPhantomRule(CommunityFilmRuleKind ruleKind) =>
+    ruleKind == CommunityFilmRuleKind.PhantomTopN
+    || ruleKind == CommunityFilmRuleKind.PhantomExactSlot;
+
   /// <summary>
   /// Checks whether the pick triggers a community film rule auto-veto and,
   /// if so, applies it without spending a veto token.
@@ -173,21 +185,25 @@ public sealed partial class DraftPart
       return Result.Success();
     }
 
-    // AddCommunityFilmRule guarantees this participant exists, but guard
-    // defensively in case of legacy data or direct DB manipulation.
-    var communityDraftPartParticipant = _draftPartParticipants.FirstOrDefault(p =>
-      p.ParticipantIdValue == CommunityParticipants.PatreonMembers.Value
-      && p.ParticipantKindValue == ParticipantKind.Community
-    );
+    DraftPartParticipant? issuer = null;
 
-    if (communityDraftPartParticipant is null)
+    if (IsPhantomRule(rule.RuleKind))
     {
-      return Result.Failure(CommunityFilmRuleErrors.CommunityParticipantNotFound);
+      // The phantom drafter issues the auto-veto, whoever played the film.
+      // Nothing is spent.
+      var phantoms = _draftPartParticipants.Where(p => p.IsPhantom).ToList();
+
+      issuer = phantoms.Count == 1 ? phantoms[0] : null;
+
+      if (issuer is null)
+      {
+        return Result.Failure(CommunityFilmRuleErrors.PhantomIssuerNotResolved);
+      }
     }
 
     var vetoResult = Veto.Create(
       pick: pick,
-      issuedByParticipant: communityDraftPartParticipant,
+      issuedByParticipant: issuer!,
       actedByPublicId: null,
       note: rule.RuleKind switch
       {
@@ -226,8 +242,8 @@ public sealed partial class DraftPart
         draftPartId: Id.Value,
         draftPartPublicId: PublicId,
         tmdbId: pick.Movie.TmdbId,
-        participantId: communityDraftPartParticipant.ParticipantIdValue,
-        participantKind: communityDraftPartParticipant.ParticipantKindValue.Value,
+        participantId: issuer!.ParticipantIdValue,
+        participantKind: issuer.ParticipantKindValue.Value,
         draftId: DraftId.Value,
         draftPublicId: DraftPublicId,
         playOrder: pick.PlayOrder,

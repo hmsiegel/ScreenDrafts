@@ -24,4 +24,5 @@ internal sealed record GetDraftPartParticipantResponse
   public int RolloverFungibleTokens { get; init; }
   public int TriviaFungibleTokens { get; init; }
   public int FungibleTokensUsed { get; init; }
+  public bool IsPhantom { get; init; }
 }

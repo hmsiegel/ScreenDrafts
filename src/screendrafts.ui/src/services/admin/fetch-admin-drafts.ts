@@ -50,6 +50,7 @@ export interface DraftPartParticipant {
   participantPublicId: string | null;
   displayName: string | null;
   personPublicId: string | null;
+  isPhantom?: boolean | null;
 }
 
 export interface DraftPartHost {
@@ -853,6 +854,30 @@ export async function removeParticipantFromDraftPart(
   }
 }
 
+export async function setParticipantPhantom(
+  accessToken: string,
+  draftPartId: string,
+  body: { participantPublicId: string; isPhantom: boolean }
+): Promise<void> {
+  const response = await fetch(
+    `${apiBase}/draft-parts/${encodeURIComponent(draftPartId)}/participants/phantom`,
+    {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ draftPartId, ...body }),
+    }
+  );
+  if (!response.ok) {
+    const text = await response.text().catch(() => response.statusText);
+    throw new Error(
+      `PUT /draft-parts/${draftPartId}/participants/phantom failed (${response.status}): ${text}`
+    );
+  }
+}
+
 export async function clearDraftCampaign(
   accessToken: string,
   draftPublicId: string
@@ -1465,6 +1490,7 @@ export interface GameplayPick {
   wasVetoed: boolean;
   wasVetoOverridden: boolean;
   wasCommissionerOverride: boolean;
+  isPhantomPick?: boolean | null;
   vetoedByName: string | null;
   savedByName: string | null;
   // True when the pick's current veto/override was paid for by a fungible token
@@ -1511,6 +1537,7 @@ export interface GameplayParticipant {
   // draft — see DraftPartGameplay.fungibleTokenName for whether one applies.
   fungibleTokensRemaining: number;
   fungibleTokensRollingIn: number;
+  isPhantom?: boolean | null;
 }
 
 export interface GameplayTriviaResult {
@@ -2130,6 +2157,7 @@ export interface SubDraftGameplayPick {
   wasVetoed: boolean;
   wasVetoOverridden: boolean;
   wasCommissionerOverride: boolean;
+  isPhantomPick?: boolean | null;
   vetoedByName: string | null;
   savedByName: string | null;
 }

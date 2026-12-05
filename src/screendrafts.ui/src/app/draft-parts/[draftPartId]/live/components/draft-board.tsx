@@ -1,8 +1,8 @@
 // app/draft-parts/[draftPartId]/live/components/draft-board.tsx
-'use client';
+"use client";
 
-import { useLiveDraft } from '../live-draft-context';
-import type { GameplayPickResponse } from '@/lib/dto';
+import { useLiveDraft } from "../live-draft-context";
+import type { GameplayPickResponse } from "@/lib/dto";
 
 interface DraftBoardProps {
   activeSlot?: number | null; // highlighted slot (drafter's current turn)
@@ -48,13 +48,15 @@ export function DraftBoard({ activeSlot, renderActions }: DraftBoardProps) {
 
         const displayPick = landedPick ?? vetoedRecentPick;
         const isActive = activeSlot === slot;
-        const isMostRecent = mostRecentPick?.boardPosition === slot && mostRecentPick.playOrder === displayPick?.playOrder;
+        const isMostRecent =
+          mostRecentPick?.boardPosition === slot &&
+          mostRecentPick.playOrder === displayPick?.playOrder;
 
         return (
           <div
             key={slot}
             className={`flex items-center gap-4 px-4 py-3 bg-sd-ink transition-colors ${
-              isActive ? 'ring-1 ring-sd-red ring-inset' : ''
+              isActive ? "ring-1 ring-sd-red ring-inset" : ""
             }`}
           >
             <span className="font-oswald text-sd-red font-bold text-xl w-8 text-right shrink-0">
@@ -69,16 +71,22 @@ export function DraftBoard({ activeSlot, renderActions }: DraftBoardProps) {
                     rel="noopener noreferrer"
                     className={`font-oswald transition-colors truncate block ${
                       displayPick.wasVetoed && !displayPick.wasVetoOverridden
-                        ? 'line-through text-white/30 hover:text-white/50'
-                        : 'text-sd-paper hover:text-light-blue'
+                        ? "line-through text-white/30 hover:text-white/50"
+                        : "text-sd-paper hover:text-light-blue"
                     }`}
                   >
                     {displayPick.movieTitle}
                     {displayPick.movieYear && (
-                      <span className="text-white/40 ml-2 text-sm">({displayPick.movieYear})</span>
+                      <span className="text-white/40 ml-2 text-sm">
+                        ({displayPick.movieYear})
+                      </span>
                     )}
                   </a>
-                  <span className="text-xs text-white/40 font-mono">{displayPick.playedByName}</span>
+                  <span className="text-xs text-white/40 font-mono">
+                    {displayPick.isPhantomPick
+                      ? `Phantom Pick (made by ${displayPick.playedByName})`
+                      : displayPick.playedByName}
+                  </span>
                   {displayPick.wasVetoOverridden && (
                     <span className="ml-2 text-[10px] bg-light-blue/20 text-light-blue px-1.5 py-0.5 font-oswald tracking-wider">
                       SAVED
@@ -96,7 +104,7 @@ export function DraftBoard({ activeSlot, renderActions }: DraftBoardProps) {
               </>
             ) : (
               <span className="text-white/20 text-sm font-mono italic">
-                {isActive ? 'AWAITING PICK…' : '—'}
+                {isActive ? "AWAITING PICK…" : "—"}
               </span>
             )}
           </div>
@@ -106,8 +114,9 @@ export function DraftBoard({ activeSlot, renderActions }: DraftBoardProps) {
   );
 }
 
-function resolveRange(gameplay: ReturnType<typeof useLiveDraft>['gameplay']) {
-  const allSlots = gameplay.draftPositions?.flatMap((p) => p.ownedBoardSlots) ?? [];
+function resolveRange(gameplay: ReturnType<typeof useLiveDraft>["gameplay"]) {
+  const allSlots =
+    gameplay.draftPositions?.flatMap((p) => p.ownedBoardSlots) ?? [];
   if (allSlots.length === 0) return { minPosition: 1, maxPosition: 7 };
   return {
     minPosition: Math.min(...allSlots.filter((s) => s !== undefined)),

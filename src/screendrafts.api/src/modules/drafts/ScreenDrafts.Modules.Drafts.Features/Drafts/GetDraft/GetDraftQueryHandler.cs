@@ -309,7 +309,8 @@ internal sealed class GetDraftQueryHandler(IDbConnectionFactory dbConnectionFact
           pe.first_name || ' ' || pe.last_name,
           dt.name
         ) AS {nameof(GetDraftPartParticipantResponse.DisplayName)},
-        pe.public_id AS {nameof(GetDraftPartParticipantResponse.PersonPublicId)}
+        pe.public_id AS {nameof(GetDraftPartParticipantResponse.PersonPublicId)},
+        dpp.is_phantom AS {nameof(GetDraftPartParticipantResponse.IsPhantom)}
       FROM drafts.draft_part_participants dpp
       LEFT JOIN drafts.drafters dr
         ON dr.id = dpp.participant_id_value
@@ -340,7 +341,8 @@ internal sealed class GetDraftQueryHandler(IDbConnectionFactory dbConnectionFact
       int FungibleTokensUsed,
       string? ParticipantPublicId,
       string? DisplayName,
-      string? PersonPublicId
+      string? PersonPublicId,
+      bool IsPhantom
     )>(new CommandDefinition(participantSql, new { partIds }));
 
     foreach (var r in participantRows)
@@ -369,6 +371,7 @@ internal sealed class GetDraftQueryHandler(IDbConnectionFactory dbConnectionFact
         ParticipantPublicId = r.ParticipantPublicId,
         DisplayName = r.DisplayName,
         PersonPublicId = r.PersonPublicId,
+        IsPhantom = r.IsPhantom,
       };
       part.AddParticipant(participantResponse);
     }
@@ -532,6 +535,7 @@ internal sealed class GetDraftQueryHandler(IDbConnectionFactory dbConnectionFact
       FROM drafts.picks pk
       JOIN drafts.movies m ON m.id = pk.movie_id
       LEFT JOIN drafts.sub_drafts sd ON sd.id = pk.sub_draft_id
+      LEFT JOIN drafts.draft_part_participants pdp ON pdp.id = pk.played_by_participant_id
       WHERE pk.draft_part_id = ANY(@partIds)
       ORDER BY pk.play_order ASC;
       """;

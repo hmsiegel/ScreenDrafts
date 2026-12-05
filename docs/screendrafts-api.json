@@ -14637,6 +14637,9 @@
               "string"
             ],
             "format": "int32"
+          },
+          "isPhantom": {
+            "type": "boolean"
           }
         }
       },

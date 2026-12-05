@@ -109,7 +109,8 @@ internal sealed class GetDraftPartGameplayQueryHandler(
           + dpp.fungible_tokens_rolling_in
           + dpp.awarded_fungible_tokens
           - dpp.fungible_tokens_used)   AS {nameof(ParticipantRow.FungibleTokensRemaining)},
-        dpp.fungible_tokens_rolling_in  AS {nameof(ParticipantRow.FungibleTokensRollingIn)}
+        dpp.fungible_tokens_rolling_in  AS {nameof(ParticipantRow.FungibleTokensRollingIn)},
+        dpp.is_phantom                  AS {nameof(ParticipantRow.IsPhantom)}
       FROM drafts.draft_part_participants dpp
       JOIN drafts.draft_parts dp ON dp.id = dpp.draft_part_id
       LEFT JOIN drafts.drafters dr ON dr.id = dpp.participant_id_value
@@ -624,6 +625,7 @@ internal sealed class GetDraftPartGameplayQueryHandler(
             VetoOverridesRollingIn = p.VetoOverridesRollingIn,
             FungibleTokensRemaining = p.FungibleTokensRemaining,
             FungibleTokensRollingIn = p.FungibleTokensRollingIn,
+            IsPhantom = p.IsPhantom,
           }),
         ],
         Picks =
@@ -746,7 +748,8 @@ internal sealed class GetDraftPartGameplayQueryHandler(
     int VetoesRollingIn,
     int VetoOverridesRollingIn,
     int FungibleTokensRemaining,
-    int FungibleTokensRollingIn
+    int FungibleTokensRollingIn,
+    bool IsPhantom
   );
 
   private sealed record TriviaRow(

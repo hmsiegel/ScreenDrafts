@@ -15774,6 +15774,7 @@ export interface GetDraftPartParticipantResponse {
     rolloverFungibleTokens?: number;
     triviaFungibleTokens?: number;
     fungibleTokensUsed?: number;
+    isPhantom?: boolean;
 
     [key: string]: any;
 }
