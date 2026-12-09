@@ -72,7 +72,7 @@ internal sealed partial class DraftPartStatsDomainEventHandler(
         EXISTS (
           SELECT 1 FROM drafts.commissioner_overrides co WHERE co.pick_id = p.id
         )                                     AS IsCommissionerOverridden,
-        COALESCE(pdp.is_phantom_pick, false)            AS IsPhantomPick
+        COALESCE(pdp.is_phantom, false)            AS IsPhantomPick
       FROM drafts.picks p
       LEFT JOIN drafts.sub_drafts sd ON sd.id = p.sub_draft_id
       LEFT JOIN drafts.draft_part_participants pdp ON pdp.id = p.played_by_participant_id

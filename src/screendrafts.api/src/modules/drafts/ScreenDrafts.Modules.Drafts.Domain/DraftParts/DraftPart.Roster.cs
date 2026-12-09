@@ -10,6 +10,19 @@ public sealed partial class DraftPart
   public int TotalHosts => DraftHosts.Count;
   public int TotalParticipants => Participants.Count;
 
+  /// <summary>
+  /// Drafters and teams that hold a board position. A phantom drafter makes no
+  /// picks and takes no position, so they are excluded.
+  /// </summary>
+  public int PositionHolderCount =>
+    _draftPartParticipants.Count(p =>
+      !p.IsPhantom
+      && (
+        p.ParticipantKindValue == ParticipantKind.Drafter
+        || p.ParticipantKindValue == ParticipantKind.Team
+      )
+    );
+
   public IReadOnlyCollection<DraftHost> DraftHosts => _draftHosts;
   public DraftHost? PrimaryHost => _draftHosts.FirstOrDefault(h => h.Role == HostRole.Primary);
   public IEnumerable<DraftHost> CoHosts => _draftHosts.Where(h => h.Role == HostRole.CoHost);
