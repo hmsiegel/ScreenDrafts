@@ -120,7 +120,7 @@ internal sealed class ExportDraftersWikiQueryHandler(
         m.movie_title                  AS Title,
         m.year                         AS Year,
         (co.id IS NOT NULL)            AS WasCommissionerOverride,
-        COALESCE(sd.is_phantom, FALSE) AS IsPhantomPick
+        COALESCE(dpp.is_phantom, FALSE) AS IsPhantomPick
       FROM drafts.picks pk
       JOIN drafts.movies m                       ON m.id = pk.movie_id
       LEFT JOIN drafts.commissioner_overrides co ON co.pick_id = pk.id
@@ -140,7 +140,7 @@ internal sealed class ExportDraftersWikiQueryHandler(
         v.sequence                    AS Sequence,
         v.issued_by_participant_id    AS IssuedByParticipantRowId,
         v.is_overridden               AS IsOverridden,
-        vo.issued_by_participant_id   AS OverriddenByParticipantRowId
+        vo.issued_by_participant_id   AS OverriddenByParticipantRowId,
         COALESCE(dpp.is_phantom, FALSE) AS IssuedByPhantom
       FROM drafts.vetoes v
       LEFT JOIN drafts.veto_overrides vo ON vo.veto_id = v.id

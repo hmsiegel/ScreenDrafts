@@ -80,7 +80,10 @@ public sealed class GameBoard : Entity<GameBoardId>
 
   public Result AssignDraftPositions(ICollection<DraftPosition> draftPositions)
   {
-    ArgumentNullException.ThrowIfNull(draftPositions);
+    if (draftPositions is null)
+    {
+      return Result.Failure(GameBoardErrors.DraftPositionsMissing);
+    }
 
     var validation = ValidateDraftPositions(draftPositions);
 

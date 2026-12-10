@@ -26,7 +26,7 @@ internal static class QueryDatasetLoader
         (NOT sp.was_commissioner_overridden
           AND NOT (sp.was_vetoed AND NOT sp.was_veto_overridden)) AS Landed,
         (sp.was_vetoed AND NOT sp.was_veto_overridden)            AS VetoStanding,
-        sp.was_commissioner_overridden                            AS CommissionerOverriddena,
+        sp.was_commissioner_overridden                            AS CommissionerOverridden,
         sp.is_phantom_pick                                        AS IsPhantomPick
       FROM scoped_picks sp
       """;
