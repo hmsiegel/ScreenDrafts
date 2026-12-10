@@ -141,8 +141,10 @@ internal sealed class ExportDraftersWikiQueryHandler(
         v.issued_by_participant_id    AS IssuedByParticipantRowId,
         v.is_overridden               AS IsOverridden,
         vo.issued_by_participant_id   AS OverriddenByParticipantRowId
+        COALESCE(dpp.is_phantom, FALSE) AS IssuedByPhantom
       FROM drafts.vetoes v
       LEFT JOIN drafts.veto_overrides vo ON vo.veto_id = v.id
+      LEFT JOIN drafts.draft_part_participants dpp ON dpp.id = v.issued_by_participant_id
       WHERE v.target_pick_id = ANY(@PickIds)
       """,
       new { PickIds = pickIds }
@@ -410,7 +412,7 @@ internal sealed class ExportDraftersWikiQueryHandler(
 
         foreach (var veto in data.IssuedByRow.GetValueOrDefault(participation.ParticipantRowId, []))
         {
-          entries.Add((veto.SubDraftIndex, veto.PlayOrder, VetoBullet(veto, NameOf)));
+          entries.Add((veto.SubDraftIndex, veto.PlayOrder, VetoBullet(veto, NameOf, participation.IsPhantom)));
         }
 
         foreach (var entry in entries.OrderBy(e => e.SubDraft).ThenBy(e => e.PlayOrder))
@@ -476,17 +478,18 @@ internal sealed class ExportDraftersWikiQueryHandler(
     if (WikiText.IsFinallyVetoed(vetoes))
     {
       var prefix = chain.Length > 0 ? chain + " " : string.Empty;
-      return $"* <s>{film}</s> {prefix}vetoed by {WikiText.Link(nameOf(vetoes[^1].IssuedByParticipantRowId))}";
+      return $"* <s>{film}</s> {prefix}vetoed by {WikiText.VetoIssuer(vetoes[^1], nameOf)}";
     }
 
     return chain.Length > 0 ? $"* {film} {chain}" : $"* {film}";
   }
 
-  private static string VetoBullet(IssuedVetoRow veto, Func<Guid?, string> nameOf)
+  private static string VetoBullet(IssuedVetoRow veto, Func<Guid?, string> nameOf, bool issuedAsPhantom)
   {
     var text =
       $"* Vetoed {WikiText.Link(veto.Title)} drafted by {WikiText.Link(nameOf(veto.PickedByParticipantRowId))} "
-      + $"at No. {veto.Position.ToString(CultureInfo.InvariantCulture)}";
+      + $"at No. {veto.Position.ToString(CultureInfo.InvariantCulture)}"
+      + (issuedAsPhantom ? $" ({WikiText.PhantomVetoLabel})" : string.Empty);
 
     return veto.IsOverridden
       ? $"{text} <!-- veto overridden by {nameOf(veto.OverriddenByParticipantRowId)} -->"

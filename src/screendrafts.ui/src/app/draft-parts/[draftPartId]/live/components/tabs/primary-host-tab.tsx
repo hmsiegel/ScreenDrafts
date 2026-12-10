@@ -10,6 +10,7 @@ import { completeDraftPart } from "@/services/drafts/fetch-my-drafts";
 import { refreshHomeData } from "@/app/home-actions";
 import * as signalR from "@microsoft/signalr";
 import { SpeedDraftTabs } from "../speed-draft-tabs";
+import { PickSourcePanel } from "../pick-source-panel";
 
 interface Props {
   accessToken: string;
@@ -366,9 +367,9 @@ function DraftPositionsForm({
                         !draftPositions.some(
                           (otherPos) =>
                             otherPos.positionPublicId !==
-                              pos.positionPublicId &&
+                            pos.positionPublicId &&
                             otherPos.assignedParticipantId?.toString() ===
-                              p.participantId?.toString(),
+                            p.participantId?.toString(),
                         ),
                     )
                     .map((p) => (
@@ -421,6 +422,8 @@ function GameplayView({
   const [acting, setActing] = useState<string | null>(null); // action key in flight
   const [error, setError] = useState<string | null>(null);
   const [counting, setCounting] = useState(false);
+  const [phantomOpen, setPhantomOpen] = useState(false);
+  const [phantomSlot, setPhantomSlot] = useState<number | null>(null);
 
   const totalSlots = draftPositions.flatMap((p) => p.ownedBoardSlots).length;
   const landedPicks = picks.filter(
@@ -438,12 +441,35 @@ function GameplayView({
 
   const communityPickRule = isCommunityTurn
     ? gameplay.communityFilmRules?.find(
-        (r) =>
-          r.ruleKind === 1 && // BoostersPick
-          r.targetSlot != null &&
-          !picks.some((p) => p.boardPosition === r.targetSlot && !p.wasVetoed),
-      )
+      (r) =>
+        r.ruleKind === 1 && // BoostersPick
+        r.targetSlot != null &&
+        !picks.some((p) => p.boardPosition === r.targetSlot && !p.wasVetoed),
+    )
     : null;
+
+  const phantom = gameplay.participants?.find((p) => p.isPhantom) ?? null;
+
+  const landedSlots = new Set(
+    picks
+      .filter((p) => !p.wasCommissionerOverride && (!p.wasVetoed || p.wasVetoOverridden))
+      .map((p) => p.boardPosition),
+  );
+  const openSlots = draftPositions
+    .filter((pos) => !pos.isCommunityPosition)
+    .flatMap((pos) => pos.ownedBoardSlots ?? [])
+    .filter((s) => !landedSlots.has(s))
+    .sort((a, b) => b - a);
+
+  const clockSlot =
+    draftPositions
+      .find((pos) => pos.assignedParticipantId?.toString() === nextExpectedParticipantId)
+      ?.ownedBoardSlots?.slice()
+      .sort((a, b) => b - a)
+      .find((s) => !landedSlots.has(s)) ?? null;
+
+  const effectivePhantomSlot =
+    phantomSlot !== null && openSlots.includes(phantomSlot) ? phantomSlot : clockSlot;
 
   async function handleCountdown() {
     if (!nextExpectedParticipantId || counting) return;
@@ -461,7 +487,7 @@ function GameplayView({
         gameplay.draftId ?? "",
         gameplay.partIndex ?? 0,
       );
-      void refreshHomeData().catch(() => {});
+      void refreshHomeData().catch(() => { });
       await refetch();
     } catch (e) {
       setError(
@@ -661,6 +687,55 @@ function GameplayView({
             >
               ANNOUNCE
             </button>
+          </div>
+        )}
+
+        {phantom && !isCommunityTurn && openSlots.length > 0 && (
+          <div className="mb-4 px-4 py-3 bg-white/5 border border-white/10">
+            <div className="flex items-center justify-between gap-4">
+              <p className="font-oswald text-white text-sm">
+                <span className="text-white/50 text-xs tracking-widest uppercase mr-2">
+                  Phantom Pick
+                </span>
+                <span className="font-bold">{phantom.participantName}</span>
+              </p>
+              <div className="flex items-center gap-3">
+                {phantomOpen && (
+                  <select
+                    value={effectivePhantomSlot ?? ''}
+                    onChange={(e) => setPhantomSlot(Number(e.target.value))}
+                    className="bg-sd-ink border border-white/20 text-sd-paper font-oswald text-xs px-2 py-1"
+                  >
+                    {openSlots.map((s) => (
+                      <option key={s} value={s}>
+                        At No. {s}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <button
+                  onClick={() => setPhantomOpen((o) => !o)}
+                  className="px-3 py-1 border border-white/30 text-white/70 font-oswald text-xs tracking-widest hover:border-white hover:text-white transition-colors"
+                >
+                  {phantomOpen ? 'CLOSE' : 'PLAY PICK'}
+                </button>
+              </div>
+            </div>
+            {phantomOpen && effectivePhantomSlot !== null && (
+              <PickSourcePanel
+                accessToken={accessToken}
+                draftPartId={draftPartId}
+                draftId={gameplay.draftId!}
+                activeSlot={effectivePhantomSlot}
+                callerParticipantId={phantom.participantPublicId ?? ''}
+                callerParticipantKind={phantom.participantKind ?? 0}
+                onPickSubmitted={() => {
+                  setPhantomOpen(false);
+                  setPhantomSlot(null);
+                  void refetch();
+                }}
+              />
+            )}
           </div>
         )}
 

@@ -104,7 +104,7 @@ internal sealed class ExportDraftsWikiQueryHandler(IDbConnectionFactory connecti
         dpp.participant_id_value     AS ParticipantValue,
         dpp.participant_kind_value   AS ParticipantKind,
         COALESCE(pe.display_name, dt.name, @CommunityName) AS DisplayName,
-        COALESCE(sd.is_phantom, FALSE) AS IsPhantom
+        COALESCE(dpp.is_phantom, FALSE) AS IsPhantom
       FROM drafts.draft_part_participants dpp
       LEFT JOIN drafts.drafters dr       ON dr.id = dpp.participant_id_value
                                         AND dpp.participant_kind_value = 0
@@ -144,7 +144,7 @@ internal sealed class ExportDraftsWikiQueryHandler(IDbConnectionFactory connecti
         m.movie_title                  AS Title,
         m.year                         AS Year,
         (co.id IS NOT NULL)            AS WasCommissionerOverride,
-        COALESCE(sd.is_phantom, FALSE) AS IsPhantomPick
+        COALESCE(dpp.is_phantom, FALSE) AS IsPhantomPick
       FROM drafts.picks pk
       JOIN drafts.movies m                       ON m.id = pk.movie_id
       LEFT JOIN drafts.commissioner_overrides co ON co.pick_id = pk.id
@@ -162,10 +162,12 @@ internal sealed class ExportDraftsWikiQueryHandler(IDbConnectionFactory connecti
         v.sequence                    AS Sequence,
         v.issued_by_participant_id    AS IssuedByParticipantRowId,
         v.is_overridden               AS IsOverridden,
-        vo.issued_by_participant_id   AS OverriddenByParticipantRowId
+        vo.issued_by_participant_id   AS OverriddenByParticipantRowId,
+        COALESCE(dpp.is_phantom, FALSE) AS IssuedByPhantom
       FROM drafts.vetoes v
       JOIN drafts.picks pk              ON pk.id = v.target_pick_id
       LEFT JOIN drafts.veto_overrides vo ON vo.veto_id = v.id
+      LEFT JOIN drafts.draft_part_participants dpp ON dpp.id = v.issued_by_participant_id
       WHERE pk.draft_part_id = ANY(@PartIds)
       """,
       new { PartIds = partIds }
@@ -613,7 +615,7 @@ internal sealed class ExportDraftsWikiQueryHandler(IDbConnectionFactory connecti
     if (WikiText.IsFinallyVetoed(vetoes))
     {
       var prefix = chain.Length > 0 ? chain + " " : string.Empty;
-      return $"<s>{core}</s> {prefix}vetoed by {WikiText.Link(nameOf(vetoes[^1].IssuedByParticipantRowId))}";
+      return $"<s>{core}</s> {prefix}vetoed by {WikiText.VetoIssuer(vetoes[^1], nameOf)}";
     }
 
     return chain.Length > 0 ? $"{core} {chain}" : core;
