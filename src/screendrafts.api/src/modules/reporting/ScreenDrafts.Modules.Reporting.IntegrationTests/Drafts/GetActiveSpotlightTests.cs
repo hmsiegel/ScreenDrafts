@@ -179,6 +179,7 @@ public sealed class GetActiveSpotlightTests(ReportingIntegrationTestWebAppFactor
           false,
           false,
           false,
+          false,
           DateTime.UtcNow
         )
       );

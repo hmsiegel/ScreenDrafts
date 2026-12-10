@@ -245,4 +245,29 @@ public static class DraftPartErrors
       code: "DraftPart.SubDraftIndexAlreadyExists",
       description: $"Sub draft with index '{index}' already exists."
     );
+
+  public static readonly SDError OnlyDraftersCanBePhantoms = SDError.Conflict(
+    code: "DraftPart.OnlyDraftersCanBePhantoms",
+    description: "Only drafters can be marked as phantom drafters."
+  );
+
+  public static readonly SDError PhantomCannotBeClearedAfterStart = SDError.Conflict(
+    code: "DraftPart.PhantomCannotBeClearedAfterStart",
+    description: "A phantom mark can only be cleared before the draft part starts."
+  );
+
+  public static readonly SDError PhantomCannotWinTrivia = SDError.Conflict(
+    code: "DraftPart.PhantomCannotWinTrivia",
+    description: "A phantom drafter does not take part in trivia."
+  );
+
+  public static readonly SDError PhantomCannotHoldPosition = SDError.Conflict(
+    code: "DraftPart.PhantomCannotHoldPosition",
+    description: "A phantom drafter cannot be assigned a draft position."
+  );
+
+  public static readonly SDError PhantomCannotPlayPicks = SDError.Conflict(
+    code: "DraftPart.PhantomCannotPlayPicks",
+    description: "A phantom drafter does not make picks."
+  );
 }

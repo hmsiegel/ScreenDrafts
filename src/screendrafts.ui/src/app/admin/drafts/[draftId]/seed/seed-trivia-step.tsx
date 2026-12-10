@@ -39,7 +39,9 @@ interface Props {
 // likely to be silently wrong. Teams keep a row; they have a real public ID.
 export function SeedTriviaStep({ draft, participants, accessToken, onDone }: Props) {
   const eligibleParticipants = participants.filter(
-    (p) => p.participantKindValue.name !== "Community" && p.participantPublicId != null
+    (p) => p.participantKindValue.name !== "Community" &&
+            p.participantPublicId != null &&
+            !p.isPhantom
   );
 
   const [rows, setRows] = useState<TriviaRow[]>(() =>
@@ -73,7 +75,7 @@ export function SeedTriviaStep({ draft, participants, accessToken, onDone }: Pro
       }
       setHydrated(true);
     })();
-     
+
   }, [accessToken, draft.draftPartPublicId]);
 
   function updateRow(idx: number, field: "position" | "questionsWon", value: number | "") {

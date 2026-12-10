@@ -1,5 +1,5 @@
 // app/draft-parts/[draftPartId]/live/live-draft-context.tsx
-'use client';
+"use client";
 
 import {
   createContext,
@@ -8,32 +8,35 @@ import {
   useEffect,
   useRef,
   useState,
-} from 'react';
-import * as signalR from '@microsoft/signalr';
-import { fetchGameplay } from './gameplay-fetchers';
+} from "react";
+import * as signalR from "@microsoft/signalr";
+import { fetchGameplay } from "./gameplay-fetchers";
 import {
   GameplayDraftPositionResponse,
   GameplayParticipantResponse,
   GameplayPickResponse,
   GetDraftPartGameplayResponse,
-} from '@/lib/dto';
-import { deriveHonorificMoments, type HonorificMoment } from './lib/honorifics';
+} from "@/lib/dto";
+import { deriveHonorificMoments, type HonorificMoment } from "./lib/honorifics";
 
 // The community participant (kind 2 / well-known GUID) is intentionally excluded
 // from the gameplay `participants` list, so a normal id→name lookup misses and
 // falls back to the raw GUID. Resolve its display name explicitly.
-export const COMMUNITY_PARTICIPANT_ID = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
+export const COMMUNITY_PARTICIPANT_ID = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
 
 export function resolveParticipantName(
   participants: GameplayParticipantResponse[],
   participantId: string | null | undefined,
   participantKind?: number,
 ): string {
-  if (!participantId) return '';
+  if (!participantId) return "";
   if (participantId === COMMUNITY_PARTICIPANT_ID || participantKind === 2) {
-    return 'Patreon Members';
+    return "Patreon Members";
   }
-  return participants.find((p) => p.participantId === participantId)?.participantName ?? '';
+  return (
+    participants.find((p) => p.participantId === participantId)
+      ?.participantName ?? ""
+  );
 }
 
 // ── SignalR payload shapes ────────────────────────────────────────────────────
@@ -162,7 +165,7 @@ export interface CommunityRuleAppliedPayload {
   movieTitle?: string;
   playOrder: number;
   boardPosition: number;
-  ruleKind: number; // 0 = BoostersVeto, 1 = BoostersPick
+  ruleKind: number; // 0 = BoostersVeto, 1 = BoostersPick, 2 = PhantomTopN, 3 = PhantomExactSlot
   targetSlot: number;
 }
 
@@ -250,16 +253,19 @@ export interface CountdownStartedPayload {
 // ── Notification queue ────────────────────────────────────────────────────────
 
 export type GameplayNotification =
-  | { kind: 'PickAdded'; payload: PickAddedPayload }
-  | { kind: 'PickRevealed'; payload: PickRevealedPayload }
-  | { kind: 'VetoApplied'; payload: VetoAppliedPayload }
-  | { kind: 'VetoOverrideApplied'; payload: VetoOverrideAppliedPayload }
-  | { kind: 'CommissionerOverrideApplied'; payload: CommissionerOverrideAppliedPayload }
-  | { kind: 'VetoUndone'; payload: VetoUndonePayload }
-  | { kind: 'PickUndone'; payload: PickUndonePayload }
-  | { kind: 'MovieHonorificChanged'; payload: MovieHonorificChangedPayload }
-  | { kind: 'DrafterHonorificChanged'; payload: DrafterHonorificChangedPayload }
-  | { kind: 'CommunityRuleApplied'; payload: CommunityRuleAppliedPayload };
+  | { kind: "PickAdded"; payload: PickAddedPayload }
+  | { kind: "PickRevealed"; payload: PickRevealedPayload }
+  | { kind: "VetoApplied"; payload: VetoAppliedPayload }
+  | { kind: "VetoOverrideApplied"; payload: VetoOverrideAppliedPayload }
+  | {
+      kind: "CommissionerOverrideApplied";
+      payload: CommissionerOverrideAppliedPayload;
+    }
+  | { kind: "VetoUndone"; payload: VetoUndonePayload }
+  | { kind: "PickUndone"; payload: PickUndonePayload }
+  | { kind: "MovieHonorificChanged"; payload: MovieHonorificChangedPayload }
+  | { kind: "DrafterHonorificChanged"; payload: DrafterHonorificChangedPayload }
+  | { kind: "CommunityRuleApplied"; payload: CommunityRuleAppliedPayload };
 
 // Signal only — not the event data itself, just "this sub-draft changed,
 // go refetch it." SpeedDraftTabs/SubDraftPanel own the real per-sub-draft
@@ -283,7 +289,13 @@ interface GameplaySubDraftSummary {
 
 interface SubDraftEventSignal {
   subDraftPublicId: string;
-  kind: 'PickAdded' | 'PickRevealed' | 'VetoApplied' | 'SubDraftUpdated' | 'VetoUndone' | 'PickUndone';
+  kind:
+    | "PickAdded"
+    | "PickRevealed"
+    | "VetoApplied"
+    | "SubDraftUpdated"
+    | "VetoUndone"
+    | "PickUndone";
   seq: number;
 }
 
@@ -326,7 +338,8 @@ const LiveDraftContext = createContext<LiveDraftContextValue | null>(null);
 
 export function useLiveDraft() {
   const ctx = useContext(LiveDraftContext);
-  if (!ctx) throw new Error('useLiveDraft must be used within LiveDraftProvider');
+  if (!ctx)
+    throw new Error("useLiveDraft must be used within LiveDraftProvider");
   return ctx;
 }
 
@@ -346,10 +359,14 @@ export function LiveDraftProvider({
   children,
 }: LiveDraftProviderProps) {
   const [gameplay, setGameplay] = useState(initialGameplay);
-  const [participants, setParticipants] = useState(initialGameplay.participants ?? []);
+  const [participants, setParticipants] = useState(
+    initialGameplay.participants ?? [],
+  );
   const [picks, setPicks] = useState(initialGameplay.picks ?? []);
   const [pendingPicks, setPendingPicks] = useState<PickSubmittedPayload[]>([]);
-  const [draftPositions, setDraftPositions] = useState(initialGameplay.draftPositions ?? []);
+  const [draftPositions, setDraftPositions] = useState(
+    initialGameplay.draftPositions ?? [],
+  );
   const [nextExpectedParticipantId, setNextExpectedParticipantId] = useState(
     initialGameplay.nextExpectedParticipantId ?? null,
   );
@@ -357,17 +374,24 @@ export function LiveDraftProvider({
   // It does not change on refetch (the caller doesn't switch roles mid-draft).
   const callerParticipantId = initialGameplay.callerParticipantId ?? null;
   // isPrimaryHost is also stable for the duration of this draft part session.
-  const isPrimaryHost = initialGameplay.currentUserRoles?.isPrimaryHost ?? false;
+  const isPrimaryHost =
+    initialGameplay.currentUserRoles?.isPrimaryHost ?? false;
 
-  const [connectionState, setConnectionState] = useState<signalR.HubConnectionState>(
-    signalR.HubConnectionState.Disconnected,
-  );
+  const [connectionState, setConnectionState] =
+    useState<signalR.HubConnectionState>(
+      signalR.HubConnectionState.Disconnected,
+    );
   const [reconnecting, setReconnecting] = useState(false);
-  const [notification, setNotification] = useState<GameplayNotification | null>(null);
+  const [notification, setNotification] = useState<GameplayNotification | null>(
+    null,
+  );
   const [countdownTarget, setCountdownTarget] = useState<string | null>(null);
-  const [completionSummary, setCompletionSummary] = useState<DraftCompletionSummary | null>(null);
-  const [honorificOverlay, setHonorificOverlay] = useState<HonorificMoment | null>(null);
-  const [lastSubDraftEvent, setLastSubDraftEvent] = useState<SubDraftEventSignal | null>(null);
+  const [completionSummary, setCompletionSummary] =
+    useState<DraftCompletionSummary | null>(null);
+  const [honorificOverlay, setHonorificOverlay] =
+    useState<HonorificMoment | null>(null);
+  const [lastSubDraftEvent, setLastSubDraftEvent] =
+    useState<SubDraftEventSignal | null>(null);
   const subDraftEventSeqRef = useRef(0);
   const notificationQueue = useRef<GameplayNotification[]>([]);
   const showingNotificationRef = useRef(false);
@@ -437,10 +461,10 @@ export function LiveDraftProvider({
   const enqueueHonorificMoments = useCallback((moments: HonorificMoment[]) => {
     if (moments.length === 0) return;
     honorificQueue.current.push(...moments);
-    if (showingHonorificRef.current) return;       // one already up; queue holds the rest
+    if (showingHonorificRef.current) return; // one already up; queue holds the rest
     const next = honorificQueue.current.shift() ?? null;
     showingHonorificRef.current = next !== null;
-    setHonorificOverlay(next);                       // plain value — no updater, no double-invoke
+    setHonorificOverlay(next); // plain value — no updater, no double-invoke
   }, []);
 
   // ── Refetch ───────────────────────────────────────────────────────────────
@@ -465,12 +489,12 @@ export function LiveDraftProvider({
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/draft-parts/${draftPartId}/picks/${playOrder}/reveal`,
         {
-          method: 'POST',
+          method: "POST",
           headers: { Authorization: `Bearer ${accessToken}` },
         },
       );
       if (!res.ok) {
-        console.error('Reveal pick failed', res.status);
+        console.error("Reveal pick failed", res.status);
         return;
       }
       // Optimistically clear from pending — PickRevealed broadcast will add
@@ -494,7 +518,7 @@ export function LiveDraftProvider({
 
     // PickAdded still fires for SpeedDraft (auto-revealed at submission) and
     // is kept for backward compatibility / non-reveal-gated draft types.
-    connection.on('PickAdded', (payload: PickAddedPayload) => {
+    connection.on("PickAdded", (payload: PickAddedPayload) => {
       // Sub-draft picks arrive on this same connection once a sub-draft
       // group is joined (SignalR delivers to every group a connection
       // belongs to, regardless of which one triggered the send) — they
@@ -504,7 +528,7 @@ export function LiveDraftProvider({
         subDraftEventSeqRef.current += 1;
         setLastSubDraftEvent({
           subDraftPublicId: payload.subDraftPublicId,
-          kind: 'PickAdded',
+          kind: "PickAdded",
           seq: subDraftEventSeqRef.current,
         });
         return;
@@ -532,7 +556,7 @@ export function LiveDraftProvider({
         return [...without, newPick];
       });
       applyTokenUpdates(payload.participants);
-      enqueueNotification({ kind: 'PickAdded', payload });
+      enqueueNotification({ kind: "PickAdded", payload });
       setTimeout(() => void refetch(), 300);
     });
 
@@ -540,7 +564,7 @@ export function LiveDraftProvider({
     // Only the primary host's connection is in the host group, so this
     // never fires for drafters or co-hosts.
     connection.on(
-      'PickSubmitted',
+      "PickSubmitted",
       (
         eventDraftPartId: string,
         playOrder: number,
@@ -572,7 +596,7 @@ export function LiveDraftProvider({
     // the board" signal for everyone (drafters, co-hosts, and the host's
     // own board view), replacing PickAdded for every non-SpeedDraft type.
     connection.on(
-      'PickRevealed',
+      "PickRevealed",
       (
         eventDraftPartId: string,
         playOrder: number,
@@ -605,13 +629,15 @@ export function LiveDraftProvider({
           subDraftEventSeqRef.current += 1;
           setLastSubDraftEvent({
             subDraftPublicId,
-            kind: 'PickRevealed',
+            kind: "PickRevealed",
             seq: subDraftEventSeqRef.current,
           });
           return;
         }
 
-        setPendingPicks((prev) => prev.filter((p) => p.playOrder !== payload.playOrder));
+        setPendingPicks((prev) =>
+          prev.filter((p) => p.playOrder !== payload.playOrder),
+        );
         setPicks((prev) => {
           const without = prev.filter((p) => p.playOrder !== payload.playOrder);
           const newPick: GameplayPickResponse = {
@@ -633,12 +659,12 @@ export function LiveDraftProvider({
           };
           return [...without, newPick];
         });
-        enqueueNotification({ kind: 'PickRevealed', payload });
+        enqueueNotification({ kind: "PickRevealed", payload });
         setTimeout(() => void refetch(), 300);
       },
     );
 
-    connection.on('VetoApplied', (payload: VetoAppliedPayload) => {
+    connection.on("VetoApplied", (payload: VetoAppliedPayload) => {
       // Token counts (starting/rolling-in/awarded/used) live on the shared
       // draft-part-level participants list even for sub-draft vetoes — only
       // the pick/board state is sub-draft-scoped. Apply the token update
@@ -650,7 +676,7 @@ export function LiveDraftProvider({
         subDraftEventSeqRef.current += 1;
         setLastSubDraftEvent({
           subDraftPublicId: payload.subDraftPublicId,
-          kind: 'VetoApplied',
+          kind: "VetoApplied",
           seq: subDraftEventSeqRef.current,
         });
         return;
@@ -661,7 +687,7 @@ export function LiveDraftProvider({
           p.playOrder === payload.playOrder ? { ...p, wasVetoed: true } : p,
         ),
       );
-      enqueueNotification({ kind: 'VetoApplied', payload });
+      enqueueNotification({ kind: "VetoApplied", payload });
       setTimeout(() => void refetch(), 300);
     });
 
@@ -671,7 +697,7 @@ export function LiveDraftProvider({
     // feeds the shared signal, so SubDraftPanel's own board/pick detail
     // also refreshes in the same pass.
     connection.on(
-      'SubDraftUpdated',
+      "SubDraftUpdated",
       (payload: {
         draftPartPublicId: string;
         subDraftPublicId: string;
@@ -691,62 +717,69 @@ export function LiveDraftProvider({
 
         setGameplay((prev) => ({
           ...prev,
-          subDrafts: ((prev.subDrafts ?? []) as GameplaySubDraftSummary[]).map((sd) =>
-            sd.publicId === payload.subDraftPublicId
-              ? {
-                  ...sd,
-                  status: payload.status,
-                  subjectKind: payload.subjectKind,
-                  subjectName: payload.subjectName,
-                  subjectImdbId: payload.subjectImdbId,
-                }
-              : sd,
+          subDrafts: ((prev.subDrafts ?? []) as GameplaySubDraftSummary[]).map(
+            (sd) =>
+              sd.publicId === payload.subDraftPublicId
+                ? {
+                    ...sd,
+                    status: payload.status,
+                    subjectKind: payload.subjectKind,
+                    subjectName: payload.subjectName,
+                    subjectImdbId: payload.subjectImdbId,
+                  }
+                : sd,
           ),
         }));
 
         subDraftEventSeqRef.current += 1;
         setLastSubDraftEvent({
           subDraftPublicId: payload.subDraftPublicId,
-          kind: 'SubDraftUpdated',
+          kind: "SubDraftUpdated",
           seq: subDraftEventSeqRef.current,
         });
       },
     );
 
-    connection.on('VetoOverrideApplied', (payload: VetoOverrideAppliedPayload) => {
-      setPicks((prev) =>
-        prev.map((p) =>
-          p.playOrder === payload.playOrder
-            ? { ...p, wasVetoed: false, wasVetoOverridden: true }
-            : p,
-        ),
-      );
-      applyTokenUpdates(payload.participants);
-      enqueueNotification({ kind: 'VetoOverrideApplied', payload });
-      setTimeout(() => void refetch(), 300);
-    });
+    connection.on(
+      "VetoOverrideApplied",
+      (payload: VetoOverrideAppliedPayload) => {
+        setPicks((prev) =>
+          prev.map((p) =>
+            p.playOrder === payload.playOrder
+              ? { ...p, wasVetoed: false, wasVetoOverridden: true }
+              : p,
+          ),
+        );
+        applyTokenUpdates(payload.participants);
+        enqueueNotification({ kind: "VetoOverrideApplied", payload });
+        setTimeout(() => void refetch(), 300);
+      },
+    );
 
-    connection.on('CommissionerOverrideApplied', (payload: CommissionerOverrideAppliedPayload) => {
-      setPicks((prev) =>
-        prev.map((p) =>
-          p.playOrder === payload.playOrder
-            ? { ...p, wasCommissionerOverride: true }
-            : p,
-        ),
-      );
-      applyTokenUpdates(payload.participants);
-      enqueueNotification({ kind: 'CommissionerOverrideApplied', payload });
-      setTimeout(() => void refetch(), 300);
-    });
+    connection.on(
+      "CommissionerOverrideApplied",
+      (payload: CommissionerOverrideAppliedPayload) => {
+        setPicks((prev) =>
+          prev.map((p) =>
+            p.playOrder === payload.playOrder
+              ? { ...p, wasCommissionerOverride: true }
+              : p,
+          ),
+        );
+        applyTokenUpdates(payload.participants);
+        enqueueNotification({ kind: "CommissionerOverrideApplied", payload });
+        setTimeout(() => void refetch(), 300);
+      },
+    );
 
-    connection.on('VetoUndone', (payload: VetoUndonePayload) => {
+    connection.on("VetoUndone", (payload: VetoUndonePayload) => {
       applyTokenUpdates(payload.participants);
 
       if (payload.subDraftPublicId) {
         subDraftEventSeqRef.current += 1;
         setLastSubDraftEvent({
           subDraftPublicId: payload.subDraftPublicId,
-          kind: 'VetoUndone',
+          kind: "VetoUndone",
           seq: subDraftEventSeqRef.current,
         });
       } else {
@@ -759,26 +792,30 @@ export function LiveDraftProvider({
         );
       }
 
-      enqueueNotification({ kind: 'VetoUndone', payload });
+      enqueueNotification({ kind: "VetoUndone", payload });
       setTimeout(() => void refetch(), 300);
     });
 
-    connection.on('PickUndone', (payload: PickUndonePayload) => {
+    connection.on("PickUndone", (payload: PickUndonePayload) => {
       applyTokenUpdates(payload.participants);
 
       if (payload.subDraftPublicId) {
         subDraftEventSeqRef.current += 1;
         setLastSubDraftEvent({
           subDraftPublicId: payload.subDraftPublicId,
-          kind: 'PickUndone',
+          kind: "PickUndone",
           seq: subDraftEventSeqRef.current,
         });
       } else {
-        setPicks((prev) => prev.filter((p) => p.playOrder !== payload.playOrder));
-        setPendingPicks((prev) => prev.filter((p) => p.playOrder !== payload.playOrder));
+        setPicks((prev) =>
+          prev.filter((p) => p.playOrder !== payload.playOrder),
+        );
+        setPendingPicks((prev) =>
+          prev.filter((p) => p.playOrder !== payload.playOrder),
+        );
       }
 
-      enqueueNotification({ kind: 'PickUndone', payload });
+      enqueueNotification({ kind: "PickUndone", payload });
       setTimeout(() => void refetch(), 300);
     });
 
@@ -790,7 +827,7 @@ export function LiveDraftProvider({
     // capped at High Five) still announces, because it diffs the bitmask, not just
     // the appearance value. Earned vs reverted is derived per moment.
     connection.on(
-      'MovieHonorificEarned',
+      "MovieHonorificEarned",
       (
         eventDraftPartPublicId: string,
         moviePublicId: string,
@@ -812,7 +849,7 @@ export function LiveDraftProvider({
     );
 
     connection.on(
-      'DrafterHonorificEarned',
+      "DrafterHonorificEarned",
       (
         eventDraftPartPublicId: string,
         drafterIdValue: string,
@@ -827,26 +864,29 @@ export function LiveDraftProvider({
           newHonorificValue,
           appearanceCount,
         };
-        enqueueNotification({ kind: 'DrafterHonorificChanged', payload });
+        enqueueNotification({ kind: "DrafterHonorificChanged", payload });
       },
     );
 
-    connection.on('CommunityRuleApplied', (payload: CommunityRuleAppliedPayload) => {
-      // Mark the pick as vetoed in local state
-      setPicks((prev) =>
-        prev.map((p) =>
-          p.playOrder === payload.playOrder ? { ...p, wasVetoed: true } : p,
-        ),
-      );
-      enqueueNotification({ kind: 'CommunityRuleApplied', payload });
-      setTimeout(() => void refetch(), 300);
-    });
+    connection.on(
+      "CommunityRuleApplied",
+      (payload: CommunityRuleAppliedPayload) => {
+        // Mark the pick as vetoed in local state
+        setPicks((prev) =>
+          prev.map((p) =>
+            p.playOrder === payload.playOrder ? { ...p, wasVetoed: true } : p,
+          ),
+        );
+        enqueueNotification({ kind: "CommunityRuleApplied", payload });
+        setTimeout(() => void refetch(), 300);
+      },
+    );
 
-    connection.on('PositionsSet', () => {
+    connection.on("PositionsSet", () => {
       setTimeout(() => void refetch(), 500);
     });
 
-    connection.on('CountdownStarted', (payload: CountdownStartedPayload) => {
+    connection.on("CountdownStarted", (payload: CountdownStartedPayload) => {
       if (countdownTimerRef.current) {
         clearTimeout(countdownTimerRef.current);
       }
@@ -857,11 +897,11 @@ export function LiveDraftProvider({
       }, 6000);
     });
 
-    connection.on('DraftCompleted', () => {
+    connection.on("DraftCompleted", () => {
       window.location.href = `/drafts/${initialGameplay.draftId}`;
     });
 
-    connection.on('PartCompleted', (summary: DraftCompletionSummary) => {
+    connection.on("PartCompleted", (summary: DraftCompletionSummary) => {
       setCompletionSummary(summary);
     });
 
@@ -899,13 +939,14 @@ export function LiveDraftProvider({
         // Primary hosts join the host group too, so they receive
         // PickSubmitted (pending-pick) notifications before reveal.
         if (isPrimaryHost) {
-          await connection.invoke('JoinDraftPartAsHostAsync', draftPartId);
+          await connection.invoke("JoinDraftPartAsHostAsync", draftPartId);
         } else {
-          await connection.invoke('JoinDraftPartAsync', draftPartId);
+          await connection.invoke("JoinDraftPartAsync", draftPartId);
         }
         setConnectionState(signalR.HubConnectionState.Connected);
       } catch {
-        if (mounted) setConnectionState(signalR.HubConnectionState.Disconnected);
+        if (mounted)
+          setConnectionState(signalR.HubConnectionState.Disconnected);
       }
     }
 
@@ -929,11 +970,22 @@ export function LiveDraftProvider({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftPartId, isPrimaryHost]);
 
-  const sendCountdown = useCallback(async (targetParticipantId: string) => {
-    const connection = connectionRef.current;
-    if (!connection || connection.state !== signalR.HubConnectionState.Connected) return;
-    await connection.invoke('StartCountdownAsync', draftPartId, targetParticipantId);
-  }, [draftPartId]);
+  const sendCountdown = useCallback(
+    async (targetParticipantId: string) => {
+      const connection = connectionRef.current;
+      if (
+        !connection ||
+        connection.state !== signalR.HubConnectionState.Connected
+      )
+        return;
+      await connection.invoke(
+        "StartCountdownAsync",
+        draftPartId,
+        targetParticipantId,
+      );
+    },
+    [draftPartId],
+  );
 
   // Was a silent no-op if the connection wasn't Connected yet, matching
   // sendCountdown's pattern above — fine for a one-off user action someone
@@ -941,24 +993,46 @@ export function LiveDraftProvider({
   // which is often before the SignalR handshake finishes on a fresh page
   // load, and a failed one-shot join was never retried. Waits up to 10s for
   // the connection to come up before attempting the join.
-  const joinSubDraftGroup = useCallback(async (subDraftId: string) => {
-    const deadline = Date.now() + 10000;
-    while (
-      connectionRef.current?.state !== signalR.HubConnectionState.Connected &&
-      Date.now() < deadline
-    ) {
-      await new Promise((r) => setTimeout(r, 300));
-    }
-    const connection = connectionRef.current;
-    if (!connection || connection.state !== signalR.HubConnectionState.Connected) return;
-    await connection.invoke('JoinSubDraftGroupAsync', draftPartId, subDraftId);
-  }, [draftPartId]);
+  const joinSubDraftGroup = useCallback(
+    async (subDraftId: string) => {
+      const deadline = Date.now() + 10000;
+      while (
+        connectionRef.current?.state !== signalR.HubConnectionState.Connected &&
+        Date.now() < deadline
+      ) {
+        await new Promise((r) => setTimeout(r, 300));
+      }
+      const connection = connectionRef.current;
+      if (
+        !connection ||
+        connection.state !== signalR.HubConnectionState.Connected
+      )
+        return;
+      await connection.invoke(
+        "JoinSubDraftGroupAsync",
+        draftPartId,
+        subDraftId,
+      );
+    },
+    [draftPartId],
+  );
 
-  const leaveSubDraftGroup = useCallback(async (subDraftId: string) => {
-    const connection = connectionRef.current;
-    if (!connection || connection.state !== signalR.HubConnectionState.Connected) return;
-    await connection.invoke('LeaveSubDraftGroupAsync', draftPartId, subDraftId);
-  }, [draftPartId]);
+  const leaveSubDraftGroup = useCallback(
+    async (subDraftId: string) => {
+      const connection = connectionRef.current;
+      if (
+        !connection ||
+        connection.state !== signalR.HubConnectionState.Connected
+      )
+        return;
+      await connection.invoke(
+        "LeaveSubDraftGroupAsync",
+        draftPartId,
+        subDraftId,
+      );
+    },
+    [draftPartId],
+  );
 
   const dismissCompletionSummary = useCallback(() => {
     setCompletionSummary(null);

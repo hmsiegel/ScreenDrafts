@@ -53,7 +53,7 @@ public sealed class GameBoard : Entity<GameBoardId>
     return Result.Success(gameBoard);
   }
 
-  public Result AssignDraftPositions(ICollection<DraftPosition> draftPositions)
+  public Result ValidateDraftPositions(ICollection<DraftPosition> draftPositions)
   {
     if (draftPositions is null)
     {
@@ -62,7 +62,7 @@ public sealed class GameBoard : Entity<GameBoardId>
 
     var participantCount = SubDraftId is not null
       ? 2
-      : (DraftPart?.TotalDrafters ?? 0) + (DraftPart?.TotalDrafterTeams ?? 0);
+      : DraftPart?.PositionHolderCount ?? 0;
 
     if (draftPositions.Count == 0 || draftPositions.Count != participantCount)
     {
@@ -73,6 +73,23 @@ public sealed class GameBoard : Entity<GameBoardId>
     if (allPicks.Count != allPicks.Distinct().Count())
     {
       return Result.Failure(GameBoardErrors.DuplicatePickSlots);
+    }
+
+    return Result.Success();
+  }
+
+  public Result AssignDraftPositions(ICollection<DraftPosition> draftPositions)
+  {
+    if (draftPositions is null)
+    {
+      return Result.Failure(GameBoardErrors.DraftPositionsMissing);
+    }
+
+    var validation = ValidateDraftPositions(draftPositions);
+
+    if (validation.IsFailure)
+    {
+      return validation;
     }
 
     foreach (var position in draftPositions)

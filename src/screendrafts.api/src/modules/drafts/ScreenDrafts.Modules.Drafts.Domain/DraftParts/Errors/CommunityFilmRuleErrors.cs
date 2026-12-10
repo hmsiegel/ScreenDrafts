@@ -4,7 +4,7 @@ public static class CommunityFilmRuleErrors
 {
   public static readonly SDError TargetSlotRequired = SDError.Failure(
     code: "CommunityFilmRule.TargetSlotRequired",
-    description: "A target slot is required for a Boosters Pick rule."
+    description: "A target slot is required for this rule kind."
   );
 
   public static readonly SDError NotModifiable = SDError.Conflict(
@@ -34,4 +34,9 @@ public static class CommunityFilmRuleErrors
       code: "CommunityFilmRule.FilmAlreadyAssigned",
       description: $"The film with TMDb ID '{tmdbId}' is already assigned to another community film rule on this draft part."
     );
+
+  public static readonly SDError PhantomIssuerNotResolved = SDError.Conflict(
+    code: "CommunityFilmRule.PhantomIssuerNotResolved",
+    description: "A phantom pick rule fired, but the part does not have exactly one phantom drafter to issue the veto."
+  );
 }

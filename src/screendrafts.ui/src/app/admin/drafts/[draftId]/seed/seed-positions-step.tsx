@@ -160,6 +160,7 @@ export function SeedPositionsStep({ draft, accessToken, onDone }: Props) {
                   .filter(
                     (p) =>
                       p.participantPublicId &&
+                      !p.isPhantom &&
                       !positions.some(
                         (other) =>
                           other.positionPublicId !== pos.positionPublicId &&

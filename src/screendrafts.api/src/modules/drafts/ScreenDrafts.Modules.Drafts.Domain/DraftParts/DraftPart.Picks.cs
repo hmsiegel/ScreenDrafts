@@ -98,6 +98,11 @@ public sealed partial class DraftPart
       return Result.Failure<PickId>(DraftPartErrors.ParticipantNotFound(participantId.Value));
     }
 
+    if (draftPartParticipant.IsPhantom)
+    {
+      return Result.Failure<PickId>(DraftPartErrors.PhantomCannotPlayPicks);
+    }
+
     var pickResult = Pick.Create(
       position: draftPosition,
       movie: movie,
@@ -139,6 +144,7 @@ public sealed partial class DraftPart
       if (recipientParticipant is null)
       {
         var otherDrafters = _draftPartParticipants
+          .Where(p => !p.IsPhantom)
           .Select(p => p.ParticipantId)
           .Where(p => p != participantId && p.Kind == ParticipantKind.Drafter)
           .ToList();

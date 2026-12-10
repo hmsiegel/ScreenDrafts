@@ -109,7 +109,8 @@ internal sealed class GetDraftPartGameplayQueryHandler(
           + dpp.fungible_tokens_rolling_in
           + dpp.awarded_fungible_tokens
           - dpp.fungible_tokens_used)   AS {nameof(ParticipantRow.FungibleTokensRemaining)},
-        dpp.fungible_tokens_rolling_in  AS {nameof(ParticipantRow.FungibleTokensRollingIn)}
+        dpp.fungible_tokens_rolling_in  AS {nameof(ParticipantRow.FungibleTokensRollingIn)},
+        dpp.is_phantom                  AS {nameof(ParticipantRow.IsPhantom)}
       FROM drafts.draft_part_participants dpp
       JOIN drafts.draft_parts dp ON dp.id = dpp.draft_part_id
       LEFT JOIN drafts.drafters dr ON dr.id = dpp.participant_id_value
@@ -207,7 +208,8 @@ internal sealed class GetDraftPartGameplayQueryHandler(
         CASE
           WHEN dpp_ra.id IS NULL THEN NULL
           ELSE COALESCE(pe_ra.first_name || ' ' || pe_ra.last_name, dr_ra.public_id)
-        END                             AS {nameof(PickRow.RevealAuthorizedByName)}
+        END                             AS {nameof(PickRow.RevealAuthorizedByName)},
+        dpp.is_phantom                    AS {nameof(PickRow.IsPhantomPick)}
       FROM drafts.picks pk
       JOIN drafts.draft_parts dp ON dp.id = pk.draft_part_id
       JOIN drafts.draft_part_participants dpp ON dpp.id = pk.played_by_participant_id
@@ -623,6 +625,7 @@ internal sealed class GetDraftPartGameplayQueryHandler(
             VetoOverridesRollingIn = p.VetoOverridesRollingIn,
             FungibleTokensRemaining = p.FungibleTokensRemaining,
             FungibleTokensRollingIn = p.FungibleTokensRollingIn,
+            IsPhantom = p.IsPhantom,
           }),
         ],
         Picks =
@@ -648,6 +651,7 @@ internal sealed class GetDraftPartGameplayQueryHandler(
             VetoSequence = p.VetoSequence,
             RevealAuthorizedParticipantId = p.RevealAuthorizedParticipantIdValue,
             RevealAuthorizedByName = p.RevealAuthorizedByName,
+            IsPhantomPick = p.IsPhantomPick,
             VetoHistory =
             [
               .. vetoHistoryByPlayOrder
@@ -744,7 +748,8 @@ internal sealed class GetDraftPartGameplayQueryHandler(
     int VetoesRollingIn,
     int VetoOverridesRollingIn,
     int FungibleTokensRemaining,
-    int FungibleTokensRollingIn
+    int FungibleTokensRollingIn,
+    bool IsPhantom
   );
 
   private sealed record TriviaRow(
@@ -774,7 +779,8 @@ internal sealed class GetDraftPartGameplayQueryHandler(
     bool WasVetoOverrideFungible,
     int VetoSequence,
     Guid? RevealAuthorizedParticipantIdValue,
-    string? RevealAuthorizedByName
+    string? RevealAuthorizedByName,
+    bool IsPhantomPick
   );
 
   private sealed record VetoHistoryRow(

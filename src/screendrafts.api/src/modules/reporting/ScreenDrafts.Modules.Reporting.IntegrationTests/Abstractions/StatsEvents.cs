@@ -1,4 +1,4 @@
-namespace ScreenDrafts.Modules.Reporting.IntegrationTests.Abstractions;
+﻿namespace ScreenDrafts.Modules.Reporting.IntegrationTests.Abstractions;
 
 /// <summary>Builders for <see cref="DraftPartStatsRecordedIntegrationEvent"/> and its record types.</summary>
 internal static class StatsEvents
@@ -9,7 +9,8 @@ internal static class StatsEvents
     string draftPartPublicId,
     Guid draftId,
     IEnumerable<StatsPickRecord> picks,
-    Action<EventOptions>? configure = null)
+    Action<EventOptions>? configure = null
+  )
   {
     var o = new EventOptions();
     configure?.Invoke(o);
@@ -26,7 +27,8 @@ internal static class StatsEvents
       seriesName: o.SeriesName,
       canonicalPolicyValue: o.CanonicalPolicy,
       picks: [.. picks],
-      hasMainFeedRelease: o.HasMainFeedRelease);
+      hasMainFeedRelease: o.HasMainFeedRelease
+    );
   }
 
   public static StatsPickRecord Pick(Action<PickOptions>? configure = null)
@@ -47,7 +49,9 @@ internal static class StatsEvents
       PlayedByName: o.PlayedByName,
       IsCommissionerOverridden: o.Removed,
       Vetoes: o.Vetoes,
-      Credits: o.Credits);
+      Credits: o.Credits,
+      IsPhantomPick: false
+    );
   }
 
   public static StatsVetoRecord Veto(
@@ -55,7 +59,8 @@ internal static class StatsEvents
     int issuedByKind,
     Guid issuedById,
     bool overridden = false,
-    Guid? overriddenBy = null) =>
+    Guid? overriddenBy = null
+  ) =>
     new(
       VetoId: Guid.NewGuid(),
       Sequence: sequence,
@@ -67,14 +72,16 @@ internal static class StatsEvents
       OverriddenByKind: overriddenBy is null ? null : 0,
       OverriddenByIdValue: overriddenBy,
       OverriddenByPublicId: null,
-      OverriddenByName: overriddenBy is null ? null : "Overrider");
+      OverriddenByName: overriddenBy is null ? null : "Overrider"
+    );
 
   public static StatsCreditRecord Credit(int drafter) =>
     new(
       StatsSeeder.DrafterId(drafter),
       $"dr_drafter{drafter:00}",
       StatsSeeder.PersonPublicId(drafter),
-      StatsSeeder.DrafterName(drafter));
+      StatsSeeder.DrafterName(drafter)
+    );
 
   /// <summary>A pick played and credited by a single drafter.</summary>
   public static StatsPickRecord SoloPick(int drafter, Action<PickOptions>? configure = null) =>
