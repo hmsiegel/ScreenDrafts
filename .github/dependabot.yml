@@ -2,18 +2,6 @@
 version: 2
 
 updates:
-  # .NET: Directory.Packages.props at this root drives every project's versions.
-  - package-ecosystem: nuget
-    directory: /src/screendrafts.api
-    schedule:
-      interval: weekly
-      day: monday
-    target-branch: test
-    open-pull-requests-limit: 5
-    groups:
-      dotnet-minor-patch:
-        update-types: [minor, patch]
-
   - package-ecosystem: npm
     directories:
       - /src/screendrafts.ui
