@@ -8,5 +8,6 @@ internal sealed record VetoRow(
   int Sequence,
   Guid IssuedByParticipantRowId,
   bool IsOverridden,
-  Guid? OverriddenByParticipantRowId
+  Guid? OverriddenByParticipantRowId,
+  bool IssuedByPhantom
 );

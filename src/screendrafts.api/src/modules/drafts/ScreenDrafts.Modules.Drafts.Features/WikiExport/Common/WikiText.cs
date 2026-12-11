@@ -12,8 +12,9 @@ internal static class WikiText
   // participant_kind_value: 0 = drafter, 1 = team, 2 = community
   internal const int CommunityKind = 2;
   internal const string PatreonMembers = "Patreon Members";
+  internal const string PhantomPickLabel = "Phantom Pick";
 
-  private static readonly string[] Numerals =
+  private static readonly string[] _numerals =
   [
     "",
     "I",
@@ -32,8 +33,20 @@ internal static class WikiText
 
   internal const string CommissionerOverrideNote = "removed via [[Commissioner Override]]";
 
+  internal const string PhantomVetoLabel = "phantom veto";
+
+  // `[[Name]]`, plus ` (phantom veto)` when a phantom drafter's rule issued the veto.
+  internal static string VetoIssuer(VetoRow veto, Func<Guid?, string> nameOf)
+  {
+    ArgumentNullException.ThrowIfNull(veto);
+    ArgumentNullException.ThrowIfNull(nameOf);
+
+    var link = Link(nameOf(veto.IssuedByParticipantRowId));
+    return veto.IssuedByPhantom ? $"{link} ({PhantomVetoLabel})" : link;
+  }
+
   internal static string Roman(int n) =>
-    n is > 0 and < 11 ? Numerals[n] : n.ToString(CultureInfo.InvariantCulture);
+    n is > 0 and < 11 ? _numerals[n] : n.ToString(CultureInfo.InvariantCulture);
 
   internal static string Ordinal(int n)
   {
@@ -103,7 +116,7 @@ internal static class WikiText
       vetoes
         .Where(v => v.IsOverridden)
         .Select(v =>
-          $"<s>vetoed by {Link(nameOf(v.IssuedByParticipantRowId))}</s> "
+          $"<s>vetoed by {VetoIssuer(v, nameOf)}</s> "
           + $"veto overridden by {Link(nameOf(v.OverriddenByParticipantRowId))}"
         )
     );

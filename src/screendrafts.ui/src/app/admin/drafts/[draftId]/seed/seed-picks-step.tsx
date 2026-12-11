@@ -20,12 +20,19 @@ import {
   type GameplayVetoHistoryEntry,
 } from "@/services/admin/fetch-admin-drafts";
 import { importAndResolve, type ResolvedMovie } from "@/lib/movie-resolve";
-import { importAndResolveEpisode, MEDIA_TYPE_TV_EPISODE } from "@/lib/tv-episode-resolve";
-import { MediaPicker, type SelectedMedia } from "@/components/drafts/media-picker";
+import {
+  importAndResolveEpisode,
+  MEDIA_TYPE_TV_EPISODE,
+} from "@/lib/tv-episode-resolve";
+import {
+  MediaPicker,
+  type SelectedMedia,
+} from "@/components/drafts/media-picker";
 import type { SeedDraftState } from "./seed-draft-wizard";
 import { ImportProgress } from "@/components/drafts/import-progress";
 
-const LABEL = "block text-[11px] font-mono tracking-widest text-sd-ink/60 uppercase mb-1";
+const LABEL =
+  "block text-[11px] font-mono tracking-widest text-sd-ink/60 uppercase mb-1";
 const INPUT =
   "border border-sd-ink/20 bg-sd-paper px-3 py-2 text-sd-ink font-sans text-sm focus:outline-hidden focus:ring-2 focus:ring-sd-blue rounded-sm w-full";
 const BTN_PRIMARY =
@@ -40,6 +47,8 @@ interface LocalPick {
   tmdbId: number | null;
   participantIdValue: string;
   participantDisplayName: string;
+  /** True when a phantom drafter played the pick. Optional so local-only picks need no value. */
+  isPhantomPick?: boolean;
   status: "landed" | "vetoed" | "vetoOverridden" | "commissionerOverridden";
   vetoedByName: string | null;
   savedByName: string | null;
@@ -89,8 +98,12 @@ export function SeedPicksStep({
   // overwhelming majority of drafts that don't use one. Remaining balances
   // are keyed by participantIdValue, refreshed alongside picks after every
   // mutation so they never drift from what the server actually has.
-  const [fungibleTokenName, setFungibleTokenName] = useState<string | null>(null);
-  const [fungibleRemaining, setFungibleRemaining] = useState<Map<string, number>>(new Map());
+  const [fungibleTokenName, setFungibleTokenName] = useState<string | null>(
+    null,
+  );
+  const [fungibleRemaining, setFungibleRemaining] = useState<
+    Map<string, number>
+  >(new Map());
 
   // Latest per-participant veto/override balances from /gameplay, refreshed
   // with the picks so the pips below always match what the server will accept.
@@ -105,13 +118,21 @@ export function SeedPicksStep({
 
   // Board positions (slot ownership + who each is assigned to), refreshed with
   // the picks. Drives the auto-fill of Board Slot / Played By below.
-  const [draftPositions, setDraftPositions] = useState<GameplayDraftPosition[]>([]);
+  const [draftPositions, setDraftPositions] = useState<GameplayDraftPosition[]>(
+    [],
+  );
 
   // Next-pick form state
   const [position, setPosition] = useState<number | "">("");
-  const [participantIdValue, setParticipantIdValue] = useState(participants[0]?.participantIdValue ?? "");
-  const [revealedByHostId, setRevealedByHostId] = useState(primaryHost?.hostPublicId ?? "");
-  const [selectedMovie, setSelectedMovie] = useState<ResolvedMovie | null>(null);
+  const [participantIdValue, setParticipantIdValue] = useState(
+    participants.find((p) => !p.isPhantom)?.participantIdValue ?? "",
+  );
+  const [revealedByHostId, setRevealedByHostId] = useState(
+    primaryHost?.hostPublicId ?? "",
+  );
+  const [selectedMovie, setSelectedMovie] = useState<ResolvedMovie | null>(
+    null,
+  );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
@@ -146,7 +167,7 @@ export function SeedPicksStep({
   // here by mistake, which let this counter overstate board completion on
   // any part with a commissioner override.
   const landedCount = picks.filter(
-    (p) => p.status === "landed" || p.status === "vetoOverridden"
+    (p) => p.status === "landed" || p.status === "vetoOverridden",
   ).length;
   const boardFull = totalPicks != null && landedCount >= totalPicks;
 
@@ -157,7 +178,9 @@ export function SeedPicksStep({
   // differences on the same film) and false negatives (two different
   // films sharing a title).
   const barredTmdbIds = new Set(
-    picks.filter((p) => p.status === "commissionerOverridden" && p.tmdbId != null).map((p) => p.tmdbId)
+    picks
+      .filter((p) => p.status === "commissionerOverridden" && p.tmdbId != null)
+      .map((p) => p.tmdbId),
   );
 
   // Board-order suggestion for the next pick. Same rule the server uses in
@@ -167,11 +190,18 @@ export function SeedPicksStep({
   // owned by the same position. Community positions have no participant here,
   // so for those only the slot is suggested.
   const landedSlots = new Set(
-    picks.filter((p) => p.status === "landed" || p.status === "vetoOverridden").map((p) => p.position)
+    picks
+      .filter((p) => p.status === "landed" || p.status === "vetoOverridden")
+      .map((p) => p.position),
   );
-  const nextOpen = draftPositions
-    .flatMap((pos) => pos.ownedBoardSlots.filter((s) => !landedSlots.has(s)).map((slot) => ({ slot, pos })))
-    .sort((a, b) => b.slot - a.slot)[0] ?? null;
+  const nextOpen =
+    draftPositions
+      .flatMap((pos) =>
+        pos.ownedBoardSlots
+          .filter((s) => !landedSlots.has(s))
+          .map((slot) => ({ slot, pos })),
+      )
+      .sort((a, b) => b.slot - a.slot)[0] ?? null;
   const suggestedSlot = nextOpen?.slot ?? null;
   const suggestedOwnerId =
     nextOpen && !nextOpen.pos.isCommunityPosition
@@ -179,16 +209,24 @@ export function SeedPicksStep({
       : null;
   const suggestedParticipant =
     suggestedOwnerId != null
-      ? (participants.find((p) => p.participantIdValue.toLowerCase() === suggestedOwnerId) ?? null)
+      ? (participants.find(
+          (p) => p.participantIdValue.toLowerCase() === suggestedOwnerId,
+        ) ?? null)
       : null;
   const isTouched = touchedFor === nextPlayOrder;
 
   useEffect(() => {
     if (touchedFor === nextPlayOrder) return;
     if (suggestedSlot != null) setPosition(suggestedSlot);
-    if (suggestedParticipant) setParticipantIdValue(suggestedParticipant.participantIdValue);
+    if (suggestedParticipant)
+      setParticipantIdValue(suggestedParticipant.participantIdValue);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [suggestedSlot, suggestedParticipant?.participantIdValue, nextPlayOrder, touchedFor]);
+  }, [
+    suggestedSlot,
+    suggestedParticipant?.participantIdValue,
+    nextPlayOrder,
+    touchedFor,
+  ]);
 
   function statusFromGameplayPick(p: GameplayPick): LocalPick["status"] {
     if (p.wasCommissionerOverride) return "commissionerOverridden";
@@ -205,7 +243,10 @@ export function SeedPicksStep({
   // Returns the fresh picks so callers can check board-completion state
   // immediately, since setPicks itself won't be visible in this closure yet.
   async function refreshFromServer(): Promise<LocalPick[]> {
-    const gameplay = await getDraftPartGameplay(accessToken, draft.draftPartPublicId);
+    const gameplay = await getDraftPartGameplay(
+      accessToken,
+      draft.draftPartPublicId,
+    );
     if (!gameplay) return picks;
 
     setFungibleTokenName(gameplay.fungibleTokenName);
@@ -213,7 +254,12 @@ export function SeedPicksStep({
     setDraftPositions(gameplay.draftPositions);
     setBalances(gameplay.participants.filter((p) => p.participantKind !== 2));
     setFungibleRemaining(
-      new Map(gameplay.participants.map((p) => [p.participantId, p.fungibleTokensRemaining]))
+      new Map(
+        gameplay.participants.map((p) => [
+          p.participantId,
+          p.fungibleTokensRemaining,
+        ]),
+      ),
     );
 
     const nextPicks: LocalPick[] = gameplay.picks
@@ -226,6 +272,7 @@ export function SeedPicksStep({
         tmdbId: p.tmdbId,
         participantIdValue: p.playedById,
         participantDisplayName: p.playedByName,
+        isPhantomPick: p.isPhantomPick ?? false,
         status: statusFromGameplayPick(p),
         vetoedByName: p.vetoedByName,
         savedByName: p.savedByName,
@@ -255,14 +302,19 @@ export function SeedPicksStep({
 
   useEffect(() => {
     (async () => {
-      const positions = await listDraftPositions(accessToken, draft.draftPartPublicId);
+      const positions = await listDraftPositions(
+        accessToken,
+        draft.draftPartPublicId,
+      );
       setTotalPicks(positions.reduce((sum, p) => sum + p.picks.length, 0));
     })();
   }, [accessToken, draft.draftPartPublicId]);
 
   async function handlePickMovie(movie: ResolvedMovie) {
     if (barredTmdbIds.has(movie.tmdbId)) {
-      setError(`${movie.title} was commissioner-overridden earlier in this part and can't be picked again.`);
+      setError(
+        `${movie.title} was commissioner-overridden earlier in this part and can't be picked again.`,
+      );
       return;
     }
     if (movie.mediaPublicId) {
@@ -276,7 +328,9 @@ export function SeedPicksStep({
     try {
       const imported = await importAndResolve(movie.tmdbId, accessToken);
       if (!imported) {
-        setError("Movie could not be imported in time — try selecting it again in a moment.");
+        setError(
+          "Movie could not be imported in time — try selecting it again in a moment.",
+        );
         return;
       }
       setSelectedMovie(imported);
@@ -301,7 +355,9 @@ export function SeedPicksStep({
     }
 
     if (barredTmdbIds.has(media.tmdbId)) {
-      setError(`${media.title} was commissioner-overridden earlier in this part and can't be picked again.`);
+      setError(
+        `${media.title} was commissioner-overridden earlier in this part and can't be picked again.`,
+      );
       return;
     }
     if (!media.tvSeriesTmdbId || !media.seasonNumber || !media.episodeNumber) {
@@ -319,7 +375,9 @@ export function SeedPicksStep({
         accessToken,
       );
       if (!publicId) {
-        setError("Episode could not be imported in time — try selecting it again in a moment.");
+        setError(
+          "Episode could not be imported in time — try selecting it again in a moment.",
+        );
         return;
       }
       setSelectedMovie({
@@ -356,12 +414,22 @@ export function SeedPicksStep({
 
   async function handleSubmitPick() {
     const hasRevealer = isHostless || !!revealedByHostId;
-    if (!selectedMovie || position === "" || !participantIdValue || !hasRevealer || submitting) {
+    if (
+      !selectedMovie ||
+      position === "" ||
+      !participantIdValue ||
+      !hasRevealer ||
+      submitting
+    ) {
       return;
     }
-    const participant = participants.find((p) => p.participantIdValue === participantIdValue);
+    const participant = participants.find(
+      (p) => p.participantIdValue === participantIdValue,
+    );
     if (!participant || participant.participantKindValue.value == null) {
-      setError("Selected participant is missing a kind — try re-selecting them.");
+      setError(
+        "Selected participant is missing a kind — try re-selecting them.",
+      );
       return;
     }
     const participantKind = participant.participantKindValue.value;
@@ -390,13 +458,16 @@ export function SeedPicksStep({
       let actedByPublicId = revealedByHostId;
       if (isHostless) {
         const freshPicks = await refreshFromServer();
-        const justPlayed = freshPicks.find((p) => p.playOrder === nextPlayOrder);
+        const justPlayed = freshPicks.find(
+          (p) => p.playOrder === nextPlayOrder,
+        );
         const recipient = participants.find(
-          (p) => p.participantIdValue === justPlayed?.revealAuthorizedParticipantId
+          (p) =>
+            p.participantIdValue === justPlayed?.revealAuthorizedParticipantId,
         );
         if (!recipient?.participantPublicId) {
           throw new Error(
-            "Could not determine who this pick was sent to — refresh and try revealing manually."
+            "Could not determine who this pick was sent to — refresh and try revealing manually.",
           );
         }
         actedByPublicId = recipient.participantPublicId;
@@ -424,7 +495,9 @@ export function SeedPicksStep({
     ) {
       return;
     }
-    const issuer = participants.find((p) => p.participantIdValue === issuerIdValue);
+    const issuer = participants.find(
+      (p) => p.participantIdValue === issuerIdValue,
+    );
     if (!issuer || issuer.participantKindValue.value == null) {
       setError("Select who's issuing this veto.");
       return;
@@ -449,13 +522,17 @@ export function SeedPicksStep({
 
   async function handleVetoOverride(pick: LocalPick, issuerIdValue: string) {
     if (submitting) return;
-    const overrider = participants.find((p) => p.participantIdValue === issuerIdValue);
+    const overrider = participants.find(
+      (p) => p.participantIdValue === issuerIdValue,
+    );
     if (!overrider || overrider.participantKindValue.value == null) {
       setError("Select who's overriding this veto.");
       return;
     }
     if (!overrider.participantPublicId) {
-      setError("Selected overrider has no public ID on record — try re-selecting them.");
+      setError(
+        "Selected overrider has no public ID on record — try re-selecting them.",
+      );
       return;
     }
     setSubmitting(true);
@@ -470,7 +547,9 @@ export function SeedPicksStep({
       await refreshFromServer();
       setPendingAction(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to apply veto override.");
+      setError(
+        err instanceof Error ? err.message : "Failed to apply veto override.",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -490,7 +569,11 @@ export function SeedPicksStep({
       // removes it from contention. Doesn't move landedCount, so no
       // onAllPositionsFilled check here.
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to apply commissioner override.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Failed to apply commissioner override.",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -504,7 +587,7 @@ export function SeedPicksStep({
     if (submitting) return;
     if (
       !window.confirm(
-        `Remove pick #${pick.playOrder} (${pick.movieTitle}, slot ${pick.position}) from the board? You can then re-enter it.`
+        `Remove pick #${pick.playOrder} (${pick.movieTitle}, slot ${pick.position}) from the board? You can then re-enter it.`,
       )
     ) {
       return;
@@ -566,7 +649,7 @@ export function SeedPicksStep({
         <div className="bg-white border border-sd-ink/10 rounded-sm flex flex-wrap divide-x divide-sd-ink/5">
           {balances.map((b) => {
             const position = draftPositions.find(
-              (pos) => pos.assignedParticipantId === b.participantPublicId
+              (pos) => pos.assignedParticipantId === b.participantPublicId,
             );
             return (
               <div key={b.participantId} className="flex-1 min-w-40 px-4 py-2">
@@ -581,9 +664,17 @@ export function SeedPicksStep({
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <VetoPips label="V" remaining={b.vetoTokensRemaining} min={3} />
+                  <VetoPips
+                    label="V"
+                    remaining={b.vetoTokensRemaining}
+                    min={3}
+                  />
                   {allowsOverride && (
-                    <VetoPips label="O" remaining={b.overrideTokensRemaining} min={2} />
+                    <VetoPips
+                      label="O"
+                      remaining={b.overrideTokensRemaining}
+                      min={2}
+                    />
                   )}
                 </div>
               </div>
@@ -595,8 +686,8 @@ export function SeedPicksStep({
       {boardFull && (
         <div className="bg-white border border-sd-ink/10 rounded p-4 space-y-3">
           <p className="text-sm text-sd-ink/70">
-            Board full. Veto or override the last pick above if needed. Completing
-            scores predictions once and can&apos;t be undone.
+            Board full. Veto or override the last pick above if needed.
+            Completing scores predictions once and can&apos;t be undone.
           </p>
           <button
             type="button"
@@ -635,9 +726,19 @@ export function SeedPicksStep({
               <div key={p.playOrder} className="px-4 py-2.5 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                   <div className="min-w-0">
-                    <span className="font-mono text-[11px] text-sd-ink/40 mr-2">#{p.playOrder}</span>
-                    <span className="font-medium text-sd-ink">{p.movieTitle}</span>
-                    <span className="text-sd-ink/50"> — slot {p.position}, {p.participantDisplayName}</span>
+                    <span className="font-mono text-[11px] text-sd-ink/40 mr-2">
+                      #{p.playOrder}
+                    </span>
+                    <span className="font-medium text-sd-ink">
+                      {p.movieTitle}
+                    </span>
+                    <span className="text-sd-ink/50">
+                      {" "}
+                      — slot {p.position},{" "}
+                      {p.isPhantomPick
+                        ? `Phantom Pick (made by ${p.participantDisplayName})`
+                        : p.participantDisplayName}
+                    </span>
                     {p.status !== "landed" && (
                       <span className="ml-2 text-[10px] font-mono uppercase tracking-widest text-sd-red">
                         {p.status === "vetoed"
@@ -649,11 +750,14 @@ export function SeedPicksStep({
                     )}
                     {p.vetoHistory.length > 1 && (
                       <div className="mt-1 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[10px] font-mono text-sd-ink/40">
-                        <span className="uppercase tracking-widest text-sd-ink/30">Full history:</span>
+                        <span className="uppercase tracking-widest text-sd-ink/30">
+                          Full history:
+                        </span>
                         {p.vetoHistory.map((v) => (
                           <span key={v.sequence}>
                             {`vetoed by ${v.vetoedByName}`}
-                            {v.isOverridden && ` → overridden by ${v.overriddenByName ?? "?"} → `}
+                            {v.isOverridden &&
+                              ` → overridden by ${v.overriddenByName ?? "?"} → `}
                           </span>
                         ))}
                       </div>
@@ -668,12 +772,17 @@ export function SeedPicksStep({
                           was overridden can still be vetoed again (the override itself
                           gets overridden), which is why "vetoOverridden" is included
                           alongside "landed" for the Veto button below. */}
-                      {(p.status === "landed" || p.status === "vetoOverridden") &&
+                      {(p.status === "landed" ||
+                        p.status === "vetoOverridden") &&
                         p.playOrder === lastPick?.playOrder && (
                           <button
                             type="button"
                             onClick={() =>
-                              setPendingAction({ playOrder: p.playOrder, type: "veto", issuerIdValue: "" })
+                              setPendingAction({
+                                playOrder: p.playOrder,
+                                type: "veto",
+                                issuerIdValue: "",
+                              })
                             }
                             disabled={submitting}
                             className={BTN_SECONDARY}
@@ -681,52 +790,57 @@ export function SeedPicksStep({
                             Veto
                           </button>
                         )}
-                      {p.status === "landed" && p.playOrder === lastPick?.playOrder && (
-                        <button
-                          type="button"
-                          onClick={() => handleCommissionerOverride(p)}
-                          disabled={submitting}
-                          className={BTN_SECONDARY}
-                        >
-                          Commissioner Override
-                        </button>
-                      )}
-                      {p.status === "vetoed" && allowsOverride && p.playOrder === lastPick?.playOrder && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setPendingAction({
-                              playOrder: p.playOrder,
-                              type: "vetoOverride",
-                              issuerIdValue: "",
-                            })
-                          }
-                          disabled={submitting}
-                          className={BTN_SECONDARY}
-                        >
-                          Veto Override
-                        </button>
-                      )}
-                      {p.status === "landed" && p.playOrder === lastPick?.playOrder && (
-                        <button
-                          type="button"
-                          onClick={() => handleUndoPick(p)}
-                          disabled={submitting}
-                          className={BTN_SECONDARY}
-                        >
-                          Undo Pick
-                        </button>
-                      )}
-                      {p.status === "vetoed" && p.playOrder === lastPick?.playOrder && (
-                        <button
-                          type="button"
-                          onClick={() => handleUndoVeto(p)}
-                          disabled={submitting}
-                          className={BTN_SECONDARY}
-                        >
-                          Undo Veto
-                        </button>
-                      )}
+                      {p.status === "landed" &&
+                        p.playOrder === lastPick?.playOrder && (
+                          <button
+                            type="button"
+                            onClick={() => handleCommissionerOverride(p)}
+                            disabled={submitting}
+                            className={BTN_SECONDARY}
+                          >
+                            Commissioner Override
+                          </button>
+                        )}
+                      {p.status === "vetoed" &&
+                        allowsOverride &&
+                        p.playOrder === lastPick?.playOrder && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPendingAction({
+                                playOrder: p.playOrder,
+                                type: "vetoOverride",
+                                issuerIdValue: "",
+                              })
+                            }
+                            disabled={submitting}
+                            className={BTN_SECONDARY}
+                          >
+                            Veto Override
+                          </button>
+                        )}
+                      {p.status === "landed" &&
+                        p.playOrder === lastPick?.playOrder && (
+                          <button
+                            type="button"
+                            onClick={() => handleUndoPick(p)}
+                            disabled={submitting}
+                            className={BTN_SECONDARY}
+                          >
+                            Undo Pick
+                          </button>
+                        )}
+                      {p.status === "vetoed" &&
+                        p.playOrder === lastPick?.playOrder && (
+                          <button
+                            type="button"
+                            onClick={() => handleUndoVeto(p)}
+                            disabled={submitting}
+                            className={BTN_SECONDARY}
+                          >
+                            Undo Veto
+                          </button>
+                        )}
                     </div>
                   )}
                 </div>
@@ -734,22 +848,36 @@ export function SeedPicksStep({
                 {showingPicker && pendingAction && (
                   <div className="flex items-center gap-2 mt-2 pt-2 border-t border-sd-ink/5">
                     <label className="text-[11px] font-mono text-sd-ink/50 uppercase tracking-widest">
-                      {pendingAction.type === "veto" ? "Vetoed by" : "Overridden by"}
+                      {pendingAction.type === "veto"
+                        ? "Vetoed by"
+                        : "Overridden by"}
                     </label>
                     <select
                       className="border border-sd-ink/20 bg-sd-paper px-2 py-1 text-sm rounded-sm flex-1"
                       value={pendingAction.issuerIdValue}
                       onChange={(e) =>
-                        setPendingAction({ ...pendingAction, issuerIdValue: e.target.value })
+                        setPendingAction({
+                          ...pendingAction,
+                          issuerIdValue: e.target.value,
+                        })
                       }
                     >
                       <option value="">Select…</option>
                       {participants.map((participant) => {
-                        const remaining = fungibleRemaining.get(participant.participantIdValue);
+                        const remaining = fungibleRemaining.get(
+                          participant.participantIdValue,
+                        );
                         return (
-                          <option key={participant.participantIdValue} value={participant.participantIdValue}>
-                            {participant.displayName ?? participant.participantIdValue}
-                            {participant.participantIdValue === p.participantIdValue ? " (self)" : ""}
+                          <option
+                            key={participant.participantIdValue}
+                            value={participant.participantIdValue}
+                          >
+                            {participant.displayName ??
+                              participant.participantIdValue}
+                            {participant.participantIdValue ===
+                            p.participantIdValue
+                              ? " (self)"
+                              : ""}
                             {fungibleTokenName && remaining != null
                               ? ` — ${remaining} ${fungibleTokenName} left`
                               : ""}
@@ -792,7 +920,8 @@ export function SeedPicksStep({
             {selectedMovie ? (
               <div className="flex items-center justify-between border border-sd-ink/20 rounded-sm px-3 py-2">
                 <span className="text-sm text-sd-ink">
-                  {selectedMovie.title} {selectedMovie.year ? `(${selectedMovie.year})` : ""}
+                  {selectedMovie.title}{" "}
+                  {selectedMovie.year ? `(${selectedMovie.year})` : ""}
                 </span>
                 <button
                   type="button"
@@ -808,7 +937,9 @@ export function SeedPicksStep({
                   accessToken={accessToken}
                   onSelect={handleMediaSelect}
                   disabled={importing}
-                  fixedSeriesTmdbId={draft.restrictedTvSeriesTmdbId ?? undefined}
+                  fixedSeriesTmdbId={
+                    draft.restrictedTvSeriesTmdbId ?? undefined
+                  }
                 />
                 {importing && <ImportProgress className="mt-2" />}
 
@@ -870,7 +1001,9 @@ export function SeedPicksStep({
                 value={position}
                 onChange={(e) => {
                   setTouchedFor(nextPlayOrder);
-                  setPosition(e.target.value === "" ? "" : parseInt(e.target.value, 10));
+                  setPosition(
+                    e.target.value === "" ? "" : parseInt(e.target.value, 10),
+                  );
                 }}
               />
             </div>
@@ -884,8 +1017,11 @@ export function SeedPicksStep({
                   setParticipantIdValue(e.target.value);
                 }}
               >
-                {participants.map((p) => (
-                  <option key={p.participantIdValue} value={p.participantIdValue}>
+                {participants.filter((p) => !p.isPhantom).map((p) => (
+                  <option
+                    key={p.participantIdValue}
+                    value={p.participantIdValue}
+                  >
                     {p.displayName ?? p.participantIdValue}
                   </option>
                 ))}
@@ -912,7 +1048,8 @@ export function SeedPicksStep({
 
           {isHostless ? (
             <p className="text-[11px] font-mono text-sd-ink/40 uppercase tracking-widest">
-              Hostless draft — reveal recipient is assigned automatically at play time.
+              Hostless draft — reveal recipient is assigned automatically at
+              play time.
             </p>
           ) : (
             <div>
@@ -961,7 +1098,15 @@ export function SeedPicksStep({
 // Draws at least `min` pips (3 vetoes / 2 overrides, as live) but grows to
 // show every remaining token — a drafter holding a rollover plus a bonus
 // position can exceed the usual count.
-function VetoPips({ label, remaining, min }: { label: string; remaining: number; min: number }) {
+function VetoPips({
+  label,
+  remaining,
+  min,
+}: {
+  label: string;
+  remaining: number;
+  min: number;
+}) {
   const count = Math.max(min, remaining);
   return (
     <div className="flex items-center gap-1">
@@ -969,8 +1114,11 @@ function VetoPips({ label, remaining, min }: { label: string; remaining: number;
       {Array.from({ length: count }).map((_, i) => (
         <span
           key={i}
-          className={`inline-block w-2.5 h-2.5 rounded-full border ${i < remaining ? "bg-sd-red border-sd-red" : "bg-transparent border-sd-ink/30"
-            }`}
+          className={`inline-block w-2.5 h-2.5 rounded-full border ${
+            i < remaining
+              ? "bg-sd-red border-sd-red"
+              : "bg-transparent border-sd-ink/30"
+          }`}
         />
       ))}
     </div>

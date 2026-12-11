@@ -10,6 +10,19 @@ public sealed partial class DraftPart
   public int TotalHosts => DraftHosts.Count;
   public int TotalParticipants => Participants.Count;
 
+  /// <summary>
+  /// Drafters and teams that hold a board position. A phantom drafter makes no
+  /// picks and takes no position, so they are excluded.
+  /// </summary>
+  public int PositionHolderCount =>
+    _draftPartParticipants.Count(p =>
+      !p.IsPhantom
+      && (
+        p.ParticipantKindValue == ParticipantKind.Drafter
+        || p.ParticipantKindValue == ParticipantKind.Team
+      )
+    );
+
   public IReadOnlyCollection<DraftHost> DraftHosts => _draftHosts;
   public DraftHost? PrimaryHost => _draftHosts.FirstOrDefault(h => h.Role == HostRole.Primary);
   public IEnumerable<DraftHost> CoHosts => _draftHosts.Where(h => h.Role == HostRole.CoHost);
@@ -120,6 +133,36 @@ public sealed partial class DraftPart
   {
     Guard.Against.Null(participant);
     return _draftPartParticipants.Any(dp => dp.ParticipantId == participant);
+  }
+
+  public Result SetPhantomParticipant(Participant participant, bool isPhantom)
+  {
+    Guard.Against.Null(participant);
+
+    if (participant.Kind != ParticipantKind.Drafter)
+    {
+      return Result.Failure(DraftPartErrors.OnlyDraftersCanBePhantoms);
+    }
+
+    var link = FindParticipant(participant);
+
+    if (link is null)
+    {
+      return Result.Failure(DraftPartErrors.ParticipantNotFound(participant.Value));
+    }
+
+    // Starting vetoes are only restored by Start, so clearing the mark on a started part would
+    // leave the drafter at 0.
+    if (!isPhantom && link.IsPhantom && Status != DraftPartStatus.Created)
+    {
+      return Result.Failure(DraftPartErrors.PhantomCannotBeClearedAfterStart);
+    }
+
+    link.SetPhantom(isPhantom);
+
+    UpdatedAtUtc = DateTime.UtcNow;
+
+    return Result.Success();
   }
 
   /// <summary>

@@ -1,15 +1,16 @@
 // app/draft-parts/[draftPartId]/live/components/tabs/primary-host-tab.tsx
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { resolveParticipantName, useLiveDraft } from '../../live-draft-context';
-import { DraftBoard } from '../draft-board';
-import { DraftPickList } from '../draft-pick-list';
-import { submitTriviaResults } from '../../gameplay-fetchers';
-import { completeDraftPart } from '@/services/drafts/fetch-my-drafts';
-import { refreshHomeData } from '@/app/home-actions';
-import * as signalR from '@microsoft/signalr';
-import { SpeedDraftTabs } from '../speed-draft-tabs';
+import { useState } from "react";
+import { resolveParticipantName, useLiveDraft } from "../../live-draft-context";
+import { DraftBoard } from "../draft-board";
+import { DraftPickList } from "../draft-pick-list";
+import { submitTriviaResults } from "../../gameplay-fetchers";
+import { completeDraftPart } from "@/services/drafts/fetch-my-drafts";
+import { refreshHomeData } from "@/app/home-actions";
+import * as signalR from "@microsoft/signalr";
+import { SpeedDraftTabs } from "../speed-draft-tabs";
+import { PickSourcePanel } from "../pick-source-panel";
 
 interface Props {
   accessToken: string;
@@ -17,7 +18,11 @@ interface Props {
   isCommissioner: boolean;
 }
 
-export function PrimaryHostTab({ accessToken, draftPartId, isCommissioner: _isCommissioner }: Props) {
+export function PrimaryHostTab({
+  accessToken,
+  draftPartId,
+  isCommissioner: _isCommissioner,
+}: Props) {
   const { gameplay, draftPositions } = useLiveDraft();
 
   // Speed Drafts skip the single-board setup flow (trivia form + position
@@ -26,7 +31,7 @@ export function PrimaryHostTab({ accessToken, draftPartId, isCommissioner: _isCo
   // one shared one. This branch has to come before allPositionsAssigned/
   // triviaComplete below, since those are computed against the DraftPart's
   // single shared board/trivia, which a Speed Draft never populates.
-  if (gameplay.draftType === 'SpeedDraft') {
+  if (gameplay.draftType === "SpeedDraft") {
     return (
       <SpeedDraftTabs
         accessToken={accessToken}
@@ -37,7 +42,9 @@ export function PrimaryHostTab({ accessToken, draftPartId, isCommissioner: _isCo
     );
   }
 
-  const allPositionsAssigned = draftPositions.every((p) => p.assignedParticipantId !== null);
+  const allPositionsAssigned = draftPositions.every(
+    (p) => p.assignedParticipantId !== null,
+  );
   const triviaComplete = (gameplay.triviaResults?.length ?? 0) > 0;
 
   if (allPositionsAssigned && triviaComplete) {
@@ -59,8 +66,6 @@ export function PrimaryHostTab({ accessToken, draftPartId, isCommissioner: _isCo
           allAssigned={allPositionsAssigned}
         />
       )}
-
-
     </div>
   );
 }
@@ -77,21 +82,27 @@ function TriviaResultsForm({
   complete: boolean;
 }) {
   const { gameplay, refetch } = useLiveDraft();
-  const [scores, setScores] = useState<Record<string, { position: number; questionsWon: number }>>(
-    () =>
-      Object.fromEntries(
-        (gameplay.participants ?? []).map((p, i) => [
-          p.participantId,
-          {
-            position:
-              gameplay.triviaResults?.find((t) => t.participantId === p.participantId)?.position ??
-              i + 1,
-            questionsWon:
-              gameplay.triviaResults?.find((t) => t.participantId === p.participantId)
-                ?.questionsWon ?? 0,
-          },
-        ]),
-      ),
+  const triviaParticipants = (gameplay.participants ?? []).filter(
+    (p) => !p.isPhantom,
+  );
+  const [scores, setScores] = useState<
+    Record<string, { position: number; questionsWon: number }>
+  >(() =>
+    Object.fromEntries(
+      triviaParticipants.map((p, i) => [
+        p.participantId,
+        {
+          position:
+            gameplay.triviaResults?.find(
+              (t) => t.participantId === p.participantId,
+            )?.position ?? i + 1,
+          questionsWon:
+            gameplay.triviaResults?.find(
+              (t) => t.participantId === p.participantId,
+            )?.questionsWon ?? 0,
+        },
+      ]),
+    ),
   );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -103,16 +114,18 @@ function TriviaResultsForm({
       await submitTriviaResults(
         accessToken,
         draftPartId,
-        (gameplay.participants ?? []).map((p) => ({
-          participantPublicId: p.participantPublicId ?? '',
+        triviaParticipants.map((p) => ({
+          participantPublicId: p.participantPublicId ?? "",
           kind: p.participantKind ?? 0,
-          position: scores[p.participantId ?? '']?.position ?? 1,
-          questionsWon: scores[p.participantId ?? '']?.questionsWon ?? 0,
+          position: scores[p.participantId ?? ""]?.position ?? 1,
+          questionsWon: scores[p.participantId ?? ""]?.questionsWon ?? 0,
         })),
       );
       await refetch();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to save trivia results.');
+      setError(
+        e instanceof Error ? e.message : "Failed to save trivia results.",
+      );
     } finally {
       setSaving(false);
     }
@@ -129,17 +142,24 @@ function TriviaResultsForm({
           {gameplay.triviaResults
             ?.sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
             .map((t) => (
-              <div key={t.participantId} className="flex gap-4 text-sm text-white/60 font-mono">
+              <div
+                key={t.participantId}
+                className="flex gap-4 text-sm text-white/60 font-mono"
+              >
                 <span className="text-sd-red font-bold w-4">{t.position}</span>
                 <span>{t.participantName}</span>
-                <span className="text-white/30">— {t.questionsWon} correct</span>
+                <span className="text-white/30">
+                  — {t.questionsWon} correct
+                </span>
               </div>
             ))}
-          <p className="text-xs text-white/30 mt-2 italic">Trivia results recorded.</p>
+          <p className="text-xs text-white/30 mt-2 italic">
+            Trivia results recorded.
+          </p>
         </div>
       ) : (
         <div className="space-y-3">
-          {gameplay.participants?.map((p) => (
+          {triviaParticipants.map((p) => (
             <div key={p.participantId} className="flex items-center gap-4">
               <span className="font-oswald text-sm text-sd-paper w-40 truncate">
                 {p.participantName}
@@ -149,8 +169,12 @@ function TriviaResultsForm({
                 <input
                   type="number"
                   min={1}
-                  max={gameplay.participants?.length}
-                  value={p.participantId ? (scores[p.participantId]?.position ?? 1) : 1}
+                  max={triviaParticipants.length}
+                  value={
+                    p.participantId
+                      ? (scores[p.participantId]?.position ?? 1)
+                      : 1
+                  }
                   onChange={(e) => {
                     if (p.participantId) {
                       setScores((prev) => ({
@@ -170,7 +194,11 @@ function TriviaResultsForm({
                 <input
                   type="number"
                   min={0}
-                  value={p.participantId ? (scores[p.participantId]?.questionsWon ?? 0) : 0}
+                  value={
+                    p.participantId
+                      ? (scores[p.participantId]?.questionsWon ?? 0)
+                      : 0
+                  }
                   onChange={(e) => {
                     if (p.participantId) {
                       setScores((prev) => ({
@@ -195,7 +223,7 @@ function TriviaResultsForm({
             disabled={saving}
             className="px-5 py-2 bg-sd-blue text-white font-oswald text-sm tracking-widest hover:bg-sd-blue/80 disabled:opacity-50 transition-colors"
           >
-            {saving ? 'SAVING…' : 'SUBMIT TRIVIA RESULTS'}
+            {saving ? "SAVING…" : "SUBMIT TRIVIA RESULTS"}
           </button>
         </div>
       )}
@@ -220,7 +248,9 @@ function DraftPositionsForm({
 
   async function handleAssign(positionPublicId: string, participantId: string) {
     if (!participantId) return;
-    const participant = gameplay.participants?.find((p) => p.participantPublicId === participantId);
+    const participant = gameplay.participants?.find(
+      (p) => p.participantPublicId === participantId,
+    );
     if (!participant) return;
 
     setSaving(positionPublicId);
@@ -229,10 +259,10 @@ function DraftPositionsForm({
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/draft-parts/${draftPartId}/positions/${positionPublicId}/participant`,
         {
-          method: 'PUT',
+          method: "PUT",
           headers: {
             Authorization: `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
             participantPublicId: participantId,
@@ -243,7 +273,7 @@ function DraftPositionsForm({
       if (!res.ok) throw new Error(`Assign failed: ${res.status}`);
       await refetch();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to assign position.');
+      setError(e instanceof Error ? e.message : "Failed to assign position.");
     } finally {
       setSaving(null);
     }
@@ -256,14 +286,14 @@ function DraftPositionsForm({
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/draft-parts/${draftPartId}/positions/${positionPublicId}/participant`,
         {
-          method: 'DELETE',
+          method: "DELETE",
           headers: { Authorization: `Bearer ${accessToken}` },
         },
       );
       if (!res.ok) throw new Error(`Clear failed: ${res.status}`);
       await refetch();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to clear position.');
+      setError(e instanceof Error ? e.message : "Failed to clear position.");
     } finally {
       setSaving(null);
     }
@@ -281,15 +311,22 @@ function DraftPositionsForm({
           .map((pos) => (
             <div key={pos.positionPublicId} className="flex items-center gap-4">
               <div className="w-28 shrink-0">
-                <span className="font-oswald text-sd-red font-bold">{pos.positionName}</span>
+                <span className="font-oswald text-sd-red font-bold">
+                  {pos.positionName}
+                </span>
                 <span className="block text-[11px] text-white/30 font-mono">
-                  Picks: {(pos.ownedBoardSlots ?? []).sort((a, b) => b - a).join(', ')}
+                  Picks:{" "}
+                  {(pos.ownedBoardSlots ?? []).sort((a, b) => b - a).join(", ")}
                 </span>
                 {pos.hasBonusVeto && (
-                  <span className="text-[10px] text-light-blue font-mono">+1 veto</span>
+                  <span className="text-[10px] text-light-blue font-mono">
+                    +1 veto
+                  </span>
                 )}
                 {pos.hasBonusVetoOverride && (
-                  <span className="text-[10px] text-light-blue font-mono ml-1">+1 override</span>
+                  <span className="text-[10px] text-light-blue font-mono ml-1">
+                    +1 override
+                  </span>
                 )}
               </div>
 
@@ -299,37 +336,47 @@ function DraftPositionsForm({
                     {pos.assignedParticipantName}
                   </span>
                   <button
-                    onClick={() => pos.positionPublicId && handleClear(pos.positionPublicId)}
+                    onClick={() =>
+                      pos.positionPublicId && handleClear(pos.positionPublicId)
+                    }
                     disabled={saving === pos.positionPublicId}
                     className="text-xs text-white/30 hover:text-sd-red font-mono transition-colors"
                   >
-                    {saving === pos.positionPublicId ? '…' : 'clear'}
+                    {saving === pos.positionPublicId ? "…" : "clear"}
                   </button>
                 </div>
               ) : (
                 <select
                   defaultValue=""
                   onChange={(e) =>
-                    pos.positionPublicId && e.target.value &&
+                    pos.positionPublicId &&
+                    e.target.value &&
                     handleAssign(pos.positionPublicId, e.target.value)
                   }
                   disabled={saving === pos.positionPublicId}
-                  className="bg-white/10 border border-white/20 text-sd-paper text-sm font-oswald px-3 py-1.5 min-w-[180px] [&>option]:text-sd-ink [&>option]:bg-white"
+                  className="bg-white/10 border border-white/20 text-sd-paper text-sm font-oswald px-3 py-1.5 min-w-45 [&>option]:text-sd-ink [&>option]:bg-white"
                 >
                   <option value="" disabled>
                     Assign participant…
                   </option>
                   {(gameplay.participants ?? [])
-                    .filter((p) =>
-                      // Show only unassigned participants (those not assigned to any position)
-                      !draftPositions.some(
-                        (otherPos) =>
-                          otherPos.positionPublicId !== pos.positionPublicId &&
-                          otherPos.assignedParticipantId?.toString() === p.participantId?.toString()
-                      )
+                    .filter((p) => !p.isPhantom)
+                    .filter(
+                      (p) =>
+                        // Show only unassigned participants (those not assigned to any position)
+                        !draftPositions.some(
+                          (otherPos) =>
+                            otherPos.positionPublicId !==
+                            pos.positionPublicId &&
+                            otherPos.assignedParticipantId?.toString() ===
+                            p.participantId?.toString(),
+                        ),
                     )
                     .map((p) => (
-                      <option key={p.participantPublicId} value={p.participantPublicId}>
+                      <option
+                        key={p.participantPublicId}
+                        value={p.participantPublicId}
+                      >
                         {p.participantName}
                       </option>
                     ))}
@@ -359,15 +406,29 @@ function GameplayView({
   accessToken: string;
   draftPartId: string;
 }) {
-  const { gameplay, draftPositions, picks, pendingPicks, refetch, revealPick, sendCountdown, nextExpectedParticipantId, connectionState } = useLiveDraft();
+  const {
+    gameplay,
+    draftPositions,
+    picks,
+    pendingPicks,
+    refetch,
+    revealPick,
+    sendCountdown,
+    nextExpectedParticipantId,
+    connectionState,
+  } = useLiveDraft();
   const [completing, setCompleting] = useState(false);
   const [confirmComplete, setConfirmComplete] = useState(false);
   const [acting, setActing] = useState<string | null>(null); // action key in flight
   const [error, setError] = useState<string | null>(null);
   const [counting, setCounting] = useState(false);
+  const [phantomOpen, setPhantomOpen] = useState(false);
+  const [phantomSlot, setPhantomSlot] = useState<number | null>(null);
 
   const totalSlots = draftPositions.flatMap((p) => p.ownedBoardSlots).length;
-  const landedPicks = picks.filter((p) => !p.wasCommissionerOverride && (!p.wasVetoed || p.wasVetoOverridden)).length;
+  const landedPicks = picks.filter(
+    (p) => !p.wasCommissionerOverride && (!p.wasVetoed || p.wasVetoOverridden),
+  ).length;
   const draftComplete = landedPicks === totalSlots;
 
   const mostRecentPick = picks.reduce<(typeof picks)[0] | null>(
@@ -375,18 +436,40 @@ function GameplayView({
     null,
   );
 
-  const communityParticipantId = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
+  const communityParticipantId = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
   const isCommunityTurn = nextExpectedParticipantId === communityParticipantId;
-
 
   const communityPickRule = isCommunityTurn
     ? gameplay.communityFilmRules?.find(
       (r) =>
         r.ruleKind === 1 && // BoostersPick
         r.targetSlot != null &&
-        !picks.some((p) => p.boardPosition === r.targetSlot && !p.wasVetoed)
+        !picks.some((p) => p.boardPosition === r.targetSlot && !p.wasVetoed),
     )
     : null;
+
+  const phantom = gameplay.participants?.find((p) => p.isPhantom) ?? null;
+
+  const landedSlots = new Set(
+    picks
+      .filter((p) => !p.wasCommissionerOverride && (!p.wasVetoed || p.wasVetoOverridden))
+      .map((p) => p.boardPosition),
+  );
+  const openSlots = draftPositions
+    .filter((pos) => !pos.isCommunityPosition)
+    .flatMap((pos) => pos.ownedBoardSlots ?? [])
+    .filter((s) => !landedSlots.has(s))
+    .sort((a, b) => b - a);
+
+  const clockSlot =
+    draftPositions
+      .find((pos) => pos.assignedParticipantId?.toString() === nextExpectedParticipantId)
+      ?.ownedBoardSlots?.slice()
+      .sort((a, b) => b - a)
+      .find((s) => !landedSlots.has(s)) ?? null;
+
+  const effectivePhantomSlot =
+    phantomSlot !== null && openSlots.includes(phantomSlot) ? phantomSlot : clockSlot;
 
   async function handleCountdown() {
     if (!nextExpectedParticipantId || counting) return;
@@ -399,11 +482,17 @@ function GameplayView({
     setCompleting(true);
     setError(null);
     try {
-      await completeDraftPart(accessToken, gameplay.draftId ?? "", gameplay.partIndex ?? 0);
-      void refreshHomeData().catch(() => {});
+      await completeDraftPart(
+        accessToken,
+        gameplay.draftId ?? "",
+        gameplay.partIndex ?? 0,
+      );
+      void refreshHomeData().catch(() => { });
       await refetch();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to complete draft part.');
+      setError(
+        e instanceof Error ? e.message : "Failed to complete draft part.",
+      );
     } finally {
       setCompleting(false);
       setConfirmComplete(false);
@@ -411,85 +500,97 @@ function GameplayView({
   }
 
   async function handleUndoPick(playOrder: number) {
-    setActing('undo-pick');
+    setActing("undo-pick");
     setError(null);
     try {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/draft-parts/${draftPartId}/picks/${playOrder}`,
-        { method: 'DELETE', headers: { Authorization: `Bearer ${accessToken}` } },
+        {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${accessToken}` },
+        },
       );
       if (!res.ok) throw new Error(`Undo pick failed: ${res.status}`);
       await refetch();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to undo pick.');
+      setError(e instanceof Error ? e.message : "Failed to undo pick.");
     } finally {
       setActing(null);
     }
   }
 
   async function handleUndoVeto(playOrder: number) {
-    setActing('undo-veto');
+    setActing("undo-veto");
     setError(null);
     try {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/draft-parts/${draftPartId}/picks/${playOrder}/undo-veto`,
-        { method: 'POST', headers: { Authorization: `Bearer ${accessToken}` } },
+        { method: "POST", headers: { Authorization: `Bearer ${accessToken}` } },
       );
       if (!res.ok) throw new Error(`Undo veto failed: ${res.status}`);
       await refetch();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to undo veto.');
+      setError(e instanceof Error ? e.message : "Failed to undo veto.");
     } finally {
       setActing(null);
     }
   }
 
   async function handleCommissionerOverride(playOrder: number) {
-    setActing('commissioner-override');
+    setActing("commissioner-override");
     setError(null);
     try {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/draft-parts/${draftPartId}/commissioner-override/${playOrder}`,
         {
-          method: 'POST',
+          method: "POST",
           headers: {
             Authorization: `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({}),
         },
       );
-      if (!res.ok) throw new Error(`Commissioner override failed: ${res.status}`);
+      if (!res.ok)
+        throw new Error(`Commissioner override failed: ${res.status}`);
       await refetch();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to apply commissioner override.');
+      setError(
+        e instanceof Error
+          ? e.message
+          : "Failed to apply commissioner override.",
+      );
     } finally {
       setActing(null);
     }
   }
 
-  async function handlePlayCommunityPick(rule: { tmdbId?: number; targetSlot?: number }) {
+  async function handlePlayCommunityPick(rule: {
+    tmdbId?: number;
+    targetSlot?: number;
+  }) {
     if (!rule.tmdbId || !rule.targetSlot) return;
-    setActing('community-pick');
+    setActing("community-pick");
     setError(null);
     try {
       // PlayOrder = next available play order
-      const nextPlayOrder = (picks.reduce((max, p) => Math.max(max, p.playOrder ?? 0), 0)) + 1;
+      const nextPlayOrder =
+        picks.reduce((max, p) => Math.max(max, p.playOrder ?? 0), 0) + 1;
 
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/draft-parts/${draftPartId}/picks`,
         {
-          method: 'POST',
+          method: "POST",
           headers: {
             Authorization: `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
             tmdbId: rule.tmdbId,
             position: rule.targetSlot,
             playOrder: nextPlayOrder,
             participantPublicId: null,
-            participantKind: 2,       // Community
+            participantKind: 2, // Community
           }),
         },
       );
@@ -506,7 +607,7 @@ function GameplayView({
   // Primary host inline actions on the most recent pick: undo the pick
   // entirely, undo a veto (if the most recent pick was vetoed), or apply
   // a commissioner override (remove without counting as veto or save).
-  function renderBoardActions(pick: import('@/lib/dto').GameplayPickResponse) {
+  function renderBoardActions(pick: import("@/lib/dto").GameplayPickResponse) {
     if (pick.playOrder !== mostRecentPick?.playOrder) return null;
     const playOrder = pick.playOrder!;
     const busy = acting !== null;
@@ -519,7 +620,7 @@ function GameplayView({
             disabled={busy}
             className="px-3 py-1 border border-light-blue text-light-blue font-oswald text-xs tracking-widest hover:bg-light-blue hover:text-sd-ink disabled:opacity-40 transition-colors"
           >
-            {acting === 'undo-veto' ? '…' : 'UNDO VETO'}
+            {acting === "undo-veto" ? "…" : "UNDO VETO"}
           </button>
         )}
         <button
@@ -527,14 +628,14 @@ function GameplayView({
           disabled={busy}
           className="px-3 py-1 border border-white/30 text-white/70 font-oswald text-xs tracking-widest hover:border-white hover:text-white disabled:opacity-40 transition-colors"
         >
-          {acting === 'commissioner-override' ? '…' : 'OVERRIDE'}
+          {acting === "commissioner-override" ? "…" : "OVERRIDE"}
         </button>
         <button
           onClick={() => handleUndoPick(playOrder)}
           disabled={busy}
           className="px-3 py-1 border border-sd-red text-sd-red font-oswald text-xs tracking-widest hover:bg-sd-red hover:text-white disabled:opacity-40 transition-colors"
         >
-          {acting === 'undo-pick' ? '…' : 'UNDO'}
+          {acting === "undo-pick" ? "…" : "UNDO"}
         </button>
       </div>
     );
@@ -555,7 +656,10 @@ function GameplayView({
                   On the clock
                 </span>
                 <span className="font-bold">
-                  {resolveParticipantName(gameplay.participants ?? [], nextExpectedParticipantId)}
+                  {resolveParticipantName(
+                    gameplay.participants ?? [],
+                    nextExpectedParticipantId,
+                  )}
                 </span>
               </p>
             </div>
@@ -570,9 +674,10 @@ function GameplayView({
                 <span className="text-sd-red font-bold">
                   At No. {communityPickRule.targetSlot}
                 </span>
-                {', the Patreon community selects '}
+                {", the Patreon community selects "}
                 <span className="font-bold">
-                  {communityPickRule.title ?? `TMDb #${communityPickRule.tmdbId}`}
+                  {communityPickRule.title ??
+                    `TMDb #${communityPickRule.tmdbId}`}
                 </span>
               </p>
             </div>
@@ -585,14 +690,64 @@ function GameplayView({
           </div>
         )}
 
+        {phantom && !isCommunityTurn && openSlots.length > 0 && (
+          <div className="mb-4 px-4 py-3 bg-white/5 border border-white/10">
+            <div className="flex items-center justify-between gap-4">
+              <p className="font-oswald text-white text-sm">
+                <span className="text-white/50 text-xs tracking-widest uppercase mr-2">
+                  Phantom Pick
+                </span>
+                <span className="font-bold">{phantom.participantName}</span>
+              </p>
+              <div className="flex items-center gap-3">
+                {phantomOpen && (
+                  <select
+                    value={effectivePhantomSlot ?? ''}
+                    onChange={(e) => setPhantomSlot(Number(e.target.value))}
+                    className="bg-sd-ink border border-white/20 text-sd-paper font-oswald text-xs px-2 py-1"
+                  >
+                    {openSlots.map((s) => (
+                      <option key={s} value={s}>
+                        At No. {s}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <button
+                  onClick={() => setPhantomOpen((o) => !o)}
+                  className="px-3 py-1 border border-white/30 text-white/70 font-oswald text-xs tracking-widest hover:border-white hover:text-white transition-colors"
+                >
+                  {phantomOpen ? 'CLOSE' : 'PLAY PICK'}
+                </button>
+              </div>
+            </div>
+            {phantomOpen && effectivePhantomSlot !== null && (
+              <PickSourcePanel
+                accessToken={accessToken}
+                draftPartId={draftPartId}
+                draftId={gameplay.draftId!}
+                activeSlot={effectivePhantomSlot}
+                callerParticipantId={phantom.participantPublicId ?? ''}
+                callerParticipantKind={phantom.participantKind ?? 0}
+                onPickSubmitted={() => {
+                  setPhantomOpen(false);
+                  setPhantomSlot(null);
+                  void refetch();
+                }}
+              />
+            )}
+          </div>
+        )}
+
         {pendingPicks.some((pp) => pp.participantKind !== 2) && (
           <div className="mb-4 space-y-2">
             {pendingPicks
               .filter((pp) => pp.participantKind !== 1)
               .map((pp) => {
                 const participantName =
-                  gameplay.participants?.find((p) => p.participantId === pp.participantId)
-                    ?.participantName ?? pp.participantId;
+                  gameplay.participants?.find(
+                    (p) => p.participantId === pp.participantId,
+                  )?.participantName ?? pp.participantId;
 
                 return (
                   <div
@@ -600,10 +755,12 @@ function GameplayView({
                     className="flex items-center justify-between gap-4 px-4 py-3 bg-sd-blue/20 border border-sd-blue/40"
                   >
                     <p className="font-oswald text-sd-paper text-sm min-w-0">
-                      <span className="text-sd-red font-bold">At No. {pp.boardPosition}</span>
-                      {', '}
+                      <span className="text-sd-red font-bold">
+                        At No. {pp.boardPosition}
+                      </span>
+                      {", "}
                       <span className="text-white/70">{participantName}</span>
-                      {' selects '}
+                      {" selects "}
                       <a
                         href={`https://www.themoviedb.org/movie/${pp.tmdbId}`}
                         target="_blank"
@@ -636,18 +793,23 @@ function GameplayView({
           {draftPositions
             .filter((pos) => !pos.isCommunityPosition)
             .map((pos) => (
-              <div key={pos.positionPublicId} className="text-xs font-mono text-white/50">
+              <div
+                key={pos.positionPublicId}
+                className="text-xs font-mono text-white/50"
+              >
                 <span className="text-sd-red font-bold tracking-wider">
                   {pos.positionName}
                 </span>
                 {pos.assignedParticipantName && (
                   <>
-                    <span className="text-white/70 ml-2">{pos.assignedParticipantName}</span>
+                    <span className="text-white/70 ml-2">
+                      {pos.assignedParticipantName}
+                    </span>
                     <span className="text-white/30 ml-2">
                       {(pos.ownedBoardSlots ?? [])
                         .slice()
                         .sort((a, b) => b - a)
-                        .join(', ')}
+                        .join(", ")}
                     </span>
                   </>
                 )}
@@ -667,7 +829,7 @@ function GameplayView({
                   disabled={completing}
                   className="px-5 py-2 bg-sd-red text-white font-oswald text-sm tracking-wider hover:bg-sd-red/80 disabled:opacity-50"
                 >
-                  {completing ? 'COMPLETING…' : 'CONFIRM'}
+                  {completing ? "COMPLETING…" : "CONFIRM"}
                 </button>
                 <button
                   onClick={() => setConfirmComplete(false)}
@@ -682,7 +844,7 @@ function GameplayView({
                 disabled={!draftComplete}
                 className="px-5 py-2 bg-sd-blue text-white font-oswald text-sm tracking-widest hover:bg-sd-blue/80 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               >
-                {gameplay.isFinalPart ? 'COMPLETE DRAFT' : 'COMPLETE PART'}
+                {gameplay.isFinalPart ? "COMPLETE DRAFT" : "COMPLETE PART"}
               </button>
             )}
             <button
@@ -694,18 +856,21 @@ function GameplayView({
               }
               className="px-4 py-2 border border-sd-red/50 text-sd-red font-oswald text-xs tracking-widest hover:border-sd-red disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
-              {counting ? 'COUNTING DOWN…' : 'START COUNTDOWN'}
+              {counting ? "COUNTING DOWN…" : "START COUNTDOWN"}
             </button>
           </div>
           {!draftComplete && (
             <p className="text-xs text-white/30 font-mono">
-              {totalSlots - landedPicks} pick{totalSlots - landedPicks !== 1 ? 's' : ''} remaining
+              {totalSlots - landedPicks} pick
+              {totalSlots - landedPicks !== 1 ? "s" : ""} remaining
             </p>
           )}
         </div>
 
         <div className="mt-6 h-32 border border-dashed border-white/10 flex items-center justify-center">
-          <span className="text-white/20 text-xs font-mono">Zoom — coming soon</span>
+          <span className="text-white/20 text-xs font-mono">
+            Zoom — coming soon
+          </span>
         </div>
       </div>
 

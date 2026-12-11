@@ -43,4 +43,10 @@ internal sealed record GameplayParticipantResponse
   /// Run) since there's no prior part to roll in from.
   /// </summary>
   public int FungibleTokensRollingIn { get; init; }
+
+  /// <summary>
+  /// True when this drafter cancelled and only supplied a pick. Phantoms skip trivia and
+  /// do not hold a board position.
+  /// </summary>
+  public bool IsPhantom { get; init; }
 }

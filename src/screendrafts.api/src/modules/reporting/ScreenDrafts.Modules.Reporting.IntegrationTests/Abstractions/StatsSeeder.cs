@@ -1,4 +1,4 @@
-namespace ScreenDrafts.Modules.Reporting.IntegrationTests.Abstractions;
+﻿namespace ScreenDrafts.Modules.Reporting.IntegrationTests.Abstractions;
 
 /// <summary>
 /// Fluent seeding for the Record Book, query and title tests. Builds drafts, parts, picks, vetoes and credits in
@@ -34,7 +34,8 @@ internal sealed class StatsSeeder(ReportingDbContext db, int idOffset = 0)
     string series = "Main Series",
     string type = "Standard",
     int policy = 0,
-    int totalParts = 1)
+    int totalParts = 1
+  )
   {
     _draftCounter++;
 
@@ -53,7 +54,11 @@ internal sealed class StatsSeeder(ReportingDbContext db, int idOffset = 0)
     return draft;
   }
 
-  public StatsSeeder MovieHonorific(string moviePublicId, MovieHonorific appearance, int appearances)
+  public StatsSeeder MovieHonorific(
+    string moviePublicId,
+    MovieHonorific appearance,
+    int appearances
+  )
   {
     _db.MovieHonorifics.Add(
       MovieHonorificEntity.Create(
@@ -61,7 +66,9 @@ internal sealed class StatsSeeder(ReportingDbContext db, int idOffset = 0)
         $"Title {moviePublicId}",
         appearance,
         MoviePositionHonorific.None,
-        appearances));
+        appearances
+      )
+    );
     return this;
   }
 
@@ -96,12 +103,15 @@ internal sealed class StatsSeeder(ReportingDbContext db, int idOffset = 0)
         part.Episode,
         isComplete: true,
         _recordedAt,
-        _recordedAt));
+        _recordedAt
+      )
+    );
 
     foreach (var release in part.Releases)
     {
       _db.DraftPartsReleases.Add(
-        DraftPartRelease.Create(draft.Id, part.PublicId, release.Channel, release.Date));
+        DraftPartRelease.Create(draft.Id, part.PublicId, release.Channel, release.Date)
+      );
     }
 
     foreach (var pick in part.Picks)
@@ -125,7 +135,9 @@ internal sealed class StatsSeeder(ReportingDbContext db, int idOffset = 0)
             $"dr_drafter{drafter:00}",
             PersonPublicId(drafter),
             DrafterName(drafter),
-            _recordedAt));
+            _recordedAt
+          )
+        );
       }
     }
   }
@@ -157,7 +169,9 @@ internal sealed class StatsSeeder(ReportingDbContext db, int idOffset = 0)
       pick.Vetoes.Count > 0,
       last?.IsOverridden ?? false,
       pick.RemovedByCommissioner,
-      _recordedAt);
+      false,
+      _recordedAt
+    );
   }
 
   private static VetoFact ToFact(DraftSeed draft, PartSeed part, PickSeed pick, VetoSeed veto)
@@ -185,7 +199,8 @@ internal sealed class StatsSeeder(ReportingDbContext db, int idOffset = 0)
       veto.OverriddenByDrafter is { } o2 ? $"dr_drafter{o2:00}" : null,
       veto.OverriddenByDrafter is { } o3 ? DrafterName(o3) : null,
       veto.IssuerKind == pick.PlayedByKind && issuedById == pick.PlayedById,
-      _recordedAt);
+      _recordedAt
+    );
   }
 
   private static string IssuerName(VetoSeed veto) =>
@@ -210,7 +225,12 @@ internal sealed class StatsSeeder(ReportingDbContext db, int idOffset = 0)
     public List<PartSeed> Parts { get; } = [];
 
     /// <summary>Adds a part. A main-feed release is added when <paramref name="mainFeed"/> is supplied.</summary>
-    public PartSeed Part(int index = 1, int? episode = null, DateOnly? mainFeed = null, int? subDraftIndex = null)
+    public PartSeed Part(
+      int index = 1,
+      int? episode = null,
+      DateOnly? mainFeed = null,
+      int? subDraftIndex = null
+    )
     {
       var part = new PartSeed(owner.NextPartPublicId(), index, episode, subDraftIndex);
 
@@ -258,7 +278,13 @@ internal sealed class StatsSeeder(ReportingDbContext db, int idOffset = 0)
     }
 
     /// <summary>Adds a team pick credited to each of <paramref name="members"/>.</summary>
-    public PickSeed TeamPick(string media, int position, int team, int[] members, int? playOrder = null)
+    public PickSeed TeamPick(
+      string media,
+      int position,
+      int team,
+      int[] members,
+      int? playOrder = null
+    )
     {
       var pick = new PickSeed(media, position, playOrder ?? ++_playOrder)
       {
@@ -304,7 +330,12 @@ internal sealed class StatsSeeder(ReportingDbContext db, int idOffset = 0)
     public List<VetoSeed> Vetoes { get; } = [];
 
     /// <summary>Adds the next veto (sequence 1, 2, ...) issued by a drafter, team or the community.</summary>
-    public PickSeed Veto(int issuerKind, int issuer = 0, bool overridden = false, int? overriddenBy = null)
+    public PickSeed Veto(
+      int issuerKind,
+      int issuer = 0,
+      bool overridden = false,
+      int? overriddenBy = null
+    )
     {
       Vetoes.Add(new VetoSeed(Vetoes.Count + 1, issuerKind, issuer, overridden, overriddenBy));
       return this;
@@ -317,5 +348,11 @@ internal sealed class StatsSeeder(ReportingDbContext db, int idOffset = 0)
     }
   }
 
-  internal sealed record VetoSeed(int Sequence, int IssuerKind, int Issuer, bool IsOverridden, int? OverriddenByDrafter);
+  internal sealed record VetoSeed(
+    int Sequence,
+    int IssuerKind,
+    int Issuer,
+    bool IsOverridden,
+    int? OverriddenByDrafter
+  );
 }

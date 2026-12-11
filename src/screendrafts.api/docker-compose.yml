@@ -171,7 +171,7 @@ services:
     image: rabbitmq:management-alpine
     hostname: screendrafts-queue
     volumes:
-        - ./.containers/queue/data/:/var/lib/rabbitmq
+        - rabbitmq-data:/var/lib/rabbitmq
         - ./.containers/queue/log/:/var/log/rabbitmq
     environment:
         RABBITMQ_DEFAULT_USER: guest
@@ -250,6 +250,7 @@ services:
 
 volumes:
   keycloak-db-data:
+  rabbitmq-data:
 
 networks:
   screendrafts:

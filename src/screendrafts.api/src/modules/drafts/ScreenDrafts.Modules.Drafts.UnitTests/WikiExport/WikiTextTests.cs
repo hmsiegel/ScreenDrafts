@@ -21,7 +21,7 @@ public sealed class WikiTextTests
     Guid issuedBy,
     bool isOverridden = false,
     Guid? overriddenBy = null
-  ) => new(_pickId, sequence, issuedBy, isOverridden, overriddenBy);
+  ) => new(_pickId, sequence, issuedBy, isOverridden, overriddenBy, false);
 
   // -------------------------------------------------------------------------
   // Ordinal

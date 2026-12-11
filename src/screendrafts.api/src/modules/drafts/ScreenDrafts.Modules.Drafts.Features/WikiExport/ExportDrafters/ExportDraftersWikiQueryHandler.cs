@@ -90,7 +90,8 @@ internal sealed class ExportDraftersWikiQueryHandler(
         (dpp.starting_vetoes + dpp.vetoes_rolling_in + dpp.awarded_vetoes - dpp.vetoes_used)
                                   AS VetoesLeft,
         (dpp.veto_overrides_rolling_in + dpp.awarded_veto_overrides - dpp.veto_overrides_used)
-                                  AS OverridesLeft
+                                  AS OverridesLeft,
+        COALESCE(dpp.is_phantom, FALSE) AS IsPhantom
       FROM drafts.draft_part_participants dpp
       JOIN drafts.draft_parts dp ON dp.id = dpp.draft_part_id
       JOIN drafts.drafts d       ON d.id = dp.draft_id
@@ -118,11 +119,13 @@ internal sealed class ExportDraftersWikiQueryHandler(
         pk.movie_id                    AS MovieId,
         m.movie_title                  AS Title,
         m.year                         AS Year,
-        (co.id IS NOT NULL)            AS WasCommissionerOverride
+        (co.id IS NOT NULL)            AS WasCommissionerOverride,
+        COALESCE(dpp.is_phantom, FALSE) AS IsPhantomPick
       FROM drafts.picks pk
       JOIN drafts.movies m                       ON m.id = pk.movie_id
       LEFT JOIN drafts.commissioner_overrides co ON co.pick_id = pk.id
       LEFT JOIN drafts.sub_drafts sd             ON sd.id = pk.sub_draft_id
+      LEFT JOIN drafts.draft_part_participants dpp ON dpp.id = pk.played_by_participant_id
       WHERE pk.played_by_participant_id = ANY(@RowIds)
       """,
       new { RowIds = rowIds }
@@ -137,9 +140,11 @@ internal sealed class ExportDraftersWikiQueryHandler(
         v.sequence                    AS Sequence,
         v.issued_by_participant_id    AS IssuedByParticipantRowId,
         v.is_overridden               AS IsOverridden,
-        vo.issued_by_participant_id   AS OverriddenByParticipantRowId
+        vo.issued_by_participant_id   AS OverriddenByParticipantRowId,
+        COALESCE(dpp.is_phantom, FALSE) AS IssuedByPhantom
       FROM drafts.vetoes v
       LEFT JOIN drafts.veto_overrides vo ON vo.veto_id = v.id
+      LEFT JOIN drafts.draft_part_participants dpp ON dpp.id = v.issued_by_participant_id
       WHERE v.target_pick_id = ANY(@PickIds)
       """,
       new { PickIds = pickIds }
@@ -271,8 +276,10 @@ internal sealed class ExportDraftersWikiQueryHandler(
       .SelectMany(p => data.PicksByRow.GetValueOrDefault(p.ParticipantRowId, []))
       .ToList();
 
-    // Same definitions as the drafter profile page, but main-feed drafts only (no Patreon).
-    var totalDrafts = participations.Select(p => p.DraftId).Distinct().Count();
+    // Appearances skip phantom parts. Picks, vetoes and rollover do not.
+    var appearances = participations.Where(p => !p.IsPhantom).ToList();
+
+    var totalDrafts = appearances.Select(p => p.DraftId).Distinct().Count();
     var vetoesUsed = participations.Sum(p => p.VetoesUsed);
 
     var filmsDrafted = picks.Count(p =>
@@ -285,10 +292,11 @@ internal sealed class ExportDraftersWikiQueryHandler(
     );
 
     var latest = participations.LastOrDefault();
+    var latestAppearance = appearances.LastOrDefault();
     var hasRolloverVeto = latest is not null && latest.VetoesLeft >= 1;
     var hasRolloverVetoOverride = latest is not null && latest.OverridesLeft >= 1;
 
-    var draftTitles = participations
+    var draftTitles = appearances
       .Select(p => p.DraftTitle)
       .Distinct(StringComparer.OrdinalIgnoreCase)
       .ToList();
@@ -317,10 +325,10 @@ internal sealed class ExportDraftersWikiQueryHandler(
     );
     Line($"  | drafts={totalDrafts.ToString(CultureInfo.InvariantCulture)}");
     Line(
-      $"  | first_draft={(participations.Count > 0 ? WikiText.Link(participations[0].DraftTitle) : string.Empty)}"
+      $"  | first_draft={(appearances.Count > 0 ? WikiText.Link(appearances[0].DraftTitle) : string.Empty)}"
     );
     Line(
-      $"  | last_draft={(latest is not null ? WikiText.Link(latest.DraftTitle) : string.Empty)}"
+      $"  | last_draft={(latestAppearance is not null ? WikiText.Link(latestAppearance.DraftTitle) : string.Empty)}"
     );
     Line($"  | filmsdrafted={filmsDrafted.ToString(CultureInfo.InvariantCulture)}");
     Line($"  | picksvetoed={timesVetoed.ToString(CultureInfo.InvariantCulture)}");
@@ -404,7 +412,7 @@ internal sealed class ExportDraftersWikiQueryHandler(
 
         foreach (var veto in data.IssuedByRow.GetValueOrDefault(participation.ParticipantRowId, []))
         {
-          entries.Add((veto.SubDraftIndex, veto.PlayOrder, VetoBullet(veto, NameOf)));
+          entries.Add((veto.SubDraftIndex, veto.PlayOrder, VetoBullet(veto, NameOf, participation.IsPhantom)));
         }
 
         foreach (var entry in entries.OrderBy(e => e.SubDraft).ThenBy(e => e.PlayOrder))
@@ -470,17 +478,18 @@ internal sealed class ExportDraftersWikiQueryHandler(
     if (WikiText.IsFinallyVetoed(vetoes))
     {
       var prefix = chain.Length > 0 ? chain + " " : string.Empty;
-      return $"* <s>{film}</s> {prefix}vetoed by {WikiText.Link(nameOf(vetoes[^1].IssuedByParticipantRowId))}";
+      return $"* <s>{film}</s> {prefix}vetoed by {WikiText.VetoIssuer(vetoes[^1], nameOf)}";
     }
 
     return chain.Length > 0 ? $"* {film} {chain}" : $"* {film}";
   }
 
-  private static string VetoBullet(IssuedVetoRow veto, Func<Guid?, string> nameOf)
+  private static string VetoBullet(IssuedVetoRow veto, Func<Guid?, string> nameOf, bool issuedAsPhantom)
   {
     var text =
       $"* Vetoed {WikiText.Link(veto.Title)} drafted by {WikiText.Link(nameOf(veto.PickedByParticipantRowId))} "
-      + $"at No. {veto.Position.ToString(CultureInfo.InvariantCulture)}";
+      + $"at No. {veto.Position.ToString(CultureInfo.InvariantCulture)}"
+      + (issuedAsPhantom ? $" ({WikiText.PhantomVetoLabel})" : string.Empty);
 
     return veto.IsOverridden
       ? $"{text} <!-- veto overridden by {nameOf(veto.OverriddenByParticipantRowId)} -->"
@@ -514,7 +523,8 @@ internal sealed class ExportDraftersWikiQueryHandler(
     DateOnly ReleaseDate,
     int VetoesUsed,
     int VetoesLeft,
-    int OverridesLeft
+    int OverridesLeft,
+    bool IsPhantom
   );
 
   private sealed record IssuedVetoRow(

@@ -30,15 +30,6 @@ internal sealed class SetDraftPositionsCommandHandler(
 
     var gameBoard = draftPart.GameBoard;
 
-    var revokeResult = draftPart.RevokeAwardsForAssignedPositions();
-
-    if (revokeResult.IsFailure)
-    {
-      return Result.Failure(revokeResult.Errors);
-    }
-
-    gameBoard.ClearPositions();
-
     List<DraftPosition> draftPositions = [];
 
     foreach (var position in request.Positions)
@@ -62,6 +53,22 @@ internal sealed class SetDraftPositionsCommandHandler(
 
       draftPositions.Add(draftPosition.Value);
     }
+
+    var validation = gameBoard.ValidateDraftPositions(draftPositions);
+
+    if (validation.IsFailure)
+    {
+      return validation;
+    }
+
+    var revokeResult = draftPart.RevokeAwardsForAssignedPositions();
+
+    if (revokeResult.IsFailure)
+    {
+      return revokeResult;
+    }
+
+    gameBoard.ClearPositions();
 
     var assignResult = gameBoard.AssignDraftPositions(draftPositions);
 
