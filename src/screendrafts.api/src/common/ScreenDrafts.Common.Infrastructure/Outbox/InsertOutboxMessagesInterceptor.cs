@@ -25,7 +25,7 @@ public sealed class InsertOutboxMessagesInterceptor : SaveChangesInterceptor
         .Select(entry => entry.Entity)
         .SelectMany(entity =>
         {
-          var domainEvents = entity.DomainEvents;
+          var domainEvents = entity.DomainEvents.ToList();
 
           entity.ClearDomainEvents();
 

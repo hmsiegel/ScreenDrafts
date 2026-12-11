@@ -15,7 +15,7 @@ public abstract class Entity
 
   public Guid Id { get; init; } = Guid.Empty;
 
-  public IReadOnlyCollection<IDomainEvent> DomainEvents => [.. _domainEvents];
+  public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();
 
   public void ClearDomainEvents()
   {
