@@ -1,6 +1,4 @@
-﻿using ScreenDrafts.Modules.Reporting.Features.Drafts.GetTitleHonorifics;
-
-namespace ScreenDrafts.Modules.Reporting.Features.Drafts.GetRecordBook;
+﻿namespace ScreenDrafts.Modules.Reporting.Features.Drafts.GetRecordBook;
 
 /// <summary>
 /// Builds the Title section of the Record Book: the most-drafted records, and the honorific-gap records.
@@ -13,7 +11,7 @@ internal static class TitleRecordsCalculator
   // and 3 its Grand Slam join.
   private static readonly GapSpec[] _gaps =
   [
-    new("join-mof", "join the Marquee of Fame", 0, 1),
+    new("join-mof", "1st appearance to Marquee of Fame", 0, 1),
     new("mof-hat-trick", "Marquee of Fame to Hat Trick", 1, 2),
     new("first-hat-trick", "1st appearance to Hat Trick", 0, 2),
     new("mof-grand-slam", "Marquee of Fame to Grand Slam", 1, 3),
@@ -96,7 +94,7 @@ internal static class TitleRecordsCalculator
         records,
         RecordRanker.Build(
           $"title.gap.{spec.Code}.shortest",
-          $"Shortest gap to {spec.Label} (episodes)",
+          $"Shortest gap from {spec.Label} (episodes)",
           RecordRanker.Count,
           gaps,
           g => g.Episodes,
@@ -109,7 +107,7 @@ internal static class TitleRecordsCalculator
         records,
         RecordRanker.Build(
           $"title.gap.{spec.Code}.longest",
-          $"Longest gap to {spec.Label} (episodes)",
+          $"Longest gap from {spec.Label} (episodes)",
           RecordRanker.Count,
           gaps,
           g => g.Episodes,
