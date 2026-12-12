@@ -20,8 +20,8 @@ internal sealed class ListDraftersQueryHandler(IDbConnectionFactory connectionFa
 
     var orderBy = (r.Sort, r.Direction) switch
     {
-      ("name", "desc") => "p.display_name desc",
-      _ => "p.display_name asc",
+      ("name", "desc") => "p.last_name DESC, p.first_name DESC, p.display_name DESC",
+      _ => "p.last_name ASC, p.first_name ASC, p.display_name ASC",
     };
 
     var args = new

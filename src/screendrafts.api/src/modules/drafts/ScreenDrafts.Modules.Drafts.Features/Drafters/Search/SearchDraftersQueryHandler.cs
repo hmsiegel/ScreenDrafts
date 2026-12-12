@@ -67,7 +67,7 @@ internal sealed class SearchDraftersQueryHandler(IDbConnectionFactory dbConnecti
         d.is_retired AS {nameof(SearchDraftersResponse.IsRetired)}
       {baseFrom}
       {where}
-      ORDER BY p.display_name ASC
+      ORDER BY p.last_name ASC, p.first_name ASC, p.display_name ASC
       LIMIT @PageSize OFFSET @Offset
       """;
 
