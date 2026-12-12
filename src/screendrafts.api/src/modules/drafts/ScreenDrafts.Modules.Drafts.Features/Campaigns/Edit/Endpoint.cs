@@ -1,4 +1,4 @@
-namespace ScreenDrafts.Modules.Drafts.Features.Campaigns.Edit;
+﻿namespace ScreenDrafts.Modules.Drafts.Features.Campaigns.Edit;
 
 internal sealed class Endpoint : ScreenDraftsEndpoint<EditCampaignRequest>
 {
@@ -8,13 +8,13 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<EditCampaignRequest>
     Description(x =>
     {
       x.WithDescription("Edits an existing campaign.")
-      .WithTags(DraftsOpenApi.Tags.Campaigns)
-      .WithName(DraftsOpenApi.Names.Campaigns_EditCampaign)
-      .Produces(StatusCodes.Status204NoContent)
-      .Produces(StatusCodes.Status400BadRequest)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden)
-      .Produces(StatusCodes.Status404NotFound);
+        .WithTags(DraftsOpenApi.Tags.Campaigns)
+        .WithName(DraftsOpenApi.Names.Campaigns_EditCampaign)
+        .Produces(StatusCodes.Status204NoContent)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden)
+        .Produces(StatusCodes.Status404NotFound);
     });
     Policies(DraftsAuth.Permissions.CampaignUpdate);
   }
@@ -25,7 +25,8 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<EditCampaignRequest>
     {
       PublicId = req.PublicId,
       Name = req.Name,
-      Slug = req.Slug
+      Slug = req.Slug,
+      Description = req.Description,
     };
 
     var result = await Sender.Send(EditCampaignCommand, ct);
@@ -33,5 +34,3 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<EditCampaignRequest>
     await this.SendNoContentAsync(result, ct);
   }
 }
-
-

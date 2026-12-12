@@ -27,7 +27,7 @@ function Toast({ message }: { message: string }) {
 
 function SlideOver({ mode, item, onClose, onSaved, accessToken }: SlideOverProps) {
   const [name, setName] = useState(item?.name ?? "");
-  const [description, setDescription] = useState("");
+  const [description, setDescription] = useState(item?.description ?? "");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const firstRef = useRef<HTMLInputElement>(null);
@@ -56,7 +56,11 @@ function SlideOver({ mode, item, onClose, onSaved, accessToken }: SlideOverProps
         const res = await fetch(`${apiBase}/campaigns`, {
           method: "POST",
           headers,
-          body: JSON.stringify({ name: name.trim(), slug: name.trim().toLowerCase().replace(/\s+/g, "-") }),
+          body: JSON.stringify({
+            name: name.trim(),
+            slug: name.trim().toLowerCase().replace(/\s+/g, "-"),
+            description: description.trim() || undefined,
+          }),
         });
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
@@ -67,7 +71,7 @@ function SlideOver({ mode, item, onClose, onSaved, accessToken }: SlideOverProps
         const res = await fetch(`${apiBase}/campaigns/${item!.publicId}`, {
           method: "PATCH",
           headers,
-          body: JSON.stringify({ name: name.trim() }),
+          body: JSON.stringify({ name: name.trim(), description: description.trim() }),
         });
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
@@ -99,7 +103,7 @@ function SlideOver({ mode, item, onClose, onSaved, accessToken }: SlideOverProps
         role="dialog"
         aria-modal="true"
         aria-label={mode === "create" ? "New Campaign" : "Edit Campaign"}
-        className="fixed right-0 top-0 h-full w-full sm:w-[400px] bg-sd-paper sm:border-l border-sd-ink z-50 flex flex-col shadow-xl"
+        className="fixed right-0 top-0 h-full w-full sm:w-100 bg-sd-paper sm:border-l border-sd-ink z-50 flex flex-col shadow-xl"
       >
         <div className="px-4 sm:px-6 py-5 border-b border-sd-ink/10 flex items-center justify-between gap-4">
           <h2 className="font-oswald font-bold text-[20px] text-sd-ink uppercase tracking-wide">
@@ -308,7 +312,7 @@ export default function CampaignManager({ initialData, accessToken }: Props) {
                 className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 sm:table-row sm:p-0 border-b border-sd-ink/5 transition-colors ${item.isDeleted ? "opacity-50" : "hover:bg-sd-paper/60"}`}
               >
                 <td className="w-full sm:w-auto sm:table-cell sm:px-4 sm:py-3 font-medium text-sd-ink wrap-anywhere">{item.name}</td>
-                <td className="hidden sm:table-cell sm:px-4 sm:py-3 text-sd-ink/60">—</td>
+                <td className="hidden sm:table-cell sm:px-4 sm:py-3 text-sd-ink/60">{item.description || "-"}</td>
                 <td className="sm:table-cell sm:px-4 sm:py-3">
                   {item.isDeleted && (
                     <span className="font-mono text-[10px] tracking-widest text-sd-red uppercase">
