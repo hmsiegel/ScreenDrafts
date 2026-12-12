@@ -5,30 +5,42 @@ internal sealed class EditCampaignCommandHandler(ICampaignRepository campaignRep
 {
   private readonly ICampaignRepository _campaignRepository = campaignRepository;
 
-  public async Task<Result> Handle(EditCampaignCommand EditCampaignRequest, CancellationToken cancellationToken)
+  public async Task<Result> Handle(EditCampaignCommand request, CancellationToken cancellationToken)
   {
-    var campaign = await _campaignRepository.GetByPublicIdAsync(EditCampaignRequest.PublicId, cancellationToken);
+    var campaign = await _campaignRepository.GetByPublicIdAsync(
+      request.PublicId,
+      cancellationToken
+    );
 
     if (campaign is null)
     {
-      return Result.Failure(CampaignErrors.NotFound(EditCampaignRequest.PublicId));
+      return Result.Failure(CampaignErrors.NotFound(request.PublicId));
     }
 
-    if (EditCampaignRequest.Name is not null)
+    if (request.Name is not null)
     {
-      var renameResult = campaign.Rename(EditCampaignRequest.Name);
+      var renameResult = campaign.Rename(request.Name);
       if (renameResult.IsFailure)
       {
         return renameResult;
       }
     }
 
-    if (EditCampaignRequest.Slug is not null)
+    if (request.Slug is not null)
     {
-      var changeSlugResult = campaign.ChangeSlug(EditCampaignRequest.Slug);
+      var changeSlugResult = campaign.ChangeSlug(request.Slug);
       if (changeSlugResult.IsFailure)
       {
         return changeSlugResult;
+      }
+    }
+
+    if (request.Description is not null)
+    {
+      var changeDescriptionResult = campaign.ChangeDescription(request.Description);
+      if (changeDescriptionResult.IsFailure)
+      {
+        return changeDescriptionResult;
       }
     }
 
@@ -37,6 +49,3 @@ internal sealed class EditCampaignCommandHandler(ICampaignRepository campaignRep
     return Result.Success();
   }
 }
-
-
-

@@ -11139,6 +11139,12 @@
           "slug": {
             "type": "string"
           },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "isDeleted": {
             "type": "boolean"
           }
@@ -11456,6 +11462,12 @@
           },
           "slug": {
             "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -12648,6 +12660,12 @@
             ]
           },
           "slug": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
             "type": [
               "null",
               "string"

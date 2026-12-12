@@ -1,6 +1,4 @@
-using ScreenDrafts.Common.Abstractions.Results;
-
-namespace ScreenDrafts.Modules.Drafts.Features.Campaigns.Create;
+﻿namespace ScreenDrafts.Modules.Drafts.Features.Campaigns.Create;
 
 internal sealed class Endpoint : ScreenDraftsEndpoint<CreateCampaignRequest, CreatedResponse>
 {
@@ -24,7 +22,8 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<CreateCampaignRequest, Cre
     var CreateCampaignCommand = new CreateCampaignCommand
     {
       Name = req.Name,
-      Slug = req.Slug
+      Slug = req.Slug,
+      Description = req.Description
     };
     var result = await Sender.Send(CreateCampaignCommand, ct);
 

@@ -14705,6 +14705,7 @@ export interface CampaignResponse {
     publicId: string;
     name: string;
     slug: string;
+    description?: string | undefined;
     isDeleted?: boolean;
 
     [key: string]: any;
@@ -14820,6 +14821,7 @@ export interface ContestantStandingResponse {
 export interface CreateCampaignRequest {
     name: string;
     slug: string;
+    description?: string | undefined;
 
     [key: string]: any;
 }
@@ -15192,6 +15194,7 @@ export interface EditCampaignRequest {
     publicId?: string;
     name?: string | undefined;
     slug?: string | undefined;
+    description?: string | undefined;
 
     [key: string]: any;
 }
