@@ -26,6 +26,9 @@ internal sealed class CampaignConfiguration : IEntityTypeConfiguration<Campaign>
       .IsRequired()
       .HasMaxLength(Campaign.MaxNameLength);
 
+    builder.Property(x => x.Description)
+      .HasMaxLength(Campaign.MaxDescriptionLength);
+
     builder.Ignore(c => c.Drafts);
 
     builder.HasMany<Draft>("_drafts")

@@ -7,16 +7,17 @@ internal sealed class ListCampaignsQueryHandler(IDbConnectionFactory dbConnectio
 
   public async Task<Result<CampaignCollectionResponse>> Handle(
     ListCampaignsQuery ListCampaignsRequest,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken
+  )
   {
     await using var connection = await _dbConnectionFactory.OpenConnectionAsync(cancellationToken);
 
-    const string sql =
-      $"""
+    const string sql = $"""
         SELECT
           c.public_id AS {nameof(CampaignResponse.PublicId)},
           c.name AS {nameof(CampaignResponse.Name)},
           c.slug AS {nameof(CampaignResponse.Slug)},
+          c.description AS {nameof(CampaignResponse.Description)},
           c.is_deleted AS {nameof(CampaignResponse.IsDeleted)}
         FROM
           drafts.campaigns c
@@ -26,19 +27,18 @@ internal sealed class ListCampaignsQueryHandler(IDbConnectionFactory dbConnectio
           c.name ASC
       """;
 
-    var campaigns = (await connection.QueryAsync<CampaignResponse>(
-      new CommandDefinition(
-        sql,
-        parameters: new { ListCampaignsRequest.IncludeDeleted },
-        cancellationToken: cancellationToken)
-    )).ToList();
+    var campaigns = (
+      await connection.QueryAsync<CampaignResponse>(
+        new CommandDefinition(
+          sql,
+          parameters: new { ListCampaignsRequest.IncludeDeleted },
+          cancellationToken: cancellationToken
+        )
+      )
+    ).ToList();
 
     var response = new CampaignCollectionResponse(campaigns);
 
     return Result.Success(response);
   }
 }
-
-
-
-

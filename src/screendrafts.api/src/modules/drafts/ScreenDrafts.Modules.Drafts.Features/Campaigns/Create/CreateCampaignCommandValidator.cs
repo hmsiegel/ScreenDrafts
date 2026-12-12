@@ -17,8 +17,9 @@ internal sealed class CreateCampaignCommandValidator : AbstractValidator<CreateC
       .WithMessage("Slug must be lowercase alphanumeric characters and hyphens only.")
       .MaximumLength(100)
       .WithMessage("Campaign slug must not exceed 100 characters.");
+
+    RuleFor(x => x.Description)
+      .MaximumLength(Campaign.MaxDescriptionLength)
+      .WithMessage($"Campaign description must not exceed {Campaign.MaxDescriptionLength} characters.");
   }
 }
-
-
-
