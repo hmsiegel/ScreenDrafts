@@ -2,7 +2,7 @@ services:
 
   # ── Reverse Proxy ──────────────────────────────────────────────────────────
   caddy:
-    image: caddy:2.11.6
+    image: caddy:2.11.8
     restart: unless-stopped
     environment:
       - ADMIN_IP=${ADMIN_IP}
@@ -140,7 +140,7 @@ services:
 
   # ── Keycloak ───────────────────────────────────────────────────────────────
   screendrafts.identity:
-    image: quay.io/keycloak/keycloak:26.8.0
+    image: quay.io/keycloak/keycloak:26.8.2-4
     restart: unless-stopped
     command: start --import-realm
     environment:
@@ -237,7 +237,7 @@ services:
 
   # ── Mailpit (Test Only) ──────────────────────────────────────────────────────
   screendrafts.mailpit:
-    image: axllent/mailpit:v1.33
+    image: axllent/mailpit:v1.34
     profiles: ['test']
     restart: unless-stopped
     environment:
@@ -254,7 +254,7 @@ services:
   # localhost (use an SSH tunnel). Never publish it on a public address.
   # Needs /opt/screendrafts/dozzle/data/users.yml before it starts (see infrastructure/README.md).
   screendrafts.dozzle:
-    image: amir20/dozzle:v11.4.1
+    image: amir20/dozzle:v11.6.1
     restart: unless-stopped
     environment:
       DOZZLE_NO_ANALYTICS: 'true'
