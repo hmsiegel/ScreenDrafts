@@ -1,4 +1,5 @@
 dist/
 dist_keycloak/
+storybook-static/
 node_modules/
 keycloak-theme-screendrafts.jar
