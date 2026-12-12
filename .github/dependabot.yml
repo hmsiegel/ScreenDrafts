@@ -29,6 +29,10 @@ updates:
     groups:
       docker-images:
         patterns: ["*"]
+    ignore:
+      # Staying on .NET 10; move to 11 deliberately, with TargetFramework and CI.
+      - dependency-name: "dotnet/*"
+        update-types: ["version-update:semver-major"]
 
   # Images pinned in the compose files (Keycloak, Postgres, Caddy, ...).
   - package-ecosystem: docker-compose
