@@ -11,11 +11,13 @@ import {
   applySubDraftVeto,
   advanceSubDraft,
   type DraftPartParticipant,
+  type GameplayParticipant,
   type GameplaySubDraftSummary,
   type SubDraftGameplay,
   type SubDraftGameplayPick,
 } from "@/services/admin/fetch-admin-drafts";
 import type { SeedDraftState } from "./seed-draft-wizard";
+import { VetoPips } from "./seed-picks-step";
 import { EpisodeSeasonPicker } from "@/components/drafts/episode-season-picker";
 import { LIGHT_THEME } from "@/components/drafts/media-picker-theme";
 import { searchTvShows, type TvShowSearchResult } from "@/lib/tv-show-resolve";
@@ -296,9 +298,11 @@ export function SeedSpeedDraftStep({ draft, participants, accessToken, onDone }:
 
       {current.triviaResults.length > 0 && positionsAssigned && currentSummary?.subjectName && (
         <SpeedDraftPicksSection
+          key={current.subDraftPublicId}
           draft={draft}
           subDraftPublicId={current.subDraftPublicId}
           initialPicks={current.picks}
+          draftPositions={current.draftPositions}
           totalPicks={totalPicks}
           participants={participants}
           accessToken={accessToken}
@@ -573,6 +577,7 @@ interface PicksSectionProps {
   draft: SeedDraftState;
   subDraftPublicId: string;
   initialPicks: SubDraftGameplayPick[];
+  draftPositions: SubDraftGameplay["draftPositions"];
   totalPicks: number;
   participants: DraftPartParticipant[];
   accessToken: string;
@@ -586,6 +591,7 @@ function SpeedDraftPicksSection({
   draft,
   subDraftPublicId,
   initialPicks,
+  draftPositions,
   totalPicks,
   participants,
   accessToken,
@@ -619,6 +625,29 @@ function SpeedDraftPicksSection({
   const [pendingVeto, setPendingVeto] = useState<{ playOrder: number; issuerIdValue: string } | null>(
     null
   );
+
+  // Veto balances, from the part-level /gameplay. A sub-draft veto spends the
+  // same per-participant counters as a regular one (ApplySubDraftVetoCommandHandler
+  // -> DraftPart.ApplyVeto), and advancing a sub-draft re-initializes them
+  // (1 starting veto plus any rollover), so the numbers always describe the
+  // sub-draft being seeded. Picks are patched locally here, so balances are
+  // reloaded after each veto instead of decremented client-side.
+  const [balances, setBalances] = useState<GameplayParticipant[]>([]);
+
+  async function loadBalances() {
+    const gameplay = await getDraftPartGameplay(accessToken, draft.draftPartPublicId);
+    if (gameplay) setBalances(gameplay.participants);
+  }
+
+  useEffect(() => {
+    loadBalances();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subDraftPublicId]);
+
+  // Set to the play order whose slot / drafter the seeder changed by hand.
+  // While it matches nextPlayOrder, the board-order auto-fill below stands
+  // down. Same as SeedPicksStep.
+  const [touchedFor, setTouchedFor] = useState<number | null>(null);
 
   // submitting tracks a per-item key (not a bool) — with a browsable list
   // instead of a single search result, more than one row can show a PICK
@@ -734,6 +763,48 @@ function SpeedDraftPicksSection({
     };
   }, [isPersonSubject, subjectImdbId, subjectName, searchQuery, accessToken]);
 
+  // Backup for Actor/Director subjects. The filmography above is TMDb's
+  // movie_credits / tv_credits for the person, which can lack credits IMDb has
+  // (e.g. English dub voice roles). This searches every movie title instead
+  // and goes through the normal pick/import path. Movies only, like
+  // /media/search; a TV series is found through the TV Episode tab.
+  const [backupOpen, setBackupOpen] = useState(false);
+  const [backupQuery, setBackupQuery] = useState("");
+  const [debouncedBackupQuery, setDebouncedBackupQuery] = useState("");
+  const [backupResults, setBackupResults] = useState<TitleSearchItem[]>([]);
+  const [backupLoading, setBackupLoading] = useState(false);
+  const [backupError, setBackupError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedBackupQuery(backupQuery.trim()), 350);
+    return () => clearTimeout(t);
+  }, [backupQuery]);
+
+  useEffect(() => {
+    if (!backupOpen || debouncedBackupQuery.length < 2) {
+      setBackupResults([]);
+      setBackupError(null);
+      setBackupLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setBackupLoading(true);
+    setBackupError(null);
+    fetchTitlePage(debouncedBackupQuery, 1, 0, accessToken)
+      .then(({ items }) => {
+        if (!cancelled) setBackupResults(items);
+      })
+      .catch((err) => {
+        if (!cancelled) setBackupError(err instanceof Error ? err.message : "Failed to search titles.");
+      })
+      .finally(() => {
+        if (!cancelled) setBackupLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [backupOpen, debouncedBackupQuery, accessToken]);
+
   async function loadMoreTitles() {
     if (loadingMore || !titleHasMore) return;
     setLoadingMore(true);
@@ -756,10 +827,88 @@ function SpeedDraftPicksSection({
     }
   }
 
+  // One title row with Episodes / Pick buttons. Shared by the word-subject
+  // results and the Actor/Director backup search.
+  function renderTitleRow(item: TitleSearchItem) {
+    const submittingKey = titleKey(item);
+    return (
+      <div
+        key={submittingKey}
+        className="flex items-center gap-3 px-3 py-2 border-b border-sd-ink/5 last:border-0 hover:bg-sd-paper/60"
+      >
+        <div className="flex-1 min-w-0">
+          <span className="text-sm text-sd-ink">{item.title}</span>
+          <span className="text-sd-ink/40 text-xs ml-2">
+            {[item.year, item.mediaType === 1 ? "TV" : null].filter(Boolean).join(" · ")}
+          </span>
+        </div>
+        {item.mediaType === 1 && item.tmdbId != null && (
+          <button
+            type="button"
+            onClick={() => openEpisodes(item.tmdbId as number, item.title)}
+            disabled={submitting !== null}
+            className={BTN_SECONDARY}
+          >
+            Episodes
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() =>
+            handlePick(
+              item.mediaPublicId ?? null,
+              { tmdbId: item.tmdbId, imdbId: item.imdbId, mediaType: item.mediaType },
+              item.title,
+              submittingKey
+            )
+          }
+          disabled={submitting !== null || position === "" || !participantIdValue}
+          className={BTN_SECONDARY}
+        >
+          {submitting === submittingKey ? "…" : "Pick"}
+        </button>
+      </div>
+    );
+  }
+
   const nextPlayOrder = picks.length + 1;
   const lastPick = picks[picks.length - 1] ?? null;
   const landedCount = picks.filter((p) => p.status === "landed").length;
   const boardFull = landedCount >= totalPicks;
+
+  // Board-order suggestion for the next pick, same rule as SeedPicksStep and
+  // the live speed draft: the highest slot with no landed pick, owned by one
+  // position, assigned to one participant. A vetoed pick is not landed, so its
+  // slot reopens for the same drafter.
+  const landedSlots = new Set(picks.filter((p) => p.status === "landed").map((p) => p.position));
+  const nextOpen =
+    draftPositions
+      .flatMap((pos) =>
+        pos.ownedBoardSlots.filter((s) => !landedSlots.has(s)).map((slot) => ({ slot, pos }))
+      )
+      .sort((a, b) => b.slot - a.slot)[0] ?? null;
+  const suggestedSlot = nextOpen?.slot ?? null;
+  const suggestedOwnerId = nextOpen?.pos.assignedParticipantId?.toLowerCase() ?? null;
+  const suggestedParticipant =
+    suggestedOwnerId != null
+      ? (participants.find((p) => p.participantIdValue.toLowerCase() === suggestedOwnerId) ?? null)
+      : null;
+  const isTouched = touchedFor === nextPlayOrder;
+
+  useEffect(() => {
+    if (touchedFor === nextPlayOrder) return;
+    if (suggestedSlot != null) setPosition(suggestedSlot);
+    if (suggestedParticipant) setParticipantIdValue(suggestedParticipant.participantIdValue);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [suggestedSlot, suggestedParticipant?.participantIdValue, nextPlayOrder, touchedFor]);
+
+  // Only drafters with a veto left can be offered as the vetoer.
+  const eligibleVetoers = participants.filter((participant) => {
+    const balance = balances.find(
+      (b) => b.participantId.toLowerCase() === participant.participantIdValue.toLowerCase()
+    );
+    return (balance?.vetoTokensRemaining ?? 0) > 0;
+  });
 
   async function handlePick(
     mediaPublicId: string | null,
@@ -898,6 +1047,7 @@ function SpeedDraftPicksSection({
         )
       );
       setPendingVeto(null);
+      await loadBalances();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to apply veto.");
     } finally {
@@ -929,6 +1079,32 @@ function SpeedDraftPicksSection({
           Next: Play Order {nextPlayOrder}
         </p>
       </div>
+
+      {/* Vetoes remaining per drafter for this sub-draft */}
+      {balances.length > 0 && (
+        <div className="bg-white border border-sd-ink/10 rounded-sm flex flex-wrap divide-x divide-sd-ink/5">
+          {balances.map((b) => {
+            const position = draftPositions.find(
+              (pos) => pos.assignedParticipantId?.toLowerCase() === b.participantId.toLowerCase()
+            );
+            return (
+              <div key={b.participantId} className="flex-1 min-w-40 px-4 py-2">
+                <div className="flex items-center gap-2 mb-1">
+                  {position && (
+                    <span className="font-oswald text-sd-red font-bold text-sm">
+                      {position.positionName}
+                    </span>
+                  )}
+                  <span className="font-oswald text-xs tracking-wider text-sd-ink/70 truncate">
+                    {b.participantName}
+                  </span>
+                </div>
+                <VetoPips label="V" remaining={b.vetoTokensRemaining} min={2} />
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {picks.length > 0 && (
         <div className="bg-white border border-sd-ink/10 rounded-sm divide-y divide-sd-ink/5">
@@ -964,19 +1140,25 @@ function SpeedDraftPicksSection({
                     <label className="text-[11px] font-mono text-sd-ink/50 uppercase tracking-widest">
                       Vetoed by
                     </label>
-                    <select
-                      className="border border-sd-ink/20 bg-sd-paper px-2 py-1 text-sm rounded-sm flex-1"
-                      value={pendingVeto.issuerIdValue}
-                      onChange={(e) => setPendingVeto({ ...pendingVeto, issuerIdValue: e.target.value })}
-                    >
-                      <option value="">Select…</option>
-                      {participants.map((participant) => (
-                        <option key={participant.participantIdValue} value={participant.participantIdValue}>
-                          {participant.displayName ?? participant.participantIdValue}
-                          {participant.participantIdValue === p.participantIdValue ? " (self)" : ""}
-                        </option>
-                      ))}
-                    </select>
+                    {eligibleVetoers.length === 0 ? (
+                      <span className="text-sm text-sd-red flex-1">
+                        No participant has a veto left.
+                      </span>
+                    ) : (
+                      <select
+                        className="border border-sd-ink/20 bg-sd-paper px-2 py-1 text-sm rounded-sm flex-1"
+                        value={pendingVeto.issuerIdValue}
+                        onChange={(e) => setPendingVeto({ ...pendingVeto, issuerIdValue: e.target.value })}
+                      >
+                        <option value="">Select…</option>
+                        {eligibleVetoers.map((participant) => (
+                          <option key={participant.participantIdValue} value={participant.participantIdValue}>
+                            {participant.displayName ?? participant.participantIdValue}
+                            {participant.participantIdValue === p.participantIdValue ? " (self)" : ""}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                     <button
                       type="button"
                       onClick={() => handleVetoLast(pendingVeto.issuerIdValue)}
@@ -1010,7 +1192,10 @@ function SpeedDraftPicksSection({
                 min={1}
                 className={INPUT}
                 value={position}
-                onChange={(e) => setPosition(e.target.value === "" ? "" : parseInt(e.target.value, 10))}
+                onChange={(e) => {
+                  setTouchedFor(nextPlayOrder);
+                  setPosition(e.target.value === "" ? "" : parseInt(e.target.value, 10));
+                }}
               />
             </div>
             <div>
@@ -1018,7 +1203,10 @@ function SpeedDraftPicksSection({
               <select
                 className={INPUT}
                 value={participantIdValue}
-                onChange={(e) => setParticipantIdValue(e.target.value)}
+                onChange={(e) => {
+                  setTouchedFor(nextPlayOrder);
+                  setParticipantIdValue(e.target.value);
+                }}
               >
                 {participants.map((p) => (
                   <option key={p.participantIdValue} value={p.participantIdValue}>
@@ -1028,6 +1216,23 @@ function SpeedDraftPicksSection({
               </select>
             </div>
           </div>
+
+          {suggestedSlot != null && (
+            <p className="text-[11px] font-mono text-sd-ink/40 uppercase tracking-widest">
+              {suggestedParticipant
+                ? `Board order: slot ${suggestedSlot} → ${suggestedParticipant.displayName ?? suggestedParticipant.participantIdValue}`
+                : `Board order: slot ${suggestedSlot} has no assigned drafter — choose one`}
+              {isTouched && (
+                <button
+                  type="button"
+                  onClick={() => setTouchedFor(null)}
+                  className="ml-3 normal-case tracking-normal text-sd-blue hover:underline"
+                >
+                  Reset to board order
+                </button>
+              )}
+            </p>
+          )}
 
           {(position === "" || !participantIdValue) && (
             <p className="text-[11px] font-mono text-sd-red">
@@ -1222,51 +1427,72 @@ function SpeedDraftPicksSection({
                   </div>
                 )}
 
-                {!browseLoading && !isPersonSubject && kind === "movie" && titleResults.length > 0 && (
-                  <div className="border border-sd-ink/10 rounded-sm max-h-64 overflow-y-auto">
-                    {titleResults.map((item) => {
-                      const submittingKey = titleKey(item);
-                      return (
-                        <div
-                          key={submittingKey}
-                          className="flex items-center gap-3 px-3 py-2 border-b border-sd-ink/5 last:border-0 hover:bg-sd-paper/60"
-                        >
-                          <div className="flex-1 min-w-0">
-                            <span className="text-sm text-sd-ink">{item.title}</span>
-                            <span className="text-sd-ink/40 text-xs ml-2">
-                              {[item.year, item.mediaType === 1 ? "TV" : null]
-                                .filter(Boolean)
-                                .join(" · ")}
-                            </span>
-                          </div>
-                          {item.mediaType === 1 && item.tmdbId != null && (
-                            <button
-                              type="button"
-                              onClick={() => openEpisodes(item.tmdbId as number, item.title)}
-                              disabled={submitting !== null}
-                              className={BTN_SECONDARY}
-                            >
-                              Episodes
-                            </button>
-                          )}
+                {isPersonSubject && !browseLoading && (
+                  <div className="mt-3">
+                    {!backupOpen ? (
+                      <button
+                        type="button"
+                        onClick={() => setBackupOpen(true)}
+                        className="text-[11px] font-mono text-sd-blue uppercase tracking-widest hover:underline"
+                      >
+                        Not listed? Search all titles →
+                      </button>
+                    ) : (
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <label className={LABEL}>Search all titles</label>
                           <button
                             type="button"
-                            onClick={() =>
-                              handlePick(
-                                item.mediaPublicId ?? null,
-                                { tmdbId: item.tmdbId, imdbId: item.imdbId, mediaType: item.mediaType },
-                                item.title,
-                                submittingKey
-                              )
-                            }
-                            disabled={submitting !== null || position === "" || !participantIdValue}
-                            className={BTN_SECONDARY}
+                            onClick={() => {
+                              setBackupOpen(false);
+                              setBackupQuery("");
+                            }}
+                            className="text-[11px] font-mono text-sd-ink/40 uppercase tracking-widest hover:underline"
                           >
-                            {submitting === submittingKey ? "…" : "Pick"}
+                            Close
                           </button>
                         </div>
-                      );
-                    })}
+                        <p className="text-[11px] font-mono text-sd-ink/40">
+                          TMDb&apos;s credits for {subjectName} can miss roles IMDb lists, such as
+                          dubbed voice work. Search for the film by title. Movies only; find a TV
+                          series through the TV Episode tab.
+                        </p>
+                        <input
+                          type="text"
+                          className={INPUT}
+                          placeholder="Film title, e.g. The Matrix"
+                          value={backupQuery}
+                          onChange={(e) => setBackupQuery(e.target.value)}
+                        />
+                        {backupError && (
+                          <div className="border border-red-300 bg-red-50 text-red-800 text-sm px-3 py-2 rounded-sm">
+                            {backupError}
+                          </div>
+                        )}
+                        {backupLoading && (
+                          <p className="text-[11px] font-mono text-sd-ink/40">Searching…</p>
+                        )}
+                        {!backupLoading &&
+                          !backupError &&
+                          debouncedBackupQuery.length >= 2 &&
+                          backupResults.length === 0 && (
+                            <p className="text-[11px] font-mono text-sd-ink/40 italic">
+                              No results for &quot;{debouncedBackupQuery}&quot;.
+                            </p>
+                          )}
+                        {backupResults.length > 0 && (
+                          <div className="border border-sd-ink/10 rounded-sm max-h-64 overflow-y-auto">
+                            {backupResults.map(renderTitleRow)}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {!browseLoading && !isPersonSubject && kind === "movie" && titleResults.length > 0 && (
+                  <div className="border border-sd-ink/10 rounded-sm max-h-64 overflow-y-auto">
+                    {titleResults.map(renderTitleRow)}
                     {titleHasMore && (
                       <div className="px-3 py-2">
                         <button
