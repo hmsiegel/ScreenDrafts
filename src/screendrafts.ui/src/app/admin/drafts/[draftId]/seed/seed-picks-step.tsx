@@ -104,6 +104,11 @@ export function SeedPicksStep({
   const [fungibleRemaining, setFungibleRemaining] = useState<
     Map<string, number>
   >(new Map());
+  // Remaining normal veto / override balances, keyed by participantIdValue.
+  // Refreshed with picks after every mutation (see refreshFromServer) so the
+  // issuer pickers never offer someone the server would refuse.
+  const [vetoRemaining, setVetoRemaining] = useState<Map<string, number>>(new Map());
+  const [overrideRemaining, setOverrideRemaining] = useState<Map<string, number>>(new Map());
 
   // Latest per-participant veto/override balances from /gameplay, refreshed
   // with the picks so the pips below always match what the server will accept.
@@ -210,10 +215,46 @@ export function SeedPicksStep({
   const suggestedParticipant =
     suggestedOwnerId != null
       ? (participants.find(
-          (p) => p.participantIdValue.toLowerCase() === suggestedOwnerId,
-        ) ?? null)
+        (p) => p.participantIdValue.toLowerCase() === suggestedOwnerId,
+      ) ?? null)
       : null;
   const isTouched = touchedFor === nextPlayOrder;
+
+  // Community vetoes never spend tokens (DraftPart.ApplyVeto skips the check),
+  // and the gameplay response omits community rows, so it is always eligible
+  // to veto. It is never offered an override.
+  const COMMUNITY_KIND = 2;
+
+  // A fungible token (BUV etc.) spends as either a veto or an override, so it
+  // qualifies a participant for both lists.
+  // An override can never protect the overrider's own pick, so the pick's
+  // player is excluded from the override list. Self-veto stays allowed.
+  function issuersFor(
+    type: "veto" | "vetoOverride",
+    pickPlayerIdValue: string,
+  ): DraftPartParticipant[] {
+    return participants.filter((participant) => {
+      if (participant.isPhantom) return false;
+      const id = participant.participantIdValue.toLowerCase();
+      if (
+        type === "veto" &&
+        participant.participantKindValue.value === COMMUNITY_KIND
+      ) {
+        return true;
+      }
+      if (type === "vetoOverride" && id === pickPlayerIdValue.toLowerCase()) {
+        return false;
+      }
+      const balance = balances.find(
+        (b) => b.participantId.toLowerCase() === id,
+      );
+      if (!balance) return false;
+      return type === "veto"
+        ? balance.vetoTokensRemaining > 0 || balance.fungibleTokensRemaining > 0
+        : balance.overrideTokensRemaining > 0 ||
+        balance.fungibleTokensRemaining > 0;
+    });
+  }
 
   useEffect(() => {
     if (touchedFor === nextPlayOrder) return;
@@ -260,6 +301,12 @@ export function SeedPicksStep({
           p.fungibleTokensRemaining,
         ]),
       ),
+    );
+    setVetoRemaining(
+      new Map(gameplay.participants.map((p) => [p.participantId, p.vetoTokensRemaining]))
+    );
+    setOverrideRemaining(
+      new Map(gameplay.participants.map((p) => [p.participantId, p.overrideTokensRemaining]))
     );
 
     const nextPicks: LocalPick[] = gameplay.picks
@@ -649,7 +696,7 @@ export function SeedPicksStep({
         <div className="bg-white border border-sd-ink/10 rounded-sm flex flex-wrap divide-x divide-sd-ink/5">
           {balances.map((b) => {
             const position = draftPositions.find(
-              (pos) => pos.assignedParticipantId === b.participantPublicId,
+              (pos) => pos.assignedParticipantId?.toLowerCase() === b.participantId.toLowerCase(),
             );
             return (
               <div key={b.participantId} className="flex-1 min-w-40 px-4 py-2">
@@ -722,6 +769,10 @@ export function SeedPicksStep({
         <div className="bg-white border border-sd-ink/10 rounded-sm divide-y divide-sd-ink/5">
           {picks.map((p) => {
             const showingPicker = pendingAction?.playOrder === p.playOrder;
+            const eligibleIssuers =
+              showingPicker && pendingAction
+                ? issuersFor(pendingAction.type, p.participantIdValue)
+                : [];
             return (
               <div key={p.playOrder} className="px-4 py-2.5 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -852,39 +903,47 @@ export function SeedPicksStep({
                         ? "Vetoed by"
                         : "Overridden by"}
                     </label>
-                    <select
-                      className="border border-sd-ink/20 bg-sd-paper px-2 py-1 text-sm rounded-sm flex-1"
-                      value={pendingAction.issuerIdValue}
-                      onChange={(e) =>
-                        setPendingAction({
-                          ...pendingAction,
-                          issuerIdValue: e.target.value,
-                        })
-                      }
-                    >
-                      <option value="">Select…</option>
-                      {participants.map((participant) => {
-                        const remaining = fungibleRemaining.get(
-                          participant.participantIdValue,
-                        );
-                        return (
-                          <option
-                            key={participant.participantIdValue}
-                            value={participant.participantIdValue}
-                          >
-                            {participant.displayName ??
-                              participant.participantIdValue}
-                            {participant.participantIdValue ===
-                            p.participantIdValue
-                              ? " (self)"
-                              : ""}
-                            {fungibleTokenName && remaining != null
-                              ? ` — ${remaining} ${fungibleTokenName} left`
-                              : ""}
-                          </option>
-                        );
-                      })}
-                    </select>
+                    {eligibleIssuers.length === 0 ? (
+                      <span className="text-sm text-sd-red flex-1">
+                        {pendingAction.type === "veto"
+                          ? "No participant has a veto left."
+                          : "No participant has a veto override left."}
+                      </span>
+                    ) : (
+                      <select
+                        className="border border-sd-ink/20 bg-sd-paper px-2 py-1 text-sm rounded-sm flex-1"
+                        value={pendingAction.issuerIdValue}
+                        onChange={(e) =>
+                          setPendingAction({
+                            ...pendingAction,
+                            issuerIdValue: e.target.value,
+                          })
+                        }
+                      >
+                        <option value="">Select…</option>
+                        {eligibleIssuers.map((participant) => {
+                          const remaining = fungibleRemaining.get(
+                            participant.participantIdValue,
+                          );
+                          return (
+                            <option
+                              key={participant.participantIdValue}
+                              value={participant.participantIdValue}
+                            >
+                              {participant.displayName ??
+                                participant.participantIdValue}
+                              {participant.participantIdValue ===
+                                p.participantIdValue
+                                ? " (self)"
+                                : ""}
+                              {fungibleTokenName && remaining != null
+                                ? ` — ${remaining} ${fungibleTokenName} left`
+                                : ""}
+                            </option>
+                          );
+                        })}
+                      </select>
+                    )}
                     <button
                       type="button"
                       onClick={() =>
@@ -1098,7 +1157,7 @@ export function SeedPicksStep({
 // Draws at least `min` pips (3 vetoes / 2 overrides, as live) but grows to
 // show every remaining token — a drafter holding a rollover plus a bonus
 // position can exceed the usual count.
-function VetoPips({
+export function VetoPips({
   label,
   remaining,
   min,
@@ -1114,11 +1173,10 @@ function VetoPips({
       {Array.from({ length: count }).map((_, i) => (
         <span
           key={i}
-          className={`inline-block w-2.5 h-2.5 rounded-full border ${
-            i < remaining
-              ? "bg-sd-red border-sd-red"
-              : "bg-transparent border-sd-ink/30"
-          }`}
+          className={`inline-block w-2.5 h-2.5 rounded-full border ${i < remaining
+            ? "bg-sd-red border-sd-red"
+            : "bg-transparent border-sd-ink/30"
+            }`}
         />
       ))}
     </div>

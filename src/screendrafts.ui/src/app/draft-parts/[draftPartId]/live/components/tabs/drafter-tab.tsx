@@ -74,11 +74,13 @@ export function DrafterTab({ accessToken, draftPartId }: Props) {
 
   const roundIsOver = mostRecentPick?.wasVetoOverridden === true;
 
+  const hasFungibleToken = (myParticipant?.fungibleTokensRemaining ?? 0) > 0;
+
   const canVeto =
     !roundIsOver &&
     mostRecentPick !== null &&
     !mostRecentPick.wasVetoed &&
-    (myParticipant?.vetoTokensRemaining ?? 0) > 0;
+    ((myParticipant?.vetoTokensRemaining ?? 0) > 0 || hasFungibleToken);
 
   const canOverride =
     !roundIsOver &&
@@ -87,7 +89,7 @@ export function DrafterTab({ accessToken, draftPartId }: Props) {
     mostRecentPick.wasVetoed === true &&
     !mostRecentPick.wasVetoOverridden &&
     mostRecentPick.playedById !== callerParticipantId &&
-    (myParticipant?.overrideTokensRemaining ?? 0) > 0
+    ((myParticipant?.overrideTokensRemaining ?? 0) > 0 || hasFungibleToken);
 
   const isCountdownTarget = countdownTarget === callerParticipantId;
   if (isCountdownTarget && !showCountdown) {
