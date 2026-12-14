@@ -3,4 +3,7 @@
     <ProjectReference Include="..\..\..\common\ScreenDrafts.Common.Infrastructure\ScreenDrafts.Common.Infrastructure.csproj" />
     <ProjectReference Include="..\ScreenDrafts.Modules.Audit.Domain\ScreenDrafts.Modules.Audit.Domain.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Cloudflare\" />
+  </ItemGroup>
 </Project>

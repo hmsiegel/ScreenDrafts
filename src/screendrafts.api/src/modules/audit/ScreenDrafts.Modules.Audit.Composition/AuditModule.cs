@@ -1,6 +1,4 @@
-﻿using ScreenDrafts.Common.Infrastructure.EventBus;
-
-namespace ScreenDrafts.Modules.Audit.Composition;
+﻿namespace ScreenDrafts.Modules.Audit.Composition;
 
 public static class AuditModule
 {
@@ -34,6 +32,7 @@ public static class AuditModule
     services.AddScoped<IAuditIntegrationEventDispatcher, AuditIntegrationEventDispatcher>();
     services.AddScoped<IAuditDomainEventDispatcher, AuditDomainEventDispatcher>();
     services.AddScoped(typeof(ExportHelpers<>));
+    services.AddScoped<EdgeTrafficReader>();
   }
 
   public static void ConfigureConsumers(

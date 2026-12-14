@@ -1,17 +1,15 @@
 ﻿global using System.Globalization;
 global using System.Reflection;
 global using System.Text;
-
 global using CsvHelper;
 global using CsvHelper.Configuration;
-
 global using Dapper;
-
 global using Microsoft.AspNetCore.Builder;
 global using Microsoft.AspNetCore.Http;
 global using Microsoft.AspNetCore.Mvc;
-
 global using ScreenDrafts.Common.Abstractions.Results;
+global using ScreenDrafts.Common.Application.Caching;
+global using ScreenDrafts.Common.Application.Clock;
 global using ScreenDrafts.Common.Application.Data;
 global using ScreenDrafts.Common.Application.EventBus;
 global using ScreenDrafts.Common.Application.EventBus.Dispatchers;
@@ -22,4 +20,5 @@ global using ScreenDrafts.Common.Application.Outbox;
 global using ScreenDrafts.Common.Domain;
 global using ScreenDrafts.Common.Presentation.Http;
 global using ScreenDrafts.Common.Presentation.Results;
+global using ScreenDrafts.Modules.Audit.Domain.Insights;
 global using ScreenDrafts.Modules.Audit.Features.Common;

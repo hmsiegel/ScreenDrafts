@@ -127,6 +127,7 @@ write_secret keycloak_registration_secret "$(gen)"
 # These two come from the TEST realm. After the realm import, regenerate the
 # client secrets in the Keycloak admin console and paste them here.
 write_secret Audit__KeycloakPoller__ConfidentialClientSecret "CHANGE_ME_after_realm_import"
+write_secret Audit__Cloudflare__ApiToken "CHANGE_ME_cloudflare_analytics_token"
 write_secret Users__KeyCloak__ConfidentialClientSecret       "CHANGE_ME_after_realm_import"
 
 # ── Mail ───────────────────────────────────────────────────────────────────

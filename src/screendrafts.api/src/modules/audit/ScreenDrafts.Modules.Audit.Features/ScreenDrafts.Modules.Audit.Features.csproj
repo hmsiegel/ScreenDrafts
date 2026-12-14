@@ -9,4 +9,8 @@
     <InternalsVisibleTo Include="ScreenDrafts.Modules.Audit.IntegrationTests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Insights\GetBotInsights\" />
+  </ItemGroup>
+
 </Project>

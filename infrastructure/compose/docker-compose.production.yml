@@ -75,6 +75,7 @@ services:
       - ConnectionStrings__Mongo
       - MediatR__LicenseKey
       - Audit__KeycloakPoller__ConfidentialClientSecret
+      - Audit__Cloudflare__ApiToken
       - Users__KeyCloak__ConfidentialClientSecret
       - Integrations__Tmdb__AccessToken
       - Integrations__Imdb__Key
@@ -377,6 +378,8 @@ secrets:
     file: ./secrets/keycloak_registration_secret.txt
   Audit__KeycloakPoller__ConfidentialClientSecret:
     file: ./secrets/Audit__KeycloakPoller__ConfidentialClientSecret.txt
+  Audit__Cloudflare__ApiToken:
+    file: ./secrets/Audit__Cloudflare__ApiToken.txt
   Users__KeyCloak__ConfidentialClientSecret:
     file: ./secrets/Users__KeyCloak__ConfidentialClientSecret.txt
 

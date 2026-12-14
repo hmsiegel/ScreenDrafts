@@ -11,6 +11,10 @@
     "KeycloakPoller": {
       "IntervalInSeconds": 60,
       "Realm": "screendrafts"
+    },
+    "Cloudflare": {
+      "ZoneId": "1a7d74e387b7d19661a911010f956cb4",
+      "Hosts": [ "screen-drafts.com", "www.screen-drafts.com" ]
     }
   }
 }
