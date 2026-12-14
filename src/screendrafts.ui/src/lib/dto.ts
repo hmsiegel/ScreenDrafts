@@ -72,6 +72,26 @@ export interface IClient {
     /**
      * @return OK
      */
+    audit_GetSignupInsights(body: InsightsRangeRequest, signal?: AbortSignal): Promise<GetSignupInsightsResponse>;
+
+    /**
+     * @return OK
+     */
+    audit_GetEdgeTrafficInsights(body: InsightsRangeRequest, signal?: AbortSignal): Promise<GetEdgeTrafficInsightsResponse>;
+
+    /**
+     * @return OK
+     */
+    audit_GetBotInsights(signal?: AbortSignal): Promise<GetBotInsightsResponse>;
+
+    /**
+     * @return OK
+     */
+    audit_GetActivityInsights(body: InsightsRangeRequest, signal?: AbortSignal): Promise<GetActivityInsightsResponse>;
+
+    /**
+     * @return OK
+     */
     audit_GetHttpAuditLogs(body: GetHttpAuditLogsRequest, signal?: AbortSignal): Promise<GetHttpAuditLogsResponse>;
 
     /**
@@ -1821,6 +1841,198 @@ export class Client implements IClient {
             });
         }
         return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    audit_GetSignupInsights(body: InsightsRangeRequest, signal?: AbortSignal): Promise<GetSignupInsightsResponse> {
+        let url_ = this.baseUrl + "/audit/insights/signups";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "GET",
+            signal,
+            headers: {
+                "Content-Type": "*/*",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processAudit_GetSignupInsights(_response);
+        });
+    }
+
+    protected processAudit_GetSignupInsights(response: Response): Promise<GetSignupInsightsResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as GetSignupInsightsResponse;
+            return result200;
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<GetSignupInsightsResponse>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    audit_GetEdgeTrafficInsights(body: InsightsRangeRequest, signal?: AbortSignal): Promise<GetEdgeTrafficInsightsResponse> {
+        let url_ = this.baseUrl + "/audit/insights/traffic";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "GET",
+            signal,
+            headers: {
+                "Content-Type": "*/*",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processAudit_GetEdgeTrafficInsights(_response);
+        });
+    }
+
+    protected processAudit_GetEdgeTrafficInsights(response: Response): Promise<GetEdgeTrafficInsightsResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as GetEdgeTrafficInsightsResponse;
+            return result200;
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<GetEdgeTrafficInsightsResponse>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    audit_GetBotInsights(signal?: AbortSignal): Promise<GetBotInsightsResponse> {
+        let url_ = this.baseUrl + "/audit/insights/bots";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            signal,
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processAudit_GetBotInsights(_response);
+        });
+    }
+
+    protected processAudit_GetBotInsights(response: Response): Promise<GetBotInsightsResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as GetBotInsightsResponse;
+            return result200;
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<GetBotInsightsResponse>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    audit_GetActivityInsights(body: InsightsRangeRequest, signal?: AbortSignal): Promise<GetActivityInsightsResponse> {
+        let url_ = this.baseUrl + "/audit/insights/activity";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "GET",
+            signal,
+            headers: {
+                "Content-Type": "*/*",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processAudit_GetActivityInsights(_response);
+        });
+    }
+
+    protected processAudit_GetActivityInsights(response: Response): Promise<GetActivityInsightsResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as GetActivityInsightsResponse;
+            return result200;
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<GetActivityInsightsResponse>(null as any);
     }
 
     /**
@@ -14271,6 +14483,31 @@ export interface ActivateSpotlightRequest {
     [key: string]: any;
 }
 
+export interface ActivityInsightsDay {
+    date?: Date;
+    activeUsers?: number;
+    requests?: number;
+    anonymousRequests?: number;
+
+    [key: string]: any;
+}
+
+export interface ActivityInsightsEndpoint {
+    endpointName?: string;
+    requests?: number;
+    p95Ms?: number;
+    serverErrors?: number;
+
+    [key: string]: any;
+}
+
+export interface ActivityInsightsEvent {
+    eventType?: string;
+    total?: number;
+
+    [key: string]: any;
+}
+
 export interface ActorModel {
     imdbId: string;
     tmdbId: number;
@@ -14613,6 +14850,26 @@ export interface AuthAuditLogResponse {
     clientId?: string | undefined;
     ipAddress?: string | undefined;
     details?: string | undefined;
+
+    [key: string]: any;
+}
+
+export interface BotInsightsCategory {
+    category?: string;
+    requests?: number;
+
+    [key: string]: any;
+}
+
+export interface BotInsightsRow {
+    name?: string;
+    category?: string;
+    requests?: number;
+    previousRequests?: number;
+    served?: number;
+    refused?: number;
+    errors?: number;
+    verdict?: string;
 
     [key: string]: any;
 }
@@ -15190,6 +15447,39 @@ export interface DraftUserCapabilities {
     [key: string]: any;
 }
 
+export interface EdgeStatusMix {
+    ok2xx?: number;
+    redirect3xx?: number;
+    clientError4xx?: number;
+    serverError5xx?: number;
+
+    [key: string]: any;
+}
+
+export interface EdgeTrafficAgent {
+    userAgent?: string;
+    requests?: number;
+    refused?: number;
+
+    [key: string]: any;
+}
+
+export interface EdgeTrafficDay {
+    date?: Date;
+    total?: number;
+    bots?: number;
+    likelyHuman?: number;
+
+    [key: string]: any;
+}
+
+export interface EdgeTrafficPath {
+    path?: string;
+    requests?: number;
+
+    [key: string]: any;
+}
+
 export interface EditCampaignRequest {
     publicId?: string;
     name?: string | undefined;
@@ -15553,6 +15843,14 @@ export interface GetActiveSpotlightResponse {
     [key: string]: any;
 }
 
+export interface GetActivityInsightsResponse {
+    days?: ActivityInsightsDay[];
+    topEndpoints?: ActivityInsightsEndpoint[];
+    topEvents?: ActivityInsightsEvent[];
+
+    [key: string]: any;
+}
+
 export interface GetAuthAuditLogsRequest {
     userId?: string | undefined;
     eventType?: string | undefined;
@@ -15568,6 +15866,15 @@ export interface GetAuthAuditLogsResponse {
     items?: AuthAuditLogResponse[];
     nextCursor?: string | undefined;
     hasMoreItems?: boolean;
+
+    [key: string]: any;
+}
+
+export interface GetBotInsightsResponse {
+    bots?: BotInsightsRow[];
+    categories?: BotInsightsCategory[];
+    humanRequests?: number;
+    botRequests?: number;
 
     [key: string]: any;
 }
@@ -15978,6 +16285,17 @@ export interface GetDraftVetoResponse {
     [key: string]: any;
 }
 
+export interface GetEdgeTrafficInsightsResponse {
+    days?: EdgeTrafficDay[];
+    statusMix?: EdgeStatusMix;
+    topPaths?: EdgeTrafficPath[];
+    topHumanAgents?: EdgeTrafficAgent[];
+    totalRequests?: number;
+    botRequests?: number;
+
+    [key: string]: any;
+}
+
 export interface GetGuestDraftDetailsRequest {
     publicId?: string;
 
@@ -16346,6 +16664,15 @@ export interface GetSeriesRequest {
     [key: string]: any;
 }
 
+export interface GetSignupInsightsResponse {
+    days?: SignupInsightsDay[];
+    totalSignups?: number;
+    totalLogins?: number;
+    totalFailedLogins?: number;
+
+    [key: string]: any;
+}
+
 export interface GetSiteStatsResponse {
     episodesProduced?: number;
     filmsDrafted?: number;
@@ -16647,6 +16974,12 @@ export interface ImdbPersonSearchResult {
     name?: string;
     description?: string | undefined;
     photoUrl?: string | undefined;
+
+    [key: string]: any;
+}
+
+export interface InsightsRangeRequest {
+    days?: number;
 
     [key: string]: any;
 }
@@ -18478,6 +18811,15 @@ export interface SetTvSeriesRestrictionRequest {
     publicId?: string;
     tvSeriesTmdbId?: number | undefined;
     tvSeriesTitle?: string | undefined;
+
+    [key: string]: any;
+}
+
+export interface SignupInsightsDay {
+    date?: Date;
+    signups?: number;
+    logins?: number;
+    failedLogins?: number;
 
     [key: string]: any;
 }

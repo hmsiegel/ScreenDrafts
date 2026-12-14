@@ -4,6 +4,7 @@ import "@/styles/global.css";
 import Providers from "./providers";
 import SiteHeader from "@/components/layout/header/site-header";
 import SiteFooter from "@/components/layout/footer/site-footer";
+import SiteAnalytics from "@/components/analytics";
 
 export const metadata: Metadata = {
   title: {
@@ -28,6 +29,7 @@ export default function RootLayout({
           {children}
           <SiteFooter />
         </Providers>
+        <SiteAnalytics />
       </body>
     </html>
   )
