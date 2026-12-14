@@ -2,8 +2,8 @@
 
 internal sealed class AuditPostProcessor(
   IDateTimeProvider dateTimeProvider,
-  IServiceScopeFactory serviceScopeFactory)
-  : IGlobalPostProcessor
+  IServiceScopeFactory serviceScopeFactory
+) : IGlobalPostProcessor
 {
   private readonly IDateTimeProvider _dateTimeProvider = dateTimeProvider;
   private readonly IServiceScopeFactory _serviceScopeFactory = serviceScopeFactory;
@@ -11,6 +11,17 @@ internal sealed class AuditPostProcessor(
   public async Task PostProcessAsync(IPostProcessorContext context, CancellationToken ct)
   {
     var httpContext = context.HttpContext;
+
+    // The dashboard's own calls would each log a large response into http_audit_logs.
+    if (
+      httpContext.Request.Path.StartsWithSegments(
+        "/audit/insights",
+        StringComparison.OrdinalIgnoreCase
+      )
+    )
+    {
+      return;
+    }
 
     var correlationId = AuditPreProcessor.GetCorrelationId(httpContext) ?? Guid.NewGuid();
 
@@ -37,8 +48,9 @@ internal sealed class AuditPostProcessor(
     }
 
     var endpointDefinition = context.HttpContext.GetEndpoint();
-    var endpointName = endpointDefinition?.Metadata
-      .GetMetadata<EndpointNameMetadata>()?.EndpointName
+    var endpointName = endpointDefinition
+      ?.Metadata.GetMetadata<EndpointNameMetadata>()
+      ?.EndpointName
       ?? httpContext.Request.Path.ToString();
 
     var log = new HttpAuditLog(
@@ -53,7 +65,8 @@ internal sealed class AuditPostProcessor(
       (int)(stopwatch?.ElapsedMilliseconds ?? 0),
       requestBody,
       responseBody,
-      httpContext.Connection.RemoteIpAddress?.ToString());
+      httpContext.Connection.RemoteIpAddress?.ToString()
+    );
 
     await using var scope = _serviceScopeFactory.CreateAsyncScope();
     var writeService = scope.ServiceProvider.GetRequiredService<IAuditWriteService>();

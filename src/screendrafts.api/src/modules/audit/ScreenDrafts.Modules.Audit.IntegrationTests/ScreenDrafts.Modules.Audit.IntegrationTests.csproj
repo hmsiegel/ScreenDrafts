@@ -5,4 +5,8 @@
     <ProjectReference Include="..\..\..\api\ScreenDrafts.Web\ScreenDrafts.Web.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Insights\" />
+  </ItemGroup>
+
 </Project>

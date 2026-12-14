@@ -12,5 +12,9 @@ internal static class AuditOpenApi
     internal const string Audit_ExportDomainEventAuditLogs = "Audit.ExportDomainEventAuditLogs";
     internal const string Audit_GetAuthAuditLogs = "Audit.GetAuthAuditLogs";
     internal const string Audit_ExportAuthAuditLogs = "Audit.ExportAuthAuditLogs";
+    internal const string Audit_GetSignupInsights = "Audit.GetSignupInsights";
+    internal const string Audit_GetActivityInsights = "Audit.GetActivityInsights";
+    internal const string Audit_GetEdgeTrafficInsights = "Audit.GetEdgeTrafficInsights";
+    internal const string Audit_GetBotInsights = "Audit.GetBotInsights";
   }
 }

@@ -1,6 +1,4 @@
-﻿using ScreenDrafts.Modules.Audit.Infrastructure.Keycloak;
-
-namespace ScreenDrafts.Modules.Audit.Infrastructure;
+﻿namespace ScreenDrafts.Modules.Audit.Infrastructure;
 
 public static class AuditInfrastructure
 {
@@ -32,6 +30,10 @@ public static class AuditInfrastructure
     services.Configure<KeycloakPollerOptions>(
       configuration.GetSection(KeycloakPollerOptions.SectionName)
     );
+
+    services.Configure<CloudflareOptions>(configuration.GetSection(CloudflareOptions.SectionName));
+
+    services.AddSingleton<IEdgeAnalyticsClient, CloudflareAnalyticsClient>();
 
     services.ConfigureAllQuartzSchedulers(ConfigureKeycloakPollerJob.Configure);
 
