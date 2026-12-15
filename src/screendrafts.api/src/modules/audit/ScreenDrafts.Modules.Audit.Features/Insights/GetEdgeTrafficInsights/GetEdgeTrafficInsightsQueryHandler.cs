@@ -1,10 +1,12 @@
-namespace ScreenDrafts.Modules.Audit.Features.Insights.GetEdgeTrafficInsights;
+﻿namespace ScreenDrafts.Modules.Audit.Features.Insights.GetEdgeTrafficInsights;
 
 internal sealed class GetEdgeTrafficInsightsQueryHandler(EdgeTrafficReader reader)
   : IQueryHandler<GetEdgeTrafficInsightsQuery, GetEdgeTrafficInsightsResponse>
 {
   private const int TopPathLimit = 25;
   private const int TopAgentLimit = 10;
+  private const int TopProbeLimit = 10;
+  private const int ProbeScanLimit = 1000;
 
   private readonly EdgeTrafficReader _reader = reader;
 
@@ -21,7 +23,7 @@ internal sealed class GetEdgeTrafficInsightsQueryHandler(EdgeTrafficReader reade
       return Result.Failure<GetEdgeTrafficInsightsResponse>(groups.Errors);
     }
 
-    var paths = await _reader.GetTopPathsAsync(days, TopPathLimit, cancellationToken);
+    var paths = await _reader.GetTopPathsAsync(days, ProbeScanLimit, cancellationToken);
     if (paths.IsFailure)
     {
       return Result.Failure<GetEdgeTrafficInsightsResponse>(paths.Errors);
@@ -92,6 +94,7 @@ internal sealed class GetEdgeTrafficInsightsQueryHandler(EdgeTrafficReader reade
           .Take(TopPathLimit)
           .Select(p => new EdgeTrafficPath { Path = p.Path, Requests = p.Count }),
       ],
+      Probing = BuildProbing(paths, series.Sum(d => d.Total)),
       TopHumanAgents =
       [
         .. groups
@@ -108,6 +111,26 @@ internal sealed class GetEdgeTrafficInsightsQueryHandler(EdgeTrafficReader reade
       ],
       TotalRequests = series.Sum(d => d.Total),
       BotRequests = series.Sum(d => d.Bots),
+    };
+  }
+
+  private static EdgeProbing BuildProbing(IReadOnlyList<EdgePathGroup> paths, long totalRequests)
+  {
+    var probes = paths.Where(p => ProbePathClassifier.IsProbe(p.Path)).ToList();
+    var requests = probes.Sum(p => p.Count);
+
+    return new EdgeProbing
+    {
+      Requests = requests,
+      Share = totalRequests == 0 ? 0 : (double)requests / totalRequests,
+      DistinctPaths = probes.Count,
+      TopPaths =
+      [
+        .. probes
+          .OrderByDescending(p => p.Count)
+          .Take(TopProbeLimit)
+          .Select(p => new EdgeTrafficPath { Path = p.Path, Requests = p.Count }),
+      ],
     };
   }
 
