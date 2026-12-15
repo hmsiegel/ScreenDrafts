@@ -1,10 +1,16 @@
 ﻿namespace ScreenDrafts.Common.Application.EventBus;
 
-public abstract class IntegrationEventHandler<TIntegrationEvent> : IIntegrationEventHandler<TIntegrationEvent>
-    where TIntegrationEvent : IIntegrationEvent
+public abstract class IntegrationEventHandler<TIntegrationEvent>
+  : IIntegrationEventHandler<TIntegrationEvent>
+  where TIntegrationEvent : IIntegrationEvent
 {
-  public abstract Task Handle(TIntegrationEvent integrationEvent, CancellationToken cancellationToken = default);
+  public abstract Task Handle(
+    TIntegrationEvent integrationEvent,
+    CancellationToken cancellationToken = default
+  );
 
-  public Task Handle(IIntegrationEvent integrationEvent, CancellationToken cancellationToken = default) =>
-    Handle((TIntegrationEvent)integrationEvent, cancellationToken);
+  public Task Handle(
+    IIntegrationEvent integrationEvent,
+    CancellationToken cancellationToken = default
+  ) => Handle((TIntegrationEvent)integrationEvent, cancellationToken);
 }

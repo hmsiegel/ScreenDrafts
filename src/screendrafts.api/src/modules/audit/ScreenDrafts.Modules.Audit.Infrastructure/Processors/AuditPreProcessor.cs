@@ -1,14 +1,12 @@
 ﻿using System.Diagnostics;
-
 using FastEndpoints;
-
 using ScreenDrafts.Modules.Audit.Infrastructure.Redaction;
 
 namespace ScreenDrafts.Modules.Audit.Infrastructure.Processors;
 
 internal sealed class AuditPreProcessor : IGlobalPreProcessor
 {
-  private const string CorrelationIdKey  = "Audit:CorrelationId";
+  private const string CorrelationIdKey = "Audit:CorrelationId";
   private const string StopwatchKey = "Audit:Stopwatch";
   private const string RequestBodyKey = "Audit:RequestBody";
 
@@ -52,5 +50,5 @@ internal sealed class AuditPreProcessor : IGlobalPreProcessor
     httpContext.Items.TryGetValue(StopwatchKey, out var v) ? (Stopwatch?)v : null;
 
   internal static string? GetRequestBody(HttpContext httpContext) =>
-     httpContext.Items.TryGetValue(RequestBodyKey, out var v) ? v as string : null;
+    httpContext.Items.TryGetValue(RequestBodyKey, out var v) ? v as string : null;
 }

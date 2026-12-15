@@ -1,6 +1,7 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Features.DraftParts.CandidateLists.BulkAddCandidateEntries;
 
-internal sealed class Endpoint : ScreenDraftsEndpoint<BulkAddCandidateEntriesRequest, BulkAddMoviesResponse>
+internal sealed class Endpoint
+  : ScreenDraftsEndpoint<BulkAddCandidateEntriesRequest, BulkAddMoviesResponse>
 {
   public override void Configure()
   {
@@ -9,13 +10,13 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<BulkAddCandidateEntriesReq
     Description(x =>
     {
       x.WithTags(DraftsOpenApi.Tags.CandidateLists)
-      .WithName(DraftsOpenApi.Names.CandidateLists_BulkAddEntries)
-      .Accepts<BulkAddCandidateEntriesRequest>("multipart/form-data")
-      .Produces<BulkAddMoviesResponse>(StatusCodes.Status200OK)
-      .Produces(StatusCodes.Status400BadRequest)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden)
-      .Produces(StatusCodes.Status404NotFound);
+        .WithName(DraftsOpenApi.Names.CandidateLists_BulkAddEntries)
+        .Accepts<BulkAddCandidateEntriesRequest>("multipart/form-data")
+        .Produces<BulkAddMoviesResponse>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden)
+        .Produces(StatusCodes.Status404NotFound);
     });
     Policies(DraftsAuth.Permissions.CandidateListUpdate);
   }
@@ -36,7 +37,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<BulkAddCandidateEntriesReq
     {
       DraftPartId = req.DraftPart,
       CsvStream = stream,
-      AddedByPublicId = actorPublicId
+      AddedByPublicId = actorPublicId,
     };
 
     var result = await Sender.Send(command, ct);

@@ -6,7 +6,8 @@ public sealed record MediaId(Guid Value) : AggregateRootId<Guid>
 
   public static MediaId CreateUnique() => new(Guid.NewGuid());
 
-  public static MediaId FromString(string value) => new(Guid.Parse(value, CultureInfo.InvariantCulture));
+  public static MediaId FromString(string value) =>
+    new(Guid.Parse(value, CultureInfo.InvariantCulture));
 
   public static MediaId Create(Guid value) => new(value);
 }

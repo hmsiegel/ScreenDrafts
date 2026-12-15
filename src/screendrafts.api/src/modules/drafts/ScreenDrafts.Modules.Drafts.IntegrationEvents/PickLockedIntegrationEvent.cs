@@ -14,8 +14,8 @@ public sealed class PickLockedIntegrationEvent(
   Guid participantIdValue,
   int participantKindValue,
   int canonicalPolicyValue,
-  bool hasMainFeedRelease)
-  : IntegrationEvent(id, occurredOnUtc)
+  bool hasMainFeedRelease
+) : IntegrationEvent(id, occurredOnUtc)
 {
   public Guid DraftPartId { get; set; } = draftPartId;
   public string DraftPartPublicId { get; set; } = draftPartPublicId;

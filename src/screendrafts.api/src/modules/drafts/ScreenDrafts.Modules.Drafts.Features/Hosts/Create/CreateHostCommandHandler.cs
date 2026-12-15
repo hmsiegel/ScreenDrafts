@@ -5,18 +5,22 @@ namespace ScreenDrafts.Modules.Drafts.Features.Hosts.Create;
 internal sealed class CreateHostCommandHandler(
   IHostRepository hostsRepository,
   IPersonRepository personRepository,
-  IPublicIdGenerator publicIdGenerator)
-  : ICommandHandler<CreateHostCommand, string>
+  IPublicIdGenerator publicIdGenerator
+) : ICommandHandler<CreateHostCommand, string>
 {
   private readonly IHostRepository _hostsRepository = hostsRepository;
   private readonly IPersonRepository _personRepository = personRepository;
   private readonly IPublicIdGenerator _publicIdGenerator = publicIdGenerator;
 
-  public async Task<Result<string>> Handle(CreateHostCommand request, CancellationToken cancellationToken)
+  public async Task<Result<string>> Handle(
+    CreateHostCommand request,
+    CancellationToken cancellationToken
+  )
   {
     var person = await _personRepository.GetByPublicIdAsync(
       request.PersonPublicId,
-      cancellationToken);
+      cancellationToken
+    );
 
     if (person is null)
     {
@@ -42,6 +46,3 @@ internal sealed class CreateHostCommandHandler(
     return Result.Success(host.Value.PublicId);
   }
 }
-
-
-

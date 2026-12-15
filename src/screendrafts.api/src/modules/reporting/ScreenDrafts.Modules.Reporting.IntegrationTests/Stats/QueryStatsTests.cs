@@ -46,10 +46,19 @@ public sealed class QueryStatsTests(ReportingIntegrationTestWebAppFactory factor
   private async Task<QueryStatsResponse> QueryAsync(
     string metric,
     string groupBy,
-    Func<QueryStatsQuery, QueryStatsQuery>? tweak = null)
+    Func<QueryStatsQuery, QueryStatsQuery>? tweak = null
+  )
   {
-    var query = new QueryStatsQuery { Metric = metric, GroupBy = groupBy, IncludeAll = false };
-    var result = await Sender.Send(tweak?.Invoke(query) ?? query, TestContext.Current.CancellationToken);
+    var query = new QueryStatsQuery
+    {
+      Metric = metric,
+      GroupBy = groupBy,
+      IncludeAll = false,
+    };
+    var result = await Sender.Send(
+      tweak?.Invoke(query) ?? query,
+      TestContext.Current.CancellationToken
+    );
 
     result.IsSuccess.Should().BeTrue();
     return result.Value;
@@ -69,10 +78,14 @@ public sealed class QueryStatsTests(ReportingIntegrationTestWebAppFactory factor
 
     var response = await QueryAsync(StatsMetrics.TitlesDrafted, StatsGroupBys.Drafter);
 
-    response.Rows.Select(r => (r.Name, r.Value, r.Rank)).Should().Equal(
-      ("Drafter 01", 3m, 1), // Heat, Dune (saved), Heat. Fargo was removed.
-      ("Drafter 02", 2m, 2), // Casino (saved), Alien
-      ("Drafter 03", 1m, 3));
+    response
+      .Rows.Select(r => (r.Name, r.Value, r.Rank))
+      .Should()
+      .Equal(
+        ("Drafter 01", 3m, 1), // Heat, Dune (saved), Heat. Fargo was removed.
+        ("Drafter 02", 2m, 2), // Casino (saved), Alien
+        ("Drafter 03", 1m, 3)
+      );
     response.Rows[0].PublicId.Should().Be(PersonPublicId(1));
     response.Rows[0].Context.Should().Be("2 drafts");
     response.Metric.Should().Be("titlesDrafted");
@@ -87,7 +100,16 @@ public sealed class QueryStatsTests(ReportingIntegrationTestWebAppFactory factor
 
     var response = await QueryAsync(StatsMetrics.PicksVetoed, StatsGroupBys.Title);
 
-    Values(response).Should().Equal(new Dictionary<string, decimal> { ["Alien"] = 1, ["Brazil"] = 1, ["Elf"] = 1 });
+    Values(response)
+      .Should()
+      .Equal(
+        new Dictionary<string, decimal>
+        {
+          ["Alien"] = 1,
+          ["Brazil"] = 1,
+          ["Elf"] = 1,
+        }
+      );
   }
 
   [Fact]
@@ -97,7 +119,9 @@ public sealed class QueryStatsTests(ReportingIntegrationTestWebAppFactory factor
 
     var response = await QueryAsync(StatsMetrics.VetoesUsed, StatsGroupBys.Drafter);
 
-    Values(response).Should().Equal(new Dictionary<string, decimal> { ["Drafter 01"] = 3, ["Drafter 02"] = 1 });
+    Values(response)
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Drafter 01"] = 3, ["Drafter 02"] = 1 });
   }
 
   [Fact]
@@ -116,9 +140,11 @@ public sealed class QueryStatsTests(ReportingIntegrationTestWebAppFactory factor
     await SeedAsync();
 
     Values(await QueryAsync(StatsMetrics.VetoesOverridden, StatsGroupBys.Drafter))
-      .Should().Equal(new Dictionary<string, decimal> { ["Drafter 01"] = 1 });
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Drafter 01"] = 1 });
     Values(await QueryAsync(StatsMetrics.VetoesOverridden, StatsGroupBys.Series))
-      .Should().Equal(new Dictionary<string, decimal> { ["Main Series"] = 2 });
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Main Series"] = 2 });
   }
 
   [Fact]
@@ -127,7 +153,8 @@ public sealed class QueryStatsTests(ReportingIntegrationTestWebAppFactory factor
     await SeedAsync();
 
     Values(await QueryAsync(StatsMetrics.SelfVetoes, StatsGroupBys.Drafter))
-      .Should().Equal(new Dictionary<string, decimal> { ["Drafter 02"] = 1 });
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Drafter 02"] = 1 });
   }
 
   [Fact]
@@ -136,9 +163,11 @@ public sealed class QueryStatsTests(ReportingIntegrationTestWebAppFactory factor
     await SeedAsync();
 
     Values(await QueryAsync(StatsMetrics.CommissionerOverrides, StatsGroupBys.Draft))
-      .Should().Equal(new Dictionary<string, decimal> { ["Alpha"] = 1 });
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Alpha"] = 1 });
     Values(await QueryAsync(StatsMetrics.CommissionerOverrides, StatsGroupBys.Drafter))
-      .Should().Equal(new Dictionary<string, decimal> { ["Drafter 01"] = 1 });
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Drafter 01"] = 1 });
   }
 
   [Fact]
@@ -148,8 +177,16 @@ public sealed class QueryStatsTests(ReportingIntegrationTestWebAppFactory factor
 
     var response = await QueryAsync(StatsMetrics.Appearances, StatsGroupBys.Drafter);
 
-    Values(response).Should().Equal(
-      new Dictionary<string, decimal> { ["Drafter 01"] = 2, ["Drafter 02"] = 2, ["Drafter 03"] = 1 });
+    Values(response)
+      .Should()
+      .Equal(
+        new Dictionary<string, decimal>
+        {
+          ["Drafter 01"] = 2,
+          ["Drafter 02"] = 2,
+          ["Drafter 03"] = 1,
+        }
+      );
     response.Rows.Select(r => r.Rank).Should().Equal(1, 1, 3);
   }
 
@@ -159,9 +196,18 @@ public sealed class QueryStatsTests(ReportingIntegrationTestWebAppFactory factor
     await SeedAsync();
 
     Values(await QueryAsync(StatsMetrics.CopaceticDrafts, StatsGroupBys.Series))
-      .Should().Equal(new Dictionary<string, decimal> { ["Main Series"] = 1, ["Bonus Series"] = 1 });
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Main Series"] = 1, ["Bonus Series"] = 1 });
     Values(await QueryAsync(StatsMetrics.CopaceticDrafts, StatsGroupBys.Drafter))
-      .Should().Equal(new Dictionary<string, decimal> { ["Drafter 01"] = 1, ["Drafter 02"] = 1, ["Drafter 03"] = 1 });
+      .Should()
+      .Equal(
+        new Dictionary<string, decimal>
+        {
+          ["Drafter 01"] = 1,
+          ["Drafter 02"] = 1,
+          ["Drafter 03"] = 1,
+        }
+      );
   }
 
   [Fact]
@@ -171,7 +217,9 @@ public sealed class QueryStatsTests(ReportingIntegrationTestWebAppFactory factor
 
     var response = await QueryAsync(StatsMetrics.AvgVetoesPerDraft, StatsGroupBys.Drafter);
 
-    Values(response).Should().Equal(new Dictionary<string, decimal> { ["Drafter 01"] = 1.5m, ["Drafter 02"] = 0.5m });
+    Values(response)
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Drafter 01"] = 1.5m, ["Drafter 02"] = 0.5m });
     response.Format.Should().Be("ratio");
   }
 
@@ -182,7 +230,8 @@ public sealed class QueryStatsTests(ReportingIntegrationTestWebAppFactory factor
 
     // Main Series: 5 vetoes over 2 drafts.
     Values(await QueryAsync(StatsMetrics.AvgVetoesPerDraft, StatsGroupBys.Series))
-      .Should().Equal(new Dictionary<string, decimal> { ["Main Series"] = 2.5m });
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Main Series"] = 2.5m });
   }
 
   // -------------------------------------------------------------------------
@@ -194,10 +243,12 @@ public sealed class QueryStatsTests(ReportingIntegrationTestWebAppFactory factor
   {
     await SeedAsync();
 
-    var response = await QueryAsync(
-      StatsMetrics.TitlesDrafted,
-      StatsGroupBys.Drafter,
-      q => q with { Series = ["main series"] });
+    var response = await QueryAsync(StatsMetrics.TitlesDrafted, StatsGroupBys.Drafter, q =>
+      q with
+      {
+        Series = ["main series"],
+      }
+    );
 
     Values(response).Keys.Should().BeEquivalentTo("Drafter 01", "Drafter 02");
   }
@@ -207,10 +258,12 @@ public sealed class QueryStatsTests(ReportingIntegrationTestWebAppFactory factor
   {
     await SeedAsync();
 
-    var response = await QueryAsync(
-      StatsMetrics.TitlesDrafted,
-      StatsGroupBys.Drafter,
-      q => q with { DraftTypes = ["MEGA"] });
+    var response = await QueryAsync(StatsMetrics.TitlesDrafted, StatsGroupBys.Drafter, q =>
+      q with
+      {
+        DraftTypes = ["MEGA"],
+      }
+    );
 
     Values(response).Should().Equal(new Dictionary<string, decimal> { ["Drafter 03"] = 1 });
   }
@@ -220,12 +273,17 @@ public sealed class QueryStatsTests(ReportingIntegrationTestWebAppFactory factor
   {
     await SeedAsync();
 
-    var response = await QueryAsync(
-      StatsMetrics.TitlesDrafted,
-      StatsGroupBys.Draft,
-      q => q with { EpisodeFrom = 2, EpisodeTo = 3 });
+    var response = await QueryAsync(StatsMetrics.TitlesDrafted, StatsGroupBys.Draft, q =>
+      q with
+      {
+        EpisodeFrom = 2,
+        EpisodeTo = 3,
+      }
+    );
 
-    Values(response).Should().Equal(new Dictionary<string, decimal> { ["Bravo"] = 2, ["Delta"] = 1 });
+    Values(response)
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Bravo"] = 2, ["Delta"] = 1 });
   }
 
   [Fact]
@@ -233,10 +291,12 @@ public sealed class QueryStatsTests(ReportingIntegrationTestWebAppFactory factor
   {
     await SeedAsync();
 
-    var response = await QueryAsync(
-      StatsMetrics.TitlesDrafted,
-      StatsGroupBys.Drafter,
-      q => q with { MinAppearances = 2 });
+    var response = await QueryAsync(StatsMetrics.TitlesDrafted, StatsGroupBys.Drafter, q =>
+      q with
+      {
+        MinAppearances = 2,
+      }
+    );
 
     Values(response).Keys.Should().BeEquivalentTo("Drafter 01", "Drafter 02");
   }
@@ -247,11 +307,18 @@ public sealed class QueryStatsTests(ReportingIntegrationTestWebAppFactory factor
     await SeedAsync();
 
     var descending = await QueryAsync(StatsMetrics.VetoesUsed, StatsGroupBys.Drafter);
-    var ascending = await QueryAsync(StatsMetrics.VetoesUsed, StatsGroupBys.Drafter, q => q with { Ascending = true });
+    var ascending = await QueryAsync(StatsMetrics.VetoesUsed, StatsGroupBys.Drafter, q =>
+      q with
+      {
+        Ascending = true,
+      }
+    );
 
     descending.Rows.Select(r => r.Name).Should().Equal("Drafter 01", "Drafter 02");
-    ascending.Rows.Select(r => (r.Name, r.Value)).Should().Equal(
-      ("Drafter 03", 0m), ("Drafter 02", 1m), ("Drafter 01", 3m));
+    ascending
+      .Rows.Select(r => (r.Name, r.Value))
+      .Should()
+      .Equal(("Drafter 03", 0m), ("Drafter 02", 1m), ("Drafter 01", 3m));
   }
 
   [Fact]
@@ -259,10 +326,12 @@ public sealed class QueryStatsTests(ReportingIntegrationTestWebAppFactory factor
   {
     await SeedAsync();
 
-    var response = await QueryAsync(
-      StatsMetrics.TitlesDrafted,
-      StatsGroupBys.Drafter,
-      q => q with { Limit = 1 });
+    var response = await QueryAsync(StatsMetrics.TitlesDrafted, StatsGroupBys.Drafter, q =>
+      q with
+      {
+        Limit = 1,
+      }
+    );
 
     response.Rows.Should().ContainSingle().Which.Name.Should().Be("Drafter 01");
     response.TotalGroups.Should().Be(3);
@@ -275,7 +344,12 @@ public sealed class QueryStatsTests(ReportingIntegrationTestWebAppFactory factor
     await SeedAsync();
 
     var canonical = await QueryAsync(StatsMetrics.TitlesDrafted, StatsGroupBys.Series);
-    var all = await QueryAsync(StatsMetrics.TitlesDrafted, StatsGroupBys.Series, q => q with { IncludeAll = true });
+    var all = await QueryAsync(StatsMetrics.TitlesDrafted, StatsGroupBys.Series, q =>
+      q with
+      {
+        IncludeAll = true,
+      }
+    );
 
     canonical.Rows.Select(r => r.Name).Should().NotContain("Patreon Series");
     all.Rows.Select(r => r.Name).Should().Contain("Patreon Series");
@@ -286,13 +360,17 @@ public sealed class QueryStatsTests(ReportingIntegrationTestWebAppFactory factor
   public async Task Handle_ShouldCountATeamPickOnceAtDraftLevel_AndForEachMemberAsync()
   {
     var seed = new StatsSeeder(DbContext);
-    seed.Draft("Teams").Part(episode: 1, mainFeed: _jan1).TeamPick("Heat", 1, team: 1, members: [1, 2]);
+    seed.Draft("Teams")
+      .Part(episode: 1, mainFeed: _jan1)
+      .TeamPick("Heat", 1, team: 1, members: [1, 2]);
     await seed.SaveAsync(TestContext.Current.CancellationToken);
 
     Values(await QueryAsync(StatsMetrics.TitlesDrafted, StatsGroupBys.Draft))
-      .Should().Equal(new Dictionary<string, decimal> { ["Teams"] = 1 });
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Teams"] = 1 });
     Values(await QueryAsync(StatsMetrics.TitlesDrafted, StatsGroupBys.Drafter))
-      .Should().Equal(new Dictionary<string, decimal> { ["Drafter 01"] = 1, ["Drafter 02"] = 1 });
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Drafter 01"] = 1, ["Drafter 02"] = 1 });
   }
 
   // -------------------------------------------------------------------------
@@ -303,8 +381,14 @@ public sealed class QueryStatsTests(ReportingIntegrationTestWebAppFactory factor
   public async Task Handle_ShouldReturnAProblem_WhenTheMetricAndGroupByDoNotPairAsync()
   {
     var result = await Sender.Send(
-      new QueryStatsQuery { Metric = StatsMetrics.CopaceticDrafts, GroupBy = StatsGroupBys.Title, IncludeAll = false },
-      TestContext.Current.CancellationToken);
+      new QueryStatsQuery
+      {
+        Metric = StatsMetrics.CopaceticDrafts,
+        GroupBy = StatsGroupBys.Title,
+        IncludeAll = false,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     result.IsFailure.Should().BeTrue();
     result.Error!.Type.Should().Be(ErrorType.Problem);
@@ -322,7 +406,8 @@ public sealed class QueryStatsTests(ReportingIntegrationTestWebAppFactory factor
         MinAppearances = 3,
         IncludeAll = false,
       },
-      TestContext.Current.CancellationToken);
+      TestContext.Current.CancellationToken
+    );
 
     result.Error!.Code.Should().Be("StatsQuery.MinAppearancesNeedsDrafterGrouping");
   }
@@ -345,7 +430,8 @@ public sealed class QueryStatsTests(ReportingIntegrationTestWebAppFactory factor
   {
     var result = await Sender.Send(
       new GetStatsQueryOptionsQuery { IncludeAll = includeAll },
-      TestContext.Current.CancellationToken);
+      TestContext.Current.CancellationToken
+    );
 
     result.IsSuccess.Should().BeTrue();
     return result.Value;

@@ -9,10 +9,7 @@ public sealed class CreateDrafterTeamTests(DraftsIntegrationTestWebAppFactory fa
   public async Task CreateDrafterTeam_WithValidName_ShouldReturnPublicIdAsync()
   {
     // Arrange
-    var command = new CreateDrafterTeamCommand
-    {
-      Name = Faker.Internet.UserName()
-    };
+    var command = new CreateDrafterTeamCommand { Name = Faker.Internet.UserName() };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -29,7 +26,10 @@ public sealed class CreateDrafterTeamTests(DraftsIntegrationTestWebAppFactory fa
     // Arrange
     var name = Faker.Internet.UserName();
 
-    await Sender.Send(new CreateDrafterTeamCommand { Name = name }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new CreateDrafterTeamCommand { Name = name },
+      TestContext.Current.CancellationToken
+    );
 
     var command = new CreateDrafterTeamCommand { Name = name };
 
@@ -45,10 +45,7 @@ public sealed class CreateDrafterTeamTests(DraftsIntegrationTestWebAppFactory fa
   public async Task CreateDrafterTeam_WithEmptyName_ShouldFailAsync()
   {
     // Arrange
-    var command = new CreateDrafterTeamCommand
-    {
-      Name = string.Empty
-    };
+    var command = new CreateDrafterTeamCommand { Name = string.Empty };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -62,10 +59,7 @@ public sealed class CreateDrafterTeamTests(DraftsIntegrationTestWebAppFactory fa
   public async Task CreateDrafterTeam_WithWhitespaceName_ShouldFailAsync()
   {
     // Arrange
-    var command = new CreateDrafterTeamCommand
-    {
-      Name = "   "
-    };
+    var command = new CreateDrafterTeamCommand { Name = "   " };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);

@@ -1,15 +1,18 @@
 ﻿namespace ScreenDrafts.Modules.Users.Features.Users.GetUserPermissions;
 
-internal sealed class GetUserPermissionsQueryHandler(IDbConnectionFactory dbConnectionFactory) : IQueryHandler<GetUserPermissionsQuery, PermissionsResponse>
+internal sealed class GetUserPermissionsQueryHandler(IDbConnectionFactory dbConnectionFactory)
+  : IQueryHandler<GetUserPermissionsQuery, PermissionsResponse>
 {
   private readonly IDbConnectionFactory _dbConnectionFactory = dbConnectionFactory;
 
-  public async Task<Result<PermissionsResponse>> Handle(GetUserPermissionsQuery request, CancellationToken cancellationToken)
+  public async Task<Result<PermissionsResponse>> Handle(
+    GetUserPermissionsQuery request,
+    CancellationToken cancellationToken
+  )
   {
     await using var connection = await _dbConnectionFactory.OpenConnectionAsync(cancellationToken);
 
-    const string sql =
-      $"""
+    const string sql = $"""
       SELECT DISTINCT
         u.id AS {nameof(UserPermission.UserId)},
         u.public_id AS {nameof(UserPermission.PublicId)},
@@ -29,9 +32,8 @@ internal sealed class GetUserPermissionsQueryHandler(IDbConnectionFactory dbConn
     return new PermissionsResponse(
       permissions[0].UserId,
       permissions[0].PublicId,
-      [.. permissions
-                      .Where(p => p.Permission is not null)
-                      .Select(p => p.Permission)]);
+      [.. permissions.Where(p => p.Permission is not null).Select(p => p.Permission)]
+    );
   }
 
   internal sealed class UserPermission

@@ -33,7 +33,11 @@ public sealed class RecordBookBuilderTests
       Part(1),
       Part(2, p => p.VetoesIssued = 1),
       Part(3, p => p.PartIndex = 1),
-      Part(3, p => { p.PartIndex = 2; p.CommissionerOverrides = 1; }),
+      Part(3, p =>
+      {
+        p.PartIndex = 2;
+        p.CommissionerOverrides = 1;
+      }),
     };
 
     var response = RecordBookBuilder.Build(Data(parts: parts), false, _generatedAt);
@@ -45,10 +49,18 @@ public sealed class RecordBookBuilderTests
   [Fact]
   public void Build_ShouldFeedTheSameCopaceticSetToDrafterAndDraftRecords()
   {
-    var parts = new[] { Part(1, p => p.PicksLanded = 10), Part(2, p => { p.PicksLanded = 20; p.VetoesIssued = 1; }) };
+    var parts = new[] { Part(1, p => p.PicksLanded = 10), Part(2, p =>
+      {
+        p.PicksLanded = 20;
+        p.VetoesIssued = 1;
+      }) };
     var rows = new[] { DrafterDraft(1, 1), DrafterDraft(1, 2) };
 
-    var response = RecordBookBuilder.Build(Data(parts: parts, drafterDrafts: rows), false, _generatedAt);
+    var response = RecordBookBuilder.Build(
+      Data(parts: parts, drafterDrafts: rows),
+      false,
+      _generatedAt
+    );
 
     Find(response.Sections[0], "guest-gm.most-copacetic-drafts")!.Value.Should().Be(1);
     var draftRecord = Find(response.Sections[1], "draft.most-titles-drafted-in-a-copacetic-draft");
@@ -58,14 +70,21 @@ public sealed class RecordBookBuilderTests
   [Fact]
   public void Build_ShouldTakeUniqueTitlesPerDraftFromTheDictionary()
   {
-    var parts = new[]
-    {
-      Part(1, p => { p.PartIndex = 1; p.UniqueTitlesPlayed = 8; }),
-      Part(1, p => { p.PartIndex = 2; p.UniqueTitlesPlayed = 8; }),
-    };
+    var parts = new[] { Part(1, p =>
+      {
+        p.PartIndex = 1;
+        p.UniqueTitlesPlayed = 8;
+      }), Part(1, p =>
+      {
+        p.PartIndex = 2;
+        p.UniqueTitlesPlayed = 8;
+      }) };
 
     var response = RecordBookBuilder.Build(
-      Data(parts: parts, uniqueTitles: new Dictionary<Guid, int> { [Id(1)] = 13 }), false, _generatedAt);
+      Data(parts: parts, uniqueTitles: new Dictionary<Guid, int> { [Id(1)] = 13 }),
+      false,
+      _generatedAt
+    );
 
     Find(response.Sections[1], "draft.most-unique-titles-played")!.Value.Should().Be(13);
   }
@@ -73,6 +92,9 @@ public sealed class RecordBookBuilderTests
   [Fact]
   public void Build_ShouldThrow_WhenDataIsNull()
   {
-    FluentActions.Invoking(() => RecordBookBuilder.Build(null!, false, _generatedAt)).Should().Throw<ArgumentNullException>();
+    FluentActions
+      .Invoking(() => RecordBookBuilder.Build(null!, false, _generatedAt))
+      .Should()
+      .Throw<ArgumentNullException>();
   }
 }

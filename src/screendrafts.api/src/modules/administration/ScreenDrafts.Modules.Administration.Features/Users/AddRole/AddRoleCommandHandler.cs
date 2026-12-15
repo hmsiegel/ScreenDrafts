@@ -5,15 +5,21 @@ internal sealed class AddRoleCommandHandler(IDbConnectionFactory connectionFacto
 {
   private readonly IDbConnectionFactory _connectionFactory = connectionFactory;
 
-  public async Task<Result<bool>> Handle(AddRoleCommand request, CancellationToken cancellationToken)
+  public async Task<Result<bool>> Handle(
+    AddRoleCommand request,
+    CancellationToken cancellationToken
+  )
   {
     await using var connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);
 
-    var existingRole = await connection.QueryFirstOrDefaultAsync<int>(
-      new CommandDefinition(
-        "SELECT COUNT (1) FROM administration.roles WHERE name = @Name",
-        new { request.Name },
-        cancellationToken: cancellationToken)) > 0;
+    var existingRole =
+      await connection.QueryFirstOrDefaultAsync<int>(
+        new CommandDefinition(
+          "SELECT COUNT (1) FROM administration.roles WHERE name = @Name",
+          new { request.Name },
+          cancellationToken: cancellationToken
+        )
+      ) > 0;
 
     if (existingRole)
     {
@@ -24,7 +30,9 @@ internal sealed class AddRoleCommandHandler(IDbConnectionFactory connectionFacto
       new CommandDefinition(
         "INSERT INTO administration.roles (name) VALUES (@Name)",
         new { request.Name },
-        cancellationToken: cancellationToken));
+        cancellationToken: cancellationToken
+      )
+    );
 
     return Result.Success(true);
   }

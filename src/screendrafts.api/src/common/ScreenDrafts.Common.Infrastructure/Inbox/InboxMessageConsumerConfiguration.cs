@@ -1,6 +1,7 @@
 ﻿namespace ScreenDrafts.Common.Infrastructure.Inbox;
 
-public sealed class InboxMessageConsumerConfiguration : IEntityTypeConfiguration<InboxMessageConsumer>
+public sealed class InboxMessageConsumerConfiguration
+  : IEntityTypeConfiguration<InboxMessageConsumer>
 {
   public void Configure(EntityTypeBuilder<InboxMessageConsumer> builder)
   {
@@ -10,7 +11,6 @@ public sealed class InboxMessageConsumerConfiguration : IEntityTypeConfiguration
 
     builder.HasKey(o => new { o.InboxMessageId, o.Name });
 
-    builder.Property(o => o.Name)
-      .HasMaxLength(500);
+    builder.Property(o => o.Name).HasMaxLength(500);
   }
 }

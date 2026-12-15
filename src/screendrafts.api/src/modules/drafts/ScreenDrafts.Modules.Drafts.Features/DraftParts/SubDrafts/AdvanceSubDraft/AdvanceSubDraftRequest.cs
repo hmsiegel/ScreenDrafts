@@ -8,4 +8,3 @@ internal sealed record AdvanceSubDraftRequest
   [FromRoute(Name = "subDraftId")]
   public string SubDraftPublicId { get; init; } = default!;
 }
-

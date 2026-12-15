@@ -92,23 +92,17 @@ public sealed class FullDraftFlowTests(GuestDraftsIntegrationTestWebAppFactory f
       .BeTrue();
 
     // 7. Undo the veto -- restores slot 7 to landed
-    (await UndoVetoAsync(guestDraftPublicId, 1, a.UserPublicId))
-      .IsSuccess.Should()
-      .BeTrue();
+    (await UndoVetoAsync(guestDraftPublicId, 1, a.UserPublicId)).IsSuccess.Should().BeTrue();
     var afterUndoVeto = await GetGuestDraftWithBoardAsync(guestDraftPublicId);
     afterUndoVeto.Picks.Single(p => p.PlayOrder == 1).IsActiveOnFinalBoard.Should().BeTrue();
 
     // 8. Undo the (commissioner-overridden) pick -- frees slot 6 again
-    (await UndoPickAsync(guestDraftPublicId, 2, a.UserPublicId))
-      .IsSuccess.Should()
-      .BeTrue();
+    (await UndoPickAsync(guestDraftPublicId, 2, a.UserPublicId)).IsSuccess.Should().BeTrue();
     var afterUndoPick = await GetGuestDraftWithBoardAsync(guestDraftPublicId);
     afterUndoPick.Picks.Should().ContainSingle(p => p.PlayOrder == 1);
 
     // 9. Reveal the surviving pick -- B is the auto-assigned revealer (exactly 2 participants)
-    (await RevealPickAsync(guestDraftPublicId, 1, b.UserPublicId))
-      .IsSuccess.Should()
-      .BeTrue();
+    (await RevealPickAsync(guestDraftPublicId, 1, b.UserPublicId)).IsSuccess.Should().BeTrue();
 
     // 10. Land every remaining slot (6, 4, 2, 5, 3, 1) so the board can complete
     (await PlayPickAsync(guestDraftPublicId, a.UserPublicId, await CreateMovieAsync(), 6, 3))
@@ -240,14 +234,10 @@ public sealed class FullDraftFlowTests(GuestDraftsIntegrationTestWebAppFactory f
       .BeTrue();
 
     // 7. Undo the veto -- restores slot 1 to landed
-    (await UndoVetoAsync(guestDraftPublicId, 1, a.UserPublicId))
-      .IsSuccess.Should()
-      .BeTrue();
+    (await UndoVetoAsync(guestDraftPublicId, 1, a.UserPublicId)).IsSuccess.Should().BeTrue();
 
     // 8. Undo the (commissioner-overridden) pick -- frees slot 2 again
-    (await UndoPickAsync(guestDraftPublicId, 2, a.UserPublicId))
-      .IsSuccess.Should()
-      .BeTrue();
+    (await UndoPickAsync(guestDraftPublicId, 2, a.UserPublicId)).IsSuccess.Should().BeTrue();
 
     // 9. Reveal the surviving pick -- with 3 participants the revealer is chosen by a
     // random draw at play time (not deterministic), so resolve it from the pick itself.

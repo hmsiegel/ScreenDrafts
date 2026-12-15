@@ -8,12 +8,12 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<AdvanceSubDraftRequest>
     Description(x =>
     {
       x.WithTags(DraftsOpenApi.Tags.DraftParts)
-      .WithName(DraftsOpenApi.Names.SubDrafts_Advance)
-      .Produces(StatusCodes.Status204NoContent)
-      .Produces(StatusCodes.Status400BadRequest)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden)
-      .Produces(StatusCodes.Status404NotFound);
+        .WithName(DraftsOpenApi.Names.SubDrafts_Advance)
+        .Produces(StatusCodes.Status204NoContent)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden)
+        .Produces(StatusCodes.Status404NotFound);
     });
     Policies(DraftsAuth.Permissions.SubDraftUpdate);
   }
@@ -23,7 +23,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<AdvanceSubDraftRequest>
     var command = new AdvanceSubDraftCommand
     {
       DraftPartPublicId = req.DraftPartPublicId,
-      SubDraftPublicId = req.SubDraftPublicId
+      SubDraftPublicId = req.SubDraftPublicId,
     };
 
     var result = await Sender.Send(command, ct);
@@ -31,4 +31,3 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<AdvanceSubDraftRequest>
     await this.SendNoContentAsync(result, ct);
   }
 }
-

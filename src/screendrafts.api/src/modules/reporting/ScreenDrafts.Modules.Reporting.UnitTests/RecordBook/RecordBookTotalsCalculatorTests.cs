@@ -18,11 +18,15 @@ public sealed class RecordBookTotalsCalculatorTests
   [Fact]
   public void Build_ShouldSumLandedPicksAndCommissionerOverrides()
   {
-    var data = Data(parts:
-    [
-      Part(1, p => { p.PicksLanded = 7; p.CommissionerOverrides = 1; }),
-      Part(2, p => { p.PicksLanded = 8; p.CommissionerOverrides = 2; }),
-    ]);
+    var data = Data(parts: [Part(1, p =>
+        {
+          p.PicksLanded = 7;
+          p.CommissionerOverrides = 1;
+        }), Part(2, p =>
+        {
+          p.PicksLanded = 8;
+          p.CommissionerOverrides = 2;
+        })]);
 
     var totals = RecordBookTotalsCalculator.Build(data, new HashSet<Guid>());
 
@@ -36,7 +40,9 @@ public sealed class RecordBookTotalsCalculatorTests
     // Three titles, drafted 5, 3 and 1 times: unique titles is the number of media rows.
     var data = Data(media: [Media(1, 5), Media(2, 3), Media(3, 1)]);
 
-    Total(RecordBookTotalsCalculator.Build(data, new HashSet<Guid>()), "unique-titles-drafted").Should().Be(3);
+    Total(RecordBookTotalsCalculator.Build(data, new HashSet<Guid>()), "unique-titles-drafted")
+      .Should()
+      .Be(3);
   }
 
   [Fact]
@@ -65,7 +71,10 @@ public sealed class RecordBookTotalsCalculatorTests
   [Fact]
   public void Build_ShouldCountCopaceticDraftsFromTheSuppliedSet()
   {
-    var totals = RecordBookTotalsCalculator.Build(Data(), new HashSet<Guid> { Id(1), Id(2), Id(3) });
+    var totals = RecordBookTotalsCalculator.Build(
+      Data(),
+      new HashSet<Guid> { Id(1), Id(2), Id(3) }
+    );
 
     Total(totals, "copacetic-drafts").Should().Be(3);
   }
@@ -81,7 +90,12 @@ public sealed class RecordBookTotalsCalculatorTests
       DrafterDraft(3, 1, r => r.Appeared = false),
     };
 
-    Total(RecordBookTotalsCalculator.Build(Data(drafterDrafts: rows), new HashSet<Guid>()), "unique-guest-gms").Should().Be(2);
+    Total(
+        RecordBookTotalsCalculator.Build(Data(drafterDrafts: rows), new HashSet<Guid>()),
+        "unique-guest-gms"
+      )
+      .Should()
+      .Be(2);
   }
 
   [Fact]
@@ -89,26 +103,36 @@ public sealed class RecordBookTotalsCalculatorTests
   {
     var totals = RecordBookTotalsCalculator.Build(Data(), new HashSet<Guid>());
 
-    totals.Select(t => t.Code).Should().Equal(
-      "drafts",
-      "picks-made",
-      "unique-titles-drafted",
-      "vetoes-deployed",
-      "vetoes-overridden",
-      "commissioner-overrides",
-      "copacetic-drafts",
-      "self-vetoes",
-      "unique-guest-gms",
-      "marquee-of-fame-titles",
-      "hat-trick-titles",
-      "grand-slam-titles");
+    totals
+      .Select(t => t.Code)
+      .Should()
+      .Equal(
+        "drafts",
+        "picks-made",
+        "unique-titles-drafted",
+        "vetoes-deployed",
+        "vetoes-overridden",
+        "commissioner-overrides",
+        "copacetic-drafts",
+        "self-vetoes",
+        "unique-guest-gms",
+        "marquee-of-fame-titles",
+        "hat-trick-titles",
+        "grand-slam-titles"
+      );
     totals.Should().OnlyContain(t => t.Value == 0);
   }
 
   [Fact]
   public void Build_ShouldThrow_WhenArgumentsAreNull()
   {
-    FluentActions.Invoking(() => RecordBookTotalsCalculator.Build(null!, new HashSet<Guid>())).Should().Throw<ArgumentNullException>();
-    FluentActions.Invoking(() => RecordBookTotalsCalculator.Build(Data(), null!)).Should().Throw<ArgumentNullException>();
+    FluentActions
+      .Invoking(() => RecordBookTotalsCalculator.Build(null!, new HashSet<Guid>()))
+      .Should()
+      .Throw<ArgumentNullException>();
+    FluentActions
+      .Invoking(() => RecordBookTotalsCalculator.Build(Data(), null!))
+      .Should()
+      .Throw<ArgumentNullException>();
   }
 }

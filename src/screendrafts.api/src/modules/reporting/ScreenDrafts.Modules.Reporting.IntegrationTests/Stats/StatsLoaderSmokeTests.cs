@@ -12,7 +12,8 @@ public sealed class StatsLoaderSmokeTests(ReportingIntegrationTestWebAppFactory 
   private static readonly DateOnly _jan1 = new(2026, 1, 1);
 
   private async Task<System.Data.Common.DbConnection> OpenAsync() =>
-    await GetService<IDbConnectionFactory>().OpenConnectionAsync(TestContext.Current.CancellationToken);
+    await GetService<IDbConnectionFactory>()
+      .OpenConnectionAsync(TestContext.Current.CancellationToken);
 
   private async Task SeedAsync()
   {
@@ -31,7 +32,9 @@ public sealed class StatsLoaderSmokeTests(ReportingIntegrationTestWebAppFactory 
     var p2 = one.Part(index: 2, episode: 1, mainFeed: _jan1.AddDays(7));
     p2.Pick("Heat", 1, 1);
 
-    seed.Draft("Two", type: "Mega", policy: 2).Part(episode: 2, subDraftIndex: 1).Pick("Heat", 1, 3);
+    seed.Draft("Two", type: "Mega", policy: 2)
+      .Part(episode: 2, subDraftIndex: 1)
+      .Pick("Heat", 1, 3);
 
     seed.MovieHonorific("m_heat", MovieHonorific.HatTrick, 3);
 
@@ -45,7 +48,11 @@ public sealed class StatsLoaderSmokeTests(ReportingIntegrationTestWebAppFactory 
   {
     await using var connection = await OpenAsync();
 
-    var data = await RecordBookDataLoader.LoadAsync(connection, includeAll, TestContext.Current.CancellationToken);
+    var data = await RecordBookDataLoader.LoadAsync(
+      connection,
+      includeAll,
+      TestContext.Current.CancellationToken
+    );
 
     data.Parts.Should().BeEmpty();
     data.DrafterDrafts.Should().BeEmpty();
@@ -58,12 +65,20 @@ public sealed class StatsLoaderSmokeTests(ReportingIntegrationTestWebAppFactory 
   [Theory]
   [InlineData(false, 1, 2)]
   [InlineData(true, 2, 3)]
-  public async Task RecordBookDataLoader_ShouldMapEveryColumn_WhenFactsExistAsync(bool includeAll, int drafts, int parts)
+  public async Task RecordBookDataLoader_ShouldMapEveryColumn_WhenFactsExistAsync(
+    bool includeAll,
+    int drafts,
+    int parts
+  )
   {
     await SeedAsync();
     await using var connection = await OpenAsync();
 
-    var data = await RecordBookDataLoader.LoadAsync(connection, includeAll, TestContext.Current.CancellationToken);
+    var data = await RecordBookDataLoader.LoadAsync(
+      connection,
+      includeAll,
+      TestContext.Current.CancellationToken
+    );
 
     data.Parts.Select(p => p.DraftId).Distinct().Should().HaveCount(drafts);
     data.Parts.Should().HaveCount(parts);
@@ -74,7 +89,9 @@ public sealed class StatsLoaderSmokeTests(ReportingIntegrationTestWebAppFactory 
     data.VetoesStood.Should().Be(2); // Alien (D1) and the community veto on Casino
     data.VetoesOverridden.Should().Be(1);
     data.HatTrickTitles.Should().Be(1);
-    data.DrafterDrafts.Single(r => r.DrafterId == DrafterId(1) && r.Appeared).EpisodeNumber.Should().Be(1);
+    data.DrafterDrafts.Single(r => r.DrafterId == DrafterId(1) && r.Appeared)
+      .EpisodeNumber.Should()
+      .Be(1);
   }
 
   [Theory]
@@ -84,7 +101,11 @@ public sealed class StatsLoaderSmokeTests(ReportingIntegrationTestWebAppFactory 
   {
     await using var connection = await OpenAsync();
 
-    var data = await QueryDatasetLoader.LoadAsync(connection, includeAll, TestContext.Current.CancellationToken);
+    var data = await QueryDatasetLoader.LoadAsync(
+      connection,
+      includeAll,
+      TestContext.Current.CancellationToken
+    );
 
     data.Picks.Should().BeEmpty();
     data.Credits.Should().BeEmpty();
@@ -94,15 +115,25 @@ public sealed class StatsLoaderSmokeTests(ReportingIntegrationTestWebAppFactory 
   [Theory]
   [InlineData(false, 8)]
   [InlineData(true, 9)]
-  public async Task QueryDatasetLoader_ShouldMapEveryColumn_WhenFactsExistAsync(bool includeAll, int picks)
+  public async Task QueryDatasetLoader_ShouldMapEveryColumn_WhenFactsExistAsync(
+    bool includeAll,
+    int picks
+  )
   {
     await SeedAsync();
     await using var connection = await OpenAsync();
 
-    var data = await QueryDatasetLoader.LoadAsync(connection, includeAll, TestContext.Current.CancellationToken);
+    var data = await QueryDatasetLoader.LoadAsync(
+      connection,
+      includeAll,
+      TestContext.Current.CancellationToken
+    );
 
     data.Picks.Should().HaveCount(picks);
-    data.Picks.Should().OnlyContain(p => p.DraftTitle.Length > 0 && p.SeriesName.Length > 0 && p.MediaTitle.Length > 0);
+    data.Picks.Should()
+      .OnlyContain(p =>
+        p.DraftTitle.Length > 0 && p.SeriesName.Length > 0 && p.MediaTitle.Length > 0
+      );
     data.Picks.Single(p => p.MediaTitle == "Dune").CommissionerOverridden.Should().BeTrue();
     data.Picks.Single(p => p.MediaTitle == "Dune").Landed.Should().BeFalse();
     data.Picks.Single(p => p.MediaTitle == "Alien").VetoStanding.Should().BeTrue();
@@ -120,7 +151,11 @@ public sealed class StatsLoaderSmokeTests(ReportingIntegrationTestWebAppFactory 
   {
     await using var connection = await OpenAsync();
 
-    var rows = await TitleAppearanceLoader.LoadAsync(connection, includeAll, TestContext.Current.CancellationToken);
+    var rows = await TitleAppearanceLoader.LoadAsync(
+      connection,
+      includeAll,
+      TestContext.Current.CancellationToken
+    );
 
     rows.Should().BeEmpty();
   }
@@ -131,7 +166,11 @@ public sealed class StatsLoaderSmokeTests(ReportingIntegrationTestWebAppFactory 
     await SeedAsync();
     await using var connection = await OpenAsync();
 
-    var rows = await TitleAppearanceLoader.LoadAsync(connection, includeAll: false, TestContext.Current.CancellationToken);
+    var rows = await TitleAppearanceLoader.LoadAsync(
+      connection,
+      includeAll: false,
+      TestContext.Current.CancellationToken
+    );
 
     var heat = rows.Where(r => r.MediaTitle == "Heat").OrderBy(r => r.PartIndex).ToList();
     heat.Should().HaveCount(2);
@@ -143,7 +182,12 @@ public sealed class StatsLoaderSmokeTests(ReportingIntegrationTestWebAppFactory 
     heat[1].ReleasedOn.Should().Be("2026-01-08");
     heat[1].ReleaseRank.Should().Be(2);
 
-    rows.Should().NotContain(r => r.MediaTitle == "Dune", "a commissioner-removed pick is not an appearance");
-    rows.Should().NotContain(r => r.MediaTitle == "Alien", "a pick vetoed with the veto standing is not an appearance");
+    rows.Should()
+      .NotContain(r => r.MediaTitle == "Dune", "a commissioner-removed pick is not an appearance");
+    rows.Should()
+      .NotContain(
+        r => r.MediaTitle == "Alien",
+        "a pick vetoed with the veto standing is not an appearance"
+      );
   }
 }

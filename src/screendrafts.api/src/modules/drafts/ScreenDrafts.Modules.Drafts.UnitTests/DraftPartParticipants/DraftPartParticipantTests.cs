@@ -215,8 +215,7 @@ public class DraftPartParticipantTests : DraftsBaseTest
     Action act = () => participant.SpendVeto();
 
     // Assert
-    act.Should().Throw<InvalidOperationException>()
-      .WithMessage("No remaining vetoes.");
+    act.Should().Throw<InvalidOperationException>().WithMessage("No remaining vetoes.");
   }
 
   [Fact]
@@ -283,8 +282,7 @@ public class DraftPartParticipantTests : DraftsBaseTest
     Action act = () => participant.SpendVetoOverride(maxOverrides: 2);
 
     // Assert
-    act.Should().Throw<InvalidOperationException>()
-      .WithMessage("No remaining veto overrides.");
+    act.Should().Throw<InvalidOperationException>().WithMessage("No remaining veto overrides.");
   }
 
   [Fact]

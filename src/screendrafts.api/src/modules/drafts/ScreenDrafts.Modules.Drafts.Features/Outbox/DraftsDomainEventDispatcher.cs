@@ -11,7 +11,8 @@ public sealed class DraftsDomainEventDispatcher : IDraftsDomainEventDispatcher
     var handlers = DomainEventHandlersFactory.GetHandlers(
       domainEvent.GetType(),
       provider,
-      typeof(DraftsDomainEventDispatcher).Assembly);
+      typeof(DraftsDomainEventDispatcher).Assembly
+    );
 
     foreach (var handler in handlers)
     {

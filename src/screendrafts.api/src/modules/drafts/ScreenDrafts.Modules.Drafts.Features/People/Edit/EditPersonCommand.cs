@@ -7,4 +7,3 @@ internal sealed record EditPersonCommand : ICommand
   public string LastName { get; init; } = default!;
   public string? DisplayName { get; init; }
 }
-

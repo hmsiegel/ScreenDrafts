@@ -9,11 +9,12 @@ public class UserTests : BaseTest
   {
     // Act
     var user = User.Create(
-        Email.Create(Faker.Internet.Email()).Value,
-        FirstName.Create(Faker.Name.FirstName()).Value,
-        LastName.Create(Faker.Name.LastName()).Value,
-        Guid.NewGuid().ToString(),
-        _publicId);
+      Email.Create(Faker.Internet.Email()).Value,
+      FirstName.Create(Faker.Name.FirstName()).Value,
+      LastName.Create(Faker.Name.LastName()).Value,
+      Guid.NewGuid().ToString(),
+      _publicId
+    );
 
     // Assert
     user.Value.Should().NotBeNull();
@@ -24,15 +25,16 @@ public class UserTests : BaseTest
   {
     // Act
     var user = User.Create(
-        Email.Create(Faker.Internet.Email()).Value,
-        FirstName.Create(Faker.Name.FirstName()).Value,
-        LastName.Create(Faker.Name.LastName()).Value,
-        Guid.NewGuid().ToString(),
-        _publicId);
+      Email.Create(Faker.Internet.Email()).Value,
+      FirstName.Create(Faker.Name.FirstName()).Value,
+      LastName.Create(Faker.Name.LastName()).Value,
+      Guid.NewGuid().ToString(),
+      _publicId
+    );
 
     // Assert
     UserRegisteredDomainEvent domainEvent =
-        AssertDomainEventWasPublished<UserRegisteredDomainEvent>(user.Value);
+      AssertDomainEventWasPublished<UserRegisteredDomainEvent>(user.Value);
 
     domainEvent.UserId.Should().Be(user.Value.Id.Value);
   }
@@ -42,11 +44,12 @@ public class UserTests : BaseTest
   {
     // Arrange
     var user = User.Create(
-        Email.Create(Faker.Internet.Email()).Value,
-        FirstName.Create(Faker.Name.FirstName()).Value,
-        LastName.Create(Faker.Name.LastName()).Value,
-        Guid.NewGuid().ToString(),
-        _publicId);
+      Email.Create(Faker.Internet.Email()).Value,
+      FirstName.Create(Faker.Name.FirstName()).Value,
+      LastName.Create(Faker.Name.LastName()).Value,
+      Guid.NewGuid().ToString(),
+      _publicId
+    );
 
     var firstName = FirstName.Create(Faker.Name.FirstName()).Value;
     var lastName = LastName.Create(Faker.Name.LastName()).Value;
@@ -56,7 +59,7 @@ public class UserTests : BaseTest
 
     // Assert
     UserProfileUpdatedDomainEvent domainEvent =
-        AssertDomainEventWasPublished<UserProfileUpdatedDomainEvent>(user.Value);
+      AssertDomainEventWasPublished<UserProfileUpdatedDomainEvent>(user.Value);
 
     domainEvent.UserId.Should().Be(user.Value.Id.Value);
     domainEvent.FirstName.Should().Be(user.Value.FirstName.Value);
@@ -68,11 +71,12 @@ public class UserTests : BaseTest
   {
     // Arrange
     var user = User.Create(
-        Email.Create(Faker.Internet.Email()).Value,
-        FirstName.Create(Faker.Name.FirstName()).Value,
-        LastName.Create(Faker.Name.LastName()).Value,
-        Guid.NewGuid().ToString(),
-        _publicId);
+      Email.Create(Faker.Internet.Email()).Value,
+      FirstName.Create(Faker.Name.FirstName()).Value,
+      LastName.Create(Faker.Name.LastName()).Value,
+      Guid.NewGuid().ToString(),
+      _publicId
+    );
 
     user.Value.ClearDomainEvents();
 
@@ -95,11 +99,12 @@ public class UserTests : BaseTest
     var firstNameValue = Faker.Name.FirstName();
     var lastNameValue = Faker.Name.LastName();
     var user = User.Create(
-        Email.Create(Faker.Internet.Email()).Value,
-        FirstName.Create(firstNameValue).Value,
-        LastName.Create(lastNameValue).Value,
-        Guid.NewGuid().ToString(),
-        _publicId);
+      Email.Create(Faker.Internet.Email()).Value,
+      FirstName.Create(firstNameValue).Value,
+      LastName.Create(lastNameValue).Value,
+      Guid.NewGuid().ToString(),
+      _publicId
+    );
 
     user.Value.ClearDomainEvents();
 
@@ -115,11 +120,12 @@ public class UserTests : BaseTest
   {
     // Arrange
     var user = User.Create(
-        Email.Create(Faker.Internet.Email()).Value,
-        FirstName.Create(Faker.Name.FirstName()).Value,
-        LastName.Create(Faker.Name.LastName()).Value,
-        Guid.NewGuid().ToString(),
-        _publicId);
+      Email.Create(Faker.Internet.Email()).Value,
+      FirstName.Create(Faker.Name.FirstName()).Value,
+      LastName.Create(Faker.Name.LastName()).Value,
+      Guid.NewGuid().ToString(),
+      _publicId
+    );
     user.Value.ClearDomainEvents();
 
     var personId = Guid.NewGuid();
@@ -142,11 +148,12 @@ public class UserTests : BaseTest
   {
     // Arrange
     var user = User.Create(
-        Email.Create(Faker.Internet.Email()).Value,
-        FirstName.Create(Faker.Name.FirstName()).Value,
-        LastName.Create(Faker.Name.LastName()).Value,
-        Guid.NewGuid().ToString(),
-        _publicId);
+      Email.Create(Faker.Internet.Email()).Value,
+      FirstName.Create(Faker.Name.FirstName()).Value,
+      LastName.Create(Faker.Name.LastName()).Value,
+      Guid.NewGuid().ToString(),
+      _publicId
+    );
     var personId = Guid.NewGuid();
     var personPublicId = $"p_{Nanoid.Generate(size: 15)}";
     user.Value.LinkPerson(personId, personPublicId);

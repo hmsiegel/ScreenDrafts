@@ -4,5 +4,3 @@ internal static class PeopleLocations
 {
   public static string ById(string publicId) => $"/people/{publicId}";
 }
-
-

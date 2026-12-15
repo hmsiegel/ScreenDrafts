@@ -124,4 +124,3 @@ public class VetoTests : DraftsBaseTest
     veto.OccurredOn.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(5));
   }
 }
-

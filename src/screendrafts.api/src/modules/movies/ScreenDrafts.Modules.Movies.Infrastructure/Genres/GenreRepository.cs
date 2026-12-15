@@ -1,7 +1,8 @@
 ﻿namespace ScreenDrafts.Modules.Movies.Infrastructure.Genres;
 
 internal sealed class GenreRepository(MoviesDbContext context)
-  : MoviesRepositoryBase<Genre>(context), IGenreRepository
+  : MoviesRepositoryBase<Genre>(context),
+    IGenreRepository
 {
   private readonly MoviesDbContext _context = context;
 
@@ -15,9 +16,11 @@ internal sealed class GenreRepository(MoviesDbContext context)
     _context.Genres.Add(genre);
   }
 
-  public async Task<Genre?> FindByNameAsync(string name, CancellationToken cancellationToken = default)
+  public async Task<Genre?> FindByNameAsync(
+    string name,
+    CancellationToken cancellationToken = default
+  )
   {
-    return await _context.Genres
-      .FirstOrDefaultAsync(x => x.Name == name, cancellationToken);
+    return await _context.Genres.FirstOrDefaultAsync(x => x.Name == name, cancellationToken);
   }
 }

@@ -8,11 +8,11 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<GetPersonRequest, PersonRe
     Description(x =>
     {
       x.WithTags(DraftsOpenApi.Tags.People)
-       .WithName(DraftsOpenApi.Names.People_GetPersonById)
-       .Produces<PersonResponse>(StatusCodes.Status200OK)
-       .Produces(StatusCodes.Status404NotFound)
-       .Produces(StatusCodes.Status401Unauthorized)
-       .Produces(StatusCodes.Status403Forbidden);
+        .WithName(DraftsOpenApi.Names.People_GetPersonById)
+        .Produces<PersonResponse>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status404NotFound)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden);
     });
     Policies(DraftsAuth.Permissions.PersonRead);
   }
@@ -26,5 +26,3 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<GetPersonRequest, PersonRe
     await this.SendOkAsync(result, ct);
   }
 }
-
-

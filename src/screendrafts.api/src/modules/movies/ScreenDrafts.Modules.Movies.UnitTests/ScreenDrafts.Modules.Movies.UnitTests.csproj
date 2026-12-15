@@ -1,8 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
   <ItemGroup>
     <ProjectReference Include="..\..\..\common\ScreenDrafts.Common.UnitTests\ScreenDrafts.Common.UnitTests.csproj" />
     <ProjectReference Include="..\ScreenDrafts.Modules.Movies.Infrastructure\ScreenDrafts.Modules.Movies.Infrastructure.csproj" />
   </ItemGroup>
-
 </Project>

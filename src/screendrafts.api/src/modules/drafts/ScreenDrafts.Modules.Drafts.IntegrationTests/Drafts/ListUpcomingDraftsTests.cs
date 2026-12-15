@@ -11,7 +11,12 @@ public sealed class ListUpcomingDraftsTests(DraftsIntegrationTestWebAppFactory f
   public async Task ListUpcomingDrafts_WhenNoDraftsExist_ShouldReturnEmptyListAsync()
   {
     // Arrange
-    var query = new ListUpcomingDraftsQuery { UserId = Guid.NewGuid(), IsAdmin = false, IncludePatreon = true };
+    var query = new ListUpcomingDraftsQuery
+    {
+      UserId = Guid.NewGuid(),
+      IsAdmin = false,
+      IncludePatreon = true,
+    };
 
     // Act
     var result = await Sender.Send(query, TestContext.Current.CancellationToken);
@@ -31,7 +36,12 @@ public sealed class ListUpcomingDraftsTests(DraftsIntegrationTestWebAppFactory f
     // Arrange
     var (_, _) = await CreateDraftPartAsync();
 
-    var query = new ListUpcomingDraftsQuery { UserId = Guid.NewGuid(), IsAdmin = false, IncludePatreon = true };
+    var query = new ListUpcomingDraftsQuery
+    {
+      UserId = Guid.NewGuid(),
+      IsAdmin = false,
+      IncludePatreon = true,
+    };
 
     // Act
     var result = await Sender.Send(query, TestContext.Current.CancellationToken);
@@ -47,9 +57,16 @@ public sealed class ListUpcomingDraftsTests(DraftsIntegrationTestWebAppFactory f
     // Arrange
     var (_, internalId) = await CreateDraftPartAsync();
     await DbContext.Database.ExecuteSqlRawAsync(
-      "UPDATE drafts.draft_parts SET status = 3 WHERE id = {0}", internalId);
+      "UPDATE drafts.draft_parts SET status = 3 WHERE id = {0}",
+      internalId
+    );
 
-    var query = new ListUpcomingDraftsQuery { UserId = Guid.NewGuid(), IsAdmin = false, IncludePatreon = true };
+    var query = new ListUpcomingDraftsQuery
+    {
+      UserId = Guid.NewGuid(),
+      IsAdmin = false,
+      IncludePatreon = true,
+    };
 
     // Act
     var result = await Sender.Send(query, TestContext.Current.CancellationToken);
@@ -69,7 +86,12 @@ public sealed class ListUpcomingDraftsTests(DraftsIntegrationTestWebAppFactory f
     // Arrange
     await CreateDraftPartAsync();
 
-    var query = new ListUpcomingDraftsQuery { UserId = Guid.NewGuid(), IsAdmin = true, IncludePatreon = true };
+    var query = new ListUpcomingDraftsQuery
+    {
+      UserId = Guid.NewGuid(),
+      IsAdmin = true,
+      IncludePatreon = true,
+    };
 
     // Act
     var result = await Sender.Send(query, TestContext.Current.CancellationToken);
@@ -96,7 +118,12 @@ public sealed class ListUpcomingDraftsTests(DraftsIntegrationTestWebAppFactory f
     var (draftPartPublicId, _) = await CreateDraftPartAsync();
     var userId = await CreatePersonWithUserIdAndAddAsHostAsync(draftPartPublicId);
 
-    var query = new ListUpcomingDraftsQuery { UserId = userId, IsAdmin = false, IncludePatreon = true };
+    var query = new ListUpcomingDraftsQuery
+    {
+      UserId = userId,
+      IsAdmin = false,
+      IncludePatreon = true,
+    };
 
     // Act
     var result = await Sender.Send(query, TestContext.Current.CancellationToken);
@@ -121,7 +148,12 @@ public sealed class ListUpcomingDraftsTests(DraftsIntegrationTestWebAppFactory f
     var (draftPartPublicId, _) = await CreateDraftPartAsync();
     var userId = await CreatePersonWithUserIdAndAddAsParticipantAsync(draftPartPublicId);
 
-    var query = new ListUpcomingDraftsQuery { UserId = userId, IsAdmin = false, IncludePatreon = true };
+    var query = new ListUpcomingDraftsQuery
+    {
+      UserId = userId,
+      IsAdmin = false,
+      IncludePatreon = true,
+    };
 
     // Act
     var result = await Sender.Send(query, TestContext.Current.CancellationToken);
@@ -146,7 +178,12 @@ public sealed class ListUpcomingDraftsTests(DraftsIntegrationTestWebAppFactory f
     // Arrange
     await CreateDraftPartAsync();
 
-    var query = new ListUpcomingDraftsQuery { UserId = Guid.NewGuid(), IsAdmin = false, IncludePatreon = true };
+    var query = new ListUpcomingDraftsQuery
+    {
+      UserId = Guid.NewGuid(),
+      IsAdmin = false,
+      IncludePatreon = true,
+    };
 
     // Act
     var result = await Sender.Send(query, TestContext.Current.CancellationToken);
@@ -170,7 +207,10 @@ public sealed class ListUpcomingDraftsTests(DraftsIntegrationTestWebAppFactory f
     var seriesId = await CreateSeriesAsync();
     var draftPublicId = await CreateDraftWithPartAsync(seriesId);
     var internalId = await GetFirstDraftPartIdAsync(draftPublicId);
-    var draftPart = await DbContext.DraftParts.FirstAsync(dp => dp.Id == DraftPartId.Create(internalId), TestContext.Current.CancellationToken);
+    var draftPart = await DbContext.DraftParts.FirstAsync(
+      dp => dp.Id == DraftPartId.Create(internalId),
+      TestContext.Current.CancellationToken
+    );
     return (draftPart.PublicId, internalId);
   }
 
@@ -181,16 +221,27 @@ public sealed class ListUpcomingDraftsTests(DraftsIntegrationTestWebAppFactory f
     var userId = Guid.NewGuid();
 
     await DbContext.Database.ExecuteSqlRawAsync(
-      "UPDATE drafts.people SET user_id = {0} WHERE public_id = {1}", userId, personPublicId);
+      "UPDATE drafts.people SET user_id = {0} WHERE public_id = {1}",
+      userId,
+      personPublicId
+    );
 
-    var hostPublicId = (await Sender.Send(new CreateHostCommand { PersonPublicId = personPublicId }, TestContext.Current.CancellationToken)).Value;
+    var hostPublicId = (
+      await Sender.Send(
+        new CreateHostCommand { PersonPublicId = personPublicId },
+        TestContext.Current.CancellationToken
+      )
+    ).Value;
 
-    await Sender.Send(new AddHostToDraftPartCommand
-    {
-      DraftPartId = draftPartPublicId,
-      HostPublicId = hostPublicId,
-      HostRole = HostRole.Primary
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddHostToDraftPartCommand
+      {
+        DraftPartId = draftPartPublicId,
+        HostPublicId = hostPublicId,
+        HostRole = HostRole.Primary,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     return userId;
   }
@@ -202,53 +253,73 @@ public sealed class ListUpcomingDraftsTests(DraftsIntegrationTestWebAppFactory f
     var userId = Guid.NewGuid();
 
     await DbContext.Database.ExecuteSqlRawAsync(
-      "UPDATE drafts.people SET user_id = {0} WHERE public_id = {1}", userId, personPublicId);
+      "UPDATE drafts.people SET user_id = {0} WHERE public_id = {1}",
+      userId,
+      personPublicId
+    );
 
-    var drafterPublicId = (await Sender.Send(new CreateDrafterCommand(personPublicId), TestContext.Current.CancellationToken)).Value;
+    var drafterPublicId = (
+      await Sender.Send(
+        new CreateDrafterCommand(personPublicId),
+        TestContext.Current.CancellationToken
+      )
+    ).Value;
 
-    await Sender.Send(new AddParticipantToDraftPartCommand
-    {
-      DraftPartId = draftPartPublicId,
-      ParticipantPublicId = drafterPublicId,
-      ParticipantKind = ParticipantKind.Drafter
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddParticipantToDraftPartCommand
+      {
+        DraftPartId = draftPartPublicId,
+        ParticipantPublicId = drafterPublicId,
+        ParticipantKind = ParticipantKind.Drafter,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     return userId;
   }
 
   private async Task<string> CreateSeriesAsync()
   {
-    var result = await Sender.Send(new CreateSeriesCommand
-    {
-      Name = Faker.Company.CompanyName(),
-      Kind = SeriesKind.Regular.Value,
-      CanonicalPolicy = CanonicalPolicy.Always.Value,
-      ContinuityScope = ContinuityScope.None.Value,
-      ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
-      AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.Standard.Value
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateSeriesCommand
+      {
+        Name = Faker.Company.CompanyName(),
+        Kind = SeriesKind.Regular.Value,
+        CanonicalPolicy = CanonicalPolicy.Always.Value,
+        ContinuityScope = ContinuityScope.None.Value,
+        ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
+        AllowedDraftTypes = (int)DraftTypeMask.All,
+        DefaultDraftType = DraftType.Standard.Value,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     return result.Value;
   }
 
   private async Task<string> CreateDraftWithPartAsync(string seriesId)
   {
-    var draftResult = await Sender.Send(new CreateDraftCommand
-    {
-      Title = Faker.Company.CompanyName(),
-      DraftType = DraftType.Standard.Value,
-      SeriesId = seriesId,
-    }, TestContext.Current.CancellationToken);
+    var draftResult = await Sender.Send(
+      new CreateDraftCommand
+      {
+        Title = Faker.Company.CompanyName(),
+        DraftType = DraftType.Standard.Value,
+        SeriesId = seriesId,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     var draftPublicId = draftResult.Value;
-    await Sender.Send(new CreateDraftPartCommand
-    {
-      DraftPublicId = draftPublicId,
-      PartIndex = 1,
-      MinimumPosition = 1,
-      MaximumPosition = 7,
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new CreateDraftPartCommand
+      {
+        DraftPublicId = draftPublicId,
+        PartIndex = 1,
+        MinimumPosition = 1,
+        MaximumPosition = 7,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     return draftPublicId;
   }

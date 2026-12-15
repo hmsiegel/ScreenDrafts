@@ -14,9 +14,8 @@ internal sealed class ReportingDbContextFactory : IDesignTimeDbContextFactory<Re
   {
     var optionsBuilder = new DbContextOptionsBuilder<ReportingDbContext>();
     optionsBuilder
-      .UseNpgsql(
-        ConnectionString,
-        npgsql => npgsql.MigrationsHistoryTable(HistoryRepository.DefaultTableName, "reporting")
+      .UseNpgsql(ConnectionString, npgsql =>
+        npgsql.MigrationsHistoryTable(HistoryRepository.DefaultTableName, "reporting")
       )
       .UseSnakeCaseNamingConvention();
     return new ReportingDbContext(optionsBuilder.Options);

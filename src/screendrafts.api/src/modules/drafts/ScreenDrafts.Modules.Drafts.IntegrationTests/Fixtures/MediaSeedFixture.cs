@@ -10,7 +10,9 @@ namespace ScreenDrafts.Modules.Drafts.IntegrationTests.Fixtures;
 /// </summary>
 public sealed class MediaSeedFixture
 {
-  private readonly Dictionary<string, string> _publicIdByKey = new(StringComparer.OrdinalIgnoreCase);
+  private readonly Dictionary<string, string> _publicIdByKey = new(
+    StringComparer.OrdinalIgnoreCase
+  );
   private bool _seeded;
 
   /// <summary>Get the movie publicId for a given IMDb ID or title key.</summary>
@@ -22,7 +24,8 @@ public sealed class MediaSeedFixture
   public async Task SeedAsync(DraftsDbContext dbContext)
   {
     ArgumentNullException.ThrowIfNull(dbContext);
-    if (_seeded) return;
+    if (_seeded)
+      return;
 
     // ── Scenario 3: Aaron Sorkin Super Draft ──────────────────────────────────
     await SeedMovieAsync(dbContext, "A Few Good Men", "tt0104257");
@@ -44,10 +47,10 @@ public sealed class MediaSeedFixture
     await SeedMovieAsync(dbContext, "Taxi Driver", "tt0075314");
     await SeedMovieAsync(dbContext, "New York, New York", "tt0076451");
     await SeedMovieAsync(dbContext, "The Last Waltz", "tt0077838");
-    await SeedMovieAsync(dbContext, "Raging Bull", "tt0081398");             // shared with Scenario 6
+    await SeedMovieAsync(dbContext, "Raging Bull", "tt0081398"); // shared with Scenario 6
     await SeedMovieAsync(dbContext, "The King of Comedy", "tt0085794");
     await SeedMovieAsync(dbContext, "After Hours", "tt0088680");
-    await SeedMovieAsync(dbContext, "The Color of Money", "tt0090863");      // shared with Scenario 6
+    await SeedMovieAsync(dbContext, "The Color of Money", "tt0090863"); // shared with Scenario 6
     await SeedMovieAsync(dbContext, "The Last Temptation of Christ", "tt0095497");
     await SeedMovieAsync(dbContext, "Goodfellas", "tt0099685");
     await SeedMovieAsync(dbContext, "Cape Fear", "tt0101540");
@@ -115,10 +118,18 @@ public sealed class MediaSeedFixture
     await SeedMovieAsync(dbContext, "Innerspace", key: "Innerspace");
     await SeedMovieAsync(dbContext, "Arachnophobia", key: "Arachnophobia");
     await SeedMovieAsync(dbContext, "Joe Versus the Volcano", key: "Joe Versus the Volcano");
-    await SeedMovieAsync(dbContext, "Back to the Future Part II", key: "Back to the Future Part II");
+    await SeedMovieAsync(
+      dbContext,
+      "Back to the Future Part II",
+      key: "Back to the Future Part II"
+    );
     await SeedMovieAsync(dbContext, "Transformers", key: "Transformers");
     await SeedMovieAsync(dbContext, "Men in Black 3", key: "Men in Black 3");
-    await SeedMovieAsync(dbContext, "An American Tail: Fievel Goes West", key: "An American Tail: Fievel Goes West");
+    await SeedMovieAsync(
+      dbContext,
+      "An American Tail: Fievel Goes West",
+      key: "An American Tail: Fievel Goes West"
+    );
     await SeedMovieAsync(dbContext, "Letters from Iwo Jima", key: "Letters from Iwo Jima");
     await SeedMovieAsync(dbContext, "Gremlins 2: The New Batch", key: "Gremlins 2: The New Batch");
     await SeedMovieAsync(dbContext, "Poltergeist", key: "Poltergeist");
@@ -138,14 +149,19 @@ public sealed class MediaSeedFixture
     DraftsDbContext dbContext,
     string title,
     string? imdbId = null,
-    string? key = null)
+    string? key = null
+  )
   {
     // Deduplicate by IMDb ID when provided
     var lookupKey = imdbId ?? key ?? title;
-    if (_publicIdByKey.ContainsKey(lookupKey)) return;
+    if (_publicIdByKey.ContainsKey(lookupKey))
+      return;
 
     var existing = imdbId is not null
-      ? await dbContext.Movies.FirstOrDefaultAsync(m => m.ImdbId == imdbId, TestContext.Current.CancellationToken)
+      ? await dbContext.Movies.FirstOrDefaultAsync(
+        m => m.ImdbId == imdbId,
+        TestContext.Current.CancellationToken
+      )
       : null;
 
     if (existing is not null)
@@ -157,12 +173,15 @@ public sealed class MediaSeedFixture
     }
 
     var publicId = $"m_{Guid.NewGuid():N}";
-    var movie = Movie.Create(
-      movieTitle: title,
-      publicId: publicId,
-      mediaType: MediaType.Movie,
-      id: Guid.NewGuid(),
-      imdbId: imdbId).Value;
+    var movie = Movie
+      .Create(
+        movieTitle: title,
+        publicId: publicId,
+        mediaType: MediaType.Movie,
+        id: Guid.NewGuid(),
+        imdbId: imdbId
+      )
+      .Value;
 
     dbContext.Movies.Add(movie);
     _publicIdByKey[lookupKey] = publicId;

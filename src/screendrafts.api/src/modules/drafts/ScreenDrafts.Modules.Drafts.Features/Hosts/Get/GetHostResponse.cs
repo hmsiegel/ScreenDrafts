@@ -9,4 +9,3 @@ internal sealed record GetHostResponse
   public string? DisplayName { get; init; }
   public IReadOnlyList<HostedDraftPartResponse> HostedDraftParts { get; init; } = [];
 }
-

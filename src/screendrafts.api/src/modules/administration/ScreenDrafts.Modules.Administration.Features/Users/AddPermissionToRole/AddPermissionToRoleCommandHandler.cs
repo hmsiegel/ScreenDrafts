@@ -3,8 +3,8 @@
 internal sealed class AddPermissionToRoleCommandHandler(
   IEventBus eventBus,
   IDateTimeProvider dateTimeProvider,
-  IDbConnectionFactory dbConnectionFactory)
-  : ICommandHandler<AddPermissionToRoleCommand, bool>
+  IDbConnectionFactory dbConnectionFactory
+) : ICommandHandler<AddPermissionToRoleCommand, bool>
 {
   private readonly IEventBus _eventBus = eventBus;
   private readonly IDateTimeProvider _dateTimeProvider = dateTimeProvider;
@@ -12,50 +12,54 @@ internal sealed class AddPermissionToRoleCommandHandler(
 
   public async Task<Result<bool>> Handle(
     AddPermissionToRoleCommand request,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken
+  )
   {
     await using var connection = await _dbConnectionFactory.OpenConnectionAsync(cancellationToken);
 
-    const string permissionExistsSql =
-      """
+    const string permissionExistsSql = """
       SELECT COUNT(1)
       FROM administration.permissions p
       WHERE p.code = @PermissionCode
       """;
 
-    var permissionExists = await connection.ExecuteScalarAsync<int>(
-      new CommandDefinition(
-        permissionExistsSql,
-        new { request.PermissionCode },
-        cancellationToken: cancellationToken)) > 0;
+    var permissionExists =
+      await connection.ExecuteScalarAsync<int>(
+        new CommandDefinition(
+          permissionExistsSql,
+          new { request.PermissionCode },
+          cancellationToken: cancellationToken
+        )
+      ) > 0;
 
     if (!permissionExists)
     {
       return Result.Failure<bool>(AdministrationErrors.PermissionNotFound(request.PermissionCode));
     }
 
-    const string alreadyAssignedSql =
-      """
+    const string alreadyAssignedSql = """
       SELECT COUNT(1)
       FROM administration.role_permissions rp
       WHERE rp.role_name = @RoleName AND rp.permission_code = @PermissionCode
       """;
 
-    var alreadyAssigned = await connection.ExecuteScalarAsync<int>(
-      new CommandDefinition(
-        alreadyAssignedSql,
-        new { request.PermissionCode, request.RoleName },
-        cancellationToken: cancellationToken)) > 0;
+    var alreadyAssigned =
+      await connection.ExecuteScalarAsync<int>(
+        new CommandDefinition(
+          alreadyAssignedSql,
+          new { request.PermissionCode, request.RoleName },
+          cancellationToken: cancellationToken
+        )
+      ) > 0;
 
     if (alreadyAssigned)
     {
-      return Result.Failure<bool>(AdministrationErrors.PermissionAlreadyAssigned(
-        request.RoleName,
-        request.PermissionCode));
+      return Result.Failure<bool>(
+        AdministrationErrors.PermissionAlreadyAssigned(request.RoleName, request.PermissionCode)
+      );
     }
 
-    const string insertSql =
-      """
+    const string insertSql = """
       INSERT INTO administration.role_permissions (role_name, permission_code)
       VALUES (@RoleName, @PermissionCode)
       """;
@@ -64,22 +68,27 @@ internal sealed class AddPermissionToRoleCommandHandler(
       new CommandDefinition(
         insertSql,
         new { request.RoleName, request.PermissionCode },
-        cancellationToken: cancellationToken));
+        cancellationToken: cancellationToken
+      )
+    );
 
-    const string usersSql =
-      $"""
+    const string usersSql = $"""
       SELECT ur.user_id AS {nameof(UserRow.UserId)}
       FROM administration.user_roles ur
       WHERE ur.role_name = @RoleName
       """;
 
-    var affectedUsers = (await connection.QueryAsync<UserRow>(
-      new CommandDefinition(
-        usersSql,
-        new { request.RoleName },
-        cancellationToken: cancellationToken)))
-     .Select(r => r.UserId)
-     .ToList();
+    var affectedUsers = (
+      await connection.QueryAsync<UserRow>(
+        new CommandDefinition(
+          usersSql,
+          new { request.RoleName },
+          cancellationToken: cancellationToken
+        )
+      )
+    )
+      .Select(r => r.UserId)
+      .ToList();
 
     await _eventBus.PublishAsync(
       new PermissionAddedToRoleIntegrationEvent(
@@ -87,8 +96,10 @@ internal sealed class AddPermissionToRoleCommandHandler(
         occurredOnUtc: _dateTimeProvider.UtcNow,
         roleName: request.RoleName,
         permissionCode: request.PermissionCode,
-        affectedUserIds: affectedUsers),
-      cancellationToken: cancellationToken);
+        affectedUserIds: affectedUsers
+      ),
+      cancellationToken: cancellationToken
+    );
 
     return Result.Success(true);
   }

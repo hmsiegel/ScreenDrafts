@@ -2,5 +2,5 @@
 
 internal static class FileNames
 {
-    internal const string UsersSeeder = "users.csv";
+  internal const string UsersSeeder = "users.csv";
 }

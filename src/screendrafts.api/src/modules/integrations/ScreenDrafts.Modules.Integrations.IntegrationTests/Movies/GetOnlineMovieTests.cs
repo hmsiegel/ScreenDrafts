@@ -33,15 +33,17 @@ public sealed class GetOnlineMovieTests(IntegrationsIntegrationTestWebAppFactory
   public async Task GetOnlineMovie_WithValidTmdbId_ShouldReturnMovieResponseAsync()
   {
     // Arrange
-    FakeTmdbService.SetDetails(new TmdbMediaDetails
-    {
-      Id = 603,
-      Title = "The Matrix",
-      Overview = "A computer hacker learns the truth about his reality.",
-      PosterPath = "/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg",
-      ReleaseDate = "1999-03-31",
-      Credits = new TmdbCredits { Cast = [], Crew = [] }
-    });
+    FakeTmdbService.SetDetails(
+      new TmdbMediaDetails
+      {
+        Id = 603,
+        Title = "The Matrix",
+        Overview = "A computer hacker learns the truth about his reality.",
+        PosterPath = "/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg",
+        ReleaseDate = "1999-03-31",
+        Credits = new TmdbCredits { Cast = [], Crew = [] },
+      }
+    );
 
     var command = new GetOnlineMediaCommand { MediaType = MediaType.Movie, TmdbId = 603 };
 
@@ -61,29 +63,51 @@ public sealed class GetOnlineMovieTests(IntegrationsIntegrationTestWebAppFactory
   public async Task GetOnlineMovie_WithCastAndCrew_ShouldMapDirectorsAndActorsAsync()
   {
     // Arrange
-    FakeTmdbService.SetDetails(new TmdbMediaDetails
-    {
-      Id = 603,
-      Title = "The Matrix",
-      Overview = "A hacker discovers reality.",
-      PosterPath = "/poster.jpg",
-      ReleaseDate = "1999-03-31",
-      Credits = new TmdbCredits
+    FakeTmdbService.SetDetails(
+      new TmdbMediaDetails
       {
-        Cast =
-        [
-          new TmdbCastMember { TmdbId = 6384, Name = "Keanu Reeves" },
-          new TmdbCastMember { TmdbId = 2975, Name = "Laurence Fishburne" }
-        ],
-        Crew =
-        [
-          new TmdbCrewMember { TmdbId = 905152, Name = "Lilly Wachowski", Job = "Director" },
-          new TmdbCrewMember { TmdbId = 20629, Name = "Lana Wachowski", Job = "Director" },
-          new TmdbCrewMember { TmdbId = 9777, Name = "Joel Silver", Job = "Producer" },
-          new TmdbCrewMember { TmdbId = 11111, Name = "Some Writer", Job = "Writer" }
-        ]
+        Id = 603,
+        Title = "The Matrix",
+        Overview = "A hacker discovers reality.",
+        PosterPath = "/poster.jpg",
+        ReleaseDate = "1999-03-31",
+        Credits = new TmdbCredits
+        {
+          Cast =
+          [
+            new TmdbCastMember { TmdbId = 6384, Name = "Keanu Reeves" },
+            new TmdbCastMember { TmdbId = 2975, Name = "Laurence Fishburne" },
+          ],
+          Crew =
+          [
+            new TmdbCrewMember
+            {
+              TmdbId = 905152,
+              Name = "Lilly Wachowski",
+              Job = "Director",
+            },
+            new TmdbCrewMember
+            {
+              TmdbId = 20629,
+              Name = "Lana Wachowski",
+              Job = "Director",
+            },
+            new TmdbCrewMember
+            {
+              TmdbId = 9777,
+              Name = "Joel Silver",
+              Job = "Producer",
+            },
+            new TmdbCrewMember
+            {
+              TmdbId = 11111,
+              Name = "Some Writer",
+              Job = "Writer",
+            },
+          ],
+        },
       }
-    });
+    );
 
     var command = new GetOnlineMediaCommand { MediaType = MediaType.Movie, TmdbId = 603 };
 
@@ -106,15 +130,17 @@ public sealed class GetOnlineMovieTests(IntegrationsIntegrationTestWebAppFactory
   public async Task GetOnlineMovie_WithNullCredits_ShouldReturnEmptyCollectionsAsync()
   {
     // Arrange
-    FakeTmdbService.SetDetails(new TmdbMediaDetails
-    {
-      Id = 9998,
-      Title = "No Credits Film",
-      Overview = "A film with no credits data.",
-      PosterPath = "/nocredits.jpg",
-      ReleaseDate = "2020-01-01",
-      Credits = new TmdbCredits { Cast = [], Crew = [] }
-    });
+    FakeTmdbService.SetDetails(
+      new TmdbMediaDetails
+      {
+        Id = 9998,
+        Title = "No Credits Film",
+        Overview = "A film with no credits data.",
+        PosterPath = "/nocredits.jpg",
+        ReleaseDate = "2020-01-01",
+        Credits = new TmdbCredits { Cast = [], Crew = [] },
+      }
+    );
 
     var command = new GetOnlineMediaCommand { MediaType = MediaType.Movie, TmdbId = 9998 };
 

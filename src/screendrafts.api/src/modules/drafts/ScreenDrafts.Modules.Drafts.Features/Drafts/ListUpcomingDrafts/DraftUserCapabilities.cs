@@ -6,4 +6,5 @@ internal sealed record DraftUserCapabilities(
   bool CanDelete,
   bool CanStart,
   bool CanUpdateBoard,
-  bool CanJoin);
+  bool CanJoin
+);

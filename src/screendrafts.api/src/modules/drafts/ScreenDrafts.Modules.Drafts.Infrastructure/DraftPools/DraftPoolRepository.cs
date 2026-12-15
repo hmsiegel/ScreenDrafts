@@ -24,10 +24,13 @@ internal sealed class DraftPoolRepository(DraftsDbContext dbContext) : IDraftPoo
     return _dbContext.DraftPools.ToListAsync(cancellationToken);
   }
 
-  public Task<DraftPool?> GetByDraftIdAsync(DraftId draftId, CancellationToken cancellationToken = default)
+  public Task<DraftPool?> GetByDraftIdAsync(
+    DraftId draftId,
+    CancellationToken cancellationToken = default
+  )
   {
-    return _dbContext.DraftPools
-      .Include(x => x.TmdbIds)
+    return _dbContext
+      .DraftPools.Include(x => x.TmdbIds)
       .FirstOrDefaultAsync(x => x.DraftId == draftId, cancellationToken);
   }
 
@@ -38,7 +41,10 @@ internal sealed class DraftPoolRepository(DraftsDbContext dbContext) : IDraftPoo
 
   public Task<DraftPool?> GetByPublicIdAsync(string publicId, CancellationToken cancellationToken)
   {
-    return _dbContext.DraftPools.FirstOrDefaultAsync(x => x.PublicId == publicId, cancellationToken);
+    return _dbContext.DraftPools.FirstOrDefaultAsync(
+      x => x.PublicId == publicId,
+      cancellationToken
+    );
   }
 
   public void Update(DraftPool entity)
@@ -71,7 +77,8 @@ internal sealed class DraftPoolRepository(DraftsDbContext dbContext) : IDraftPoo
 
       // EF Core orphan deletion does not reliably generate DELETE for owned entities
       // removed from the collection. Explicitly delete tracked items no longer present.
-      var removedItems = _dbContext.ChangeTracker.Entries<DraftPoolItem>()
+      var removedItems = _dbContext
+        .ChangeTracker.Entries<DraftPoolItem>()
         .Where(e => e.State == EntityState.Unchanged)
         .Where(e => (DraftPoolId)e.Property("DraftPoolId").CurrentValue! == entity.Id)
         .Select(e => e.Entity)

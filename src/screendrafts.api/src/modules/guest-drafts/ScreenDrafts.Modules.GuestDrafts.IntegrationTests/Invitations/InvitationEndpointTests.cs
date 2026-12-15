@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-
 using ScreenDrafts.Common.IntegrationTests.Abstractions;
 
 namespace ScreenDrafts.Modules.GuestDrafts.IntegrationTests.Invitations;
@@ -154,7 +153,9 @@ public sealed class InvitationEndpointTests(GuestDraftsIntegrationTestWebAppFact
   public async Task Invite_ShouldReturnConflict_WhenTheEmailWasAlreadyInvitedAsync()
   {
     var draftPublicId = await CreateDraftOwnedByHttpUserAsync();
-    (await PostInviteAsync(draftPublicId, "dup@example.com", "Dup")).StatusCode.Should().Be(HttpStatusCode.OK);
+    (await PostInviteAsync(draftPublicId, "dup@example.com", "Dup"))
+      .StatusCode.Should()
+      .Be(HttpStatusCode.OK);
 
     var response = await PostInviteAsync(draftPublicId, "DUP@example.com", "Dup Again");
 
@@ -178,7 +179,10 @@ public sealed class InvitationEndpointTests(GuestDraftsIntegrationTestWebAppFact
   [InlineData("not-an-email", "Guest")]
   [InlineData("", "Guest")]
   [InlineData("guest@example.com", "")]
-  public async Task Invite_ShouldReturnBadRequest_WhenTheBodyIsInvalidAsync(string email, string name)
+  public async Task Invite_ShouldReturnBadRequest_WhenTheBodyIsInvalidAsync(
+    string email,
+    string name
+  )
   {
     var draftPublicId = await CreateDraftOwnedByHttpUserAsync();
 
@@ -261,7 +265,12 @@ public sealed class InvitationEndpointTests(GuestDraftsIntegrationTestWebAppFact
     Clock.Pin(FixedNow);
     var draftPublicId = await CreateDraftOwnedByHttpUserAsync();
     var otherDraftPublicId = await CreateGuestDraftAsync(HttpUserPublicId);
-    var foreign = await InviteAsync(otherDraftPublicId, HttpUserPublicId, "foreign@example.com", "Foreign");
+    var foreign = await InviteAsync(
+      otherDraftPublicId,
+      HttpUserPublicId,
+      "foreign@example.com",
+      "Foreign"
+    );
     Clock.Advance(Cooldown + TimeSpan.FromMinutes(1));
 
     var response = await ResendAsync(draftPublicId, foreign.Value.PublicId);

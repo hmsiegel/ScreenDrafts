@@ -14,13 +14,18 @@ public sealed class AddHostToDraftPartTests(DraftsIntegrationTestWebAppFactory f
     var draftPartPublicId = await CreateDraftPartAsync();
     var peopleFactory = new PeopleFactory(Sender, Faker);
     var personId = await peopleFactory.CreateAndSavePersonAsync();
-    var hostPublicId = (await Sender.Send(new CreateHostCommand { PersonPublicId = personId }, TestContext.Current.CancellationToken)).Value;
+    var hostPublicId = (
+      await Sender.Send(
+        new CreateHostCommand { PersonPublicId = personId },
+        TestContext.Current.CancellationToken
+      )
+    ).Value;
 
     var command = new AddHostToDraftPartCommand
     {
       DraftPartId = draftPartPublicId,
       HostPublicId = hostPublicId,
-      HostRole = HostRole.Primary
+      HostRole = HostRole.Primary,
     };
 
     // Act
@@ -38,21 +43,26 @@ public sealed class AddHostToDraftPartTests(DraftsIntegrationTestWebAppFactory f
     var draftPartPublicId = await CreateDraftPartAsync();
     var peopleFactory = new PeopleFactory(Sender, Faker);
     var personId = await peopleFactory.CreateAndSavePersonAsync();
-    var hostPublicId = (await Sender.Send(new CreateHostCommand { PersonPublicId = personId }, TestContext.Current.CancellationToken)).Value;
+    var hostPublicId = (
+      await Sender.Send(
+        new CreateHostCommand { PersonPublicId = personId },
+        TestContext.Current.CancellationToken
+      )
+    ).Value;
 
     var command = new AddHostToDraftPartCommand
     {
       DraftPartId = draftPartPublicId,
       HostPublicId = hostPublicId,
-      HostRole = HostRole.Primary
+      HostRole = HostRole.Primary,
     };
 
     // Act
     await Sender.Send(command, TestContext.Current.CancellationToken);
 
     // Assert
-    var draftPart = await DbContext.DraftParts
-      .Include("_draftHosts")
+    var draftPart = await DbContext
+      .DraftParts.Include("_draftHosts")
       .FirstAsync(dp => dp.PublicId == draftPartPublicId, TestContext.Current.CancellationToken);
 
     draftPart.DraftHosts.Should().NotBeEmpty();
@@ -69,13 +79,18 @@ public sealed class AddHostToDraftPartTests(DraftsIntegrationTestWebAppFactory f
     // Arrange
     var peopleFactory = new PeopleFactory(Sender, Faker);
     var personId = await peopleFactory.CreateAndSavePersonAsync();
-    var hostPublicId = (await Sender.Send(new CreateHostCommand { PersonPublicId = personId }, TestContext.Current.CancellationToken)).Value;
+    var hostPublicId = (
+      await Sender.Send(
+        new CreateHostCommand { PersonPublicId = personId },
+        TestContext.Current.CancellationToken
+      )
+    ).Value;
 
     var command = new AddHostToDraftPartCommand
     {
       DraftPartId = Faker.Random.AlphaNumeric(21),
       HostPublicId = hostPublicId,
-      HostRole = HostRole.Primary
+      HostRole = HostRole.Primary,
     };
 
     // Act
@@ -99,7 +114,7 @@ public sealed class AddHostToDraftPartTests(DraftsIntegrationTestWebAppFactory f
     {
       DraftPartId = draftPartPublicId,
       HostPublicId = Faker.Random.AlphaNumeric(10),
-      HostRole = HostRole.Primary
+      HostRole = HostRole.Primary,
     };
 
     // Act
@@ -121,25 +136,38 @@ public sealed class AddHostToDraftPartTests(DraftsIntegrationTestWebAppFactory f
     var peopleFactory = new PeopleFactory(Sender, Faker);
 
     var person1Id = await peopleFactory.CreateAndSavePersonAsync();
-    var host1PublicId = (await Sender.Send(new CreateHostCommand { PersonPublicId = person1Id }, TestContext.Current.CancellationToken)).Value;
+    var host1PublicId = (
+      await Sender.Send(
+        new CreateHostCommand { PersonPublicId = person1Id },
+        TestContext.Current.CancellationToken
+      )
+    ).Value;
 
     // Set first primary host — should succeed
-    await Sender.Send(new AddHostToDraftPartCommand
-    {
-      DraftPartId = draftPartPublicId,
-      HostPublicId = host1PublicId,
-      HostRole = HostRole.Primary
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddHostToDraftPartCommand
+      {
+        DraftPartId = draftPartPublicId,
+        HostPublicId = host1PublicId,
+        HostRole = HostRole.Primary,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     var person2Id = await peopleFactory.CreateAndSavePersonAsync();
-    var host2PublicId = (await Sender.Send(new CreateHostCommand { PersonPublicId = person2Id }, TestContext.Current.CancellationToken)).Value;
+    var host2PublicId = (
+      await Sender.Send(
+        new CreateHostCommand { PersonPublicId = person2Id },
+        TestContext.Current.CancellationToken
+      )
+    ).Value;
 
     // Try to set a second (different) primary host — should fail
     var command = new AddHostToDraftPartCommand
     {
       DraftPartId = draftPartPublicId,
       HostPublicId = host2PublicId,
-      HostRole = HostRole.Primary
+      HostRole = HostRole.Primary,
     };
 
     // Act
@@ -162,37 +190,46 @@ public sealed class AddHostToDraftPartTests(DraftsIntegrationTestWebAppFactory f
 
   private async Task<string> CreateSeriesAsync()
   {
-    var result = await Sender.Send(new CreateSeriesCommand
-    {
-      Name = Faker.Company.CompanyName(),
-      Kind = SeriesKind.Regular.Value,
-      CanonicalPolicy = CanonicalPolicy.Always.Value,
-      ContinuityScope = ContinuityScope.None.Value,
-      ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
-      AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.Standard.Value
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateSeriesCommand
+      {
+        Name = Faker.Company.CompanyName(),
+        Kind = SeriesKind.Regular.Value,
+        CanonicalPolicy = CanonicalPolicy.Always.Value,
+        ContinuityScope = ContinuityScope.None.Value,
+        ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
+        AllowedDraftTypes = (int)DraftTypeMask.All,
+        DefaultDraftType = DraftType.Standard.Value,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     return result.Value;
   }
 
   private async Task<string> CreateDraftAsync(string seriesId)
   {
-    var draftResult = await Sender.Send(new CreateDraftCommand
-    {
-      Title = Faker.Company.CompanyName(),
-      DraftType = DraftType.Standard.Value,
-      SeriesId = seriesId,
-    }, TestContext.Current.CancellationToken);
+    var draftResult = await Sender.Send(
+      new CreateDraftCommand
+      {
+        Title = Faker.Company.CompanyName(),
+        DraftType = DraftType.Standard.Value,
+        SeriesId = seriesId,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     var draftPublicId = draftResult.Value;
-    await Sender.Send(new CreateDraftPartCommand
-    {
-      DraftPublicId = draftPublicId,
-      PartIndex = 1,
-      MinimumPosition = 1,
-      MaximumPosition = 7,
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new CreateDraftPartCommand
+      {
+        DraftPublicId = draftPublicId,
+        PartIndex = 1,
+        MinimumPosition = 1,
+        MaximumPosition = 7,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     return draftPublicId;
   }

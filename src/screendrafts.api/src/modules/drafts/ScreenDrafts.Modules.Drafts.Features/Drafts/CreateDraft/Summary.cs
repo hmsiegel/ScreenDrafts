@@ -13,4 +13,3 @@ internal sealed class Summary : Summary<Endpoint>
     Response(StatusCodes.Status403Forbidden, "You do not have permission to create a draft.");
   }
 }
-

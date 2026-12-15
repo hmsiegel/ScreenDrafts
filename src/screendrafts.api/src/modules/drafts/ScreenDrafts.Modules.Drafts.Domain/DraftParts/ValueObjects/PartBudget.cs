@@ -5,4 +5,9 @@
 /// </summary>
 /// <param name="MaxVetoes">The maximum number of vetoes for this draft part.</param>
 /// <param name="MaxVetoOverrides">The maximum number of veto overrides for this draft part.</param>
-public sealed record PartBudget(int MaxVetoes, int MaxVetoOverrides, int MaxCommunityPicks = 0, int MaxCommunityVetoes = 0);
+public sealed record PartBudget(
+  int MaxVetoes,
+  int MaxVetoOverrides,
+  int MaxCommunityPicks = 0,
+  int MaxCommunityVetoes = 0
+);

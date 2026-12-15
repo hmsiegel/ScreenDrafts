@@ -28,10 +28,7 @@ internal sealed class SpotifyService(
     {
       var page = await GetPageAsync(token, offset, cancellationToken);
 
-      var pageEpisodes = (page.Items ?? [])
-        .Select(ToEpisode)
-        .OfType<PodcastEpisode>()
-        .ToList();
+      var pageEpisodes = (page.Items ?? []).Select(ToEpisode).OfType<PodcastEpisode>().ToList();
 
       episodes.AddRange(pageEpisodes);
       offset += PageSize;
@@ -87,9 +84,9 @@ internal sealed class SpotifyService(
 
     using var request = new HttpRequestMessage(HttpMethod.Post, _settings.TokenUrl)
     {
-      Content = new FormUrlEncodedContent(
-        [new KeyValuePair<string, string>("grant_type", "client_credentials")]
-      ),
+      Content = new FormUrlEncodedContent([
+        new KeyValuePair<string, string>("grant_type", "client_credentials"),
+      ]),
       Headers = { Authorization = new AuthenticationHeaderValue("Basic", credentials) },
     };
 

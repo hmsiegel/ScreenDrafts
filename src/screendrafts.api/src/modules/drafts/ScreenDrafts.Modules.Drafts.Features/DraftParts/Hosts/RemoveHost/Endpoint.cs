@@ -8,11 +8,11 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<RemoveHostDraftPartRequest
     Description(x =>
     {
       x.WithTags(DraftsOpenApi.Tags.DraftParts)
-       .WithName(DraftsOpenApi.Names.DraftParts_RemoveHost)
-       .Produces(StatusCodes.Status204NoContent)
-       .Produces(StatusCodes.Status400BadRequest)
-       .Produces(StatusCodes.Status403Forbidden)
-       .Produces(StatusCodes.Status404NotFound);
+        .WithName(DraftsOpenApi.Names.DraftParts_RemoveHost)
+        .Produces(StatusCodes.Status204NoContent)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status403Forbidden)
+        .Produces(StatusCodes.Status404NotFound);
     });
     Policies(DraftsAuth.Permissions.DraftPartUpdate);
   }
@@ -23,7 +23,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<RemoveHostDraftPartRequest
     var RemoveHostDraftPartCommand = new RemoveHostDraftPartCommand
     {
       DraftPartId = req.DraftPartId,
-      HostId = req.HostId
+      HostId = req.HostId,
     };
 
     var result = await Sender.Send(RemoveHostDraftPartCommand, ct);
@@ -31,5 +31,3 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<RemoveHostDraftPartRequest
     await this.SendNoContentAsync(result, ct);
   }
 }
-
-

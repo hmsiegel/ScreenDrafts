@@ -11,7 +11,10 @@ internal sealed class Summary : Summary<Endpoint>
     Response(StatusCodes.Status204NoContent, "Movie updated in draft board successfully.");
     Response(StatusCodes.Status400BadRequest, "Invalid request data.");
     Response(StatusCodes.Status401Unauthorized, "User is not authenticated.");
-    Response(StatusCodes.Status403Forbidden, "User does not have permission to modify this draft board.");
+    Response(
+      StatusCodes.Status403Forbidden,
+      "User does not have permission to modify this draft board."
+    );
     Response(StatusCodes.Status404NotFound, "Draft board or movie not found.");
   }
 }

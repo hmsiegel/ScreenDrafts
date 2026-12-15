@@ -41,7 +41,7 @@ internal sealed class Endpoint : ScreenDraftsEndpointWithoutRequest
     {
       DraftPartId = draftPartId,
       PlayOrder = playOrder,
-      UserPublicId = userPublicId
+      UserPublicId = userPublicId,
     };
 
     var result = await Sender.Send(command, ct);

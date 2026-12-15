@@ -15,7 +15,7 @@ public sealed class AddMovieTests(DraftsIntegrationTestWebAppFactory factory)
       PublicId = $"m_{Faker.Random.AlphaNumeric(15)}",
       ImdbId = "tt" + Faker.Random.Number(1000000, 9999999),
       Title = Faker.Random.Words(3),
-      MediaType = MediaType.Movie
+      MediaType = MediaType.Movie,
     };
 
     // Act
@@ -35,7 +35,7 @@ public sealed class AddMovieTests(DraftsIntegrationTestWebAppFactory factory)
     {
       Id = Guid.NewGuid(),
       ImdbId = "tt" + Faker.Random.Number(1000000, 9999999),
-      Title = string.Empty
+      Title = string.Empty,
     };
 
     // Act
@@ -55,7 +55,7 @@ public sealed class AddMovieTests(DraftsIntegrationTestWebAppFactory factory)
     {
       Id = Guid.NewGuid(),
       ImdbId = string.Empty,
-      Title = Faker.Random.Words(3)
+      Title = Faker.Random.Words(3),
     };
 
     // Act
@@ -75,7 +75,7 @@ public sealed class AddMovieTests(DraftsIntegrationTestWebAppFactory factory)
     {
       Id = Guid.Empty,
       ImdbId = "tt" + Faker.Random.Number(1000000, 9999999),
-      Title = Faker.Random.Words(3)
+      Title = Faker.Random.Words(3),
     };
 
     // Act
@@ -98,7 +98,7 @@ public sealed class AddMovieTests(DraftsIntegrationTestWebAppFactory factory)
       PublicId = publicId,
       ImdbId = "tt" + Faker.Random.Number(1000000, 9999999),
       Title = Faker.Random.Words(3),
-      MediaType = MediaType.Movie
+      MediaType = MediaType.Movie,
     };
 
     // Add movie first time
@@ -111,7 +111,7 @@ public sealed class AddMovieTests(DraftsIntegrationTestWebAppFactory factory)
       PublicId = publicId,
       ImdbId = "tt" + Faker.Random.Number(1000000, 9999999),
       Title = Faker.Random.Words(3),
-      MediaType = MediaType.Movie
+      MediaType = MediaType.Movie,
     };
 
     // Act
@@ -135,7 +135,7 @@ public sealed class AddMovieTests(DraftsIntegrationTestWebAppFactory factory)
       ImdbId = "tt" + Faker.Random.Number(1000000, 9999999),
       Title = "The Shawshank Redemption",
       TmdbId = Faker.Random.Number(100000, 999999),
-      MediaType = MediaType.Movie
+      MediaType = MediaType.Movie,
     };
 
     var command2 = new AddMovieCommand
@@ -145,7 +145,7 @@ public sealed class AddMovieTests(DraftsIntegrationTestWebAppFactory factory)
       ImdbId = "tt" + Faker.Random.Number(1000000, 9999999),
       Title = "The Godfather",
       TmdbId = Faker.Random.Number(100000, 999999),
-      MediaType = MediaType.Movie
+      MediaType = MediaType.Movie,
     };
 
     var command3 = new AddMovieCommand
@@ -155,7 +155,7 @@ public sealed class AddMovieTests(DraftsIntegrationTestWebAppFactory factory)
       ImdbId = "tt" + Faker.Random.Number(1000000, 9999999),
       Title = "The Dark Knight",
       TmdbId = Faker.Random.Number(100000, 999999),
-      MediaType = MediaType.Movie
+      MediaType = MediaType.Movie,
     };
 
     // Act
@@ -189,7 +189,7 @@ public sealed class AddMovieTests(DraftsIntegrationTestWebAppFactory factory)
       PublicId = $"m_{Faker.Random.AlphaNumeric(15)}",
       ImdbId = "tt0111161", // Shawshank Redemption's actual IMDB ID
       Title = "The Shawshank Redemption",
-      MediaType = MediaType.Movie
+      MediaType = MediaType.Movie,
     };
 
     // Act
@@ -212,7 +212,7 @@ public sealed class AddMovieTests(DraftsIntegrationTestWebAppFactory factory)
       PublicId = $"m_{Faker.Random.AlphaNumeric(15)}",
       ImdbId = "tt" + Faker.Random.Number(1000000, 9999999),
       Title = longTitle,
-      MediaType = MediaType.Movie
+      MediaType = MediaType.Movie,
     };
 
     // Act
@@ -234,7 +234,7 @@ public sealed class AddMovieTests(DraftsIntegrationTestWebAppFactory factory)
       PublicId = $"m_{Faker.Random.AlphaNumeric(15)}",
       ImdbId = "tt" + Faker.Random.Number(1000000, 9999999),
       Title = "Movie: The Return - Part II (2024) [Extended Edition]",
-      MediaType = MediaType.Movie
+      MediaType = MediaType.Movie,
     };
 
     // Act

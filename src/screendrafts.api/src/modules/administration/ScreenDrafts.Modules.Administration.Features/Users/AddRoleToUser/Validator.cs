@@ -10,8 +10,6 @@ internal sealed class Validator : AbstractValidator<AddRoleToUserCommand>
       .Must(id => PublicIdGuards.IsValidWithPrefix(id, PublicIdPrefixes.User))
       .WithMessage("User public ID is invalid.");
 
-    RuleFor(x => x.RoleName)
-      .NotEmpty()
-      .WithMessage("Role name is required.");
+    RuleFor(x => x.RoleName).NotEmpty().WithMessage("Role name is required.");
   }
 }

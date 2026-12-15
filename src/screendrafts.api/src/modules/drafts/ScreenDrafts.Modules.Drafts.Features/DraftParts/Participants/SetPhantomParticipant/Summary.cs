@@ -13,7 +13,10 @@ internal sealed class Summary : Summary<Endpoint>
       + "carries through to their next part. Clearing the mark is only allowed before the part starts.";
     Response(StatusCodes.Status204NoContent, "Phantom flag updated.");
     Response(StatusCodes.Status400BadRequest, "Invalid request data.");
-    Response(StatusCodes.Status403Forbidden, "User does not have permission to update the draft part.");
+    Response(
+      StatusCodes.Status403Forbidden,
+      "User does not have permission to update the draft part."
+    );
     Response(StatusCodes.Status404NotFound, "Draft part or participant not found.");
   }
 }

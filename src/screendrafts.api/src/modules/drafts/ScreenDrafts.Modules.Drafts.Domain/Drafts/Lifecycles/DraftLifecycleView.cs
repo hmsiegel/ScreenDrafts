@@ -7,5 +7,5 @@ public enum DraftLifecycleView
   InProgress,
   Paused,
   Completed,
-  Cancelled
+  Cancelled,
 }

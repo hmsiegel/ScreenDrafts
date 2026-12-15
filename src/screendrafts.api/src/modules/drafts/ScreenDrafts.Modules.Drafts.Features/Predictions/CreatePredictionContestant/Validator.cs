@@ -1,7 +1,6 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Features.Predictions.CreatePredictionContestant;
 
-internal sealed class Validator
-  : AbstractValidator<CreatePredictionContestantCommand>
+internal sealed class Validator : AbstractValidator<CreatePredictionContestantCommand>
 {
   public Validator()
   {

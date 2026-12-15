@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.SignalR;
-
 using ScreenDrafts.Modules.RealTimeUpdates.Features;
 
 namespace ScreenDrafts.Modules.Drafts.IntegrationTests.Abstractions;
@@ -43,18 +42,32 @@ internal sealed class RecordingHubClients : IHubClients
   public IClientProxy Group(string groupName) => new RecordingGroupProxy(groupName, _messages);
 
   public IClientProxy All => StubHubProxy.Instance;
-  public IClientProxy AllExcept(IReadOnlyList<string> excludedConnectionIds) => StubHubProxy.Instance;
+
+  public IClientProxy AllExcept(IReadOnlyList<string> excludedConnectionIds) =>
+    StubHubProxy.Instance;
+
   public IClientProxy Client(string connectionId) => StubHubProxy.Instance;
+
   public IClientProxy Clients(IReadOnlyList<string> connectionIds) => StubHubProxy.Instance;
+
   public IClientProxy Groups(IReadOnlyList<string> groupNames) => StubHubProxy.Instance;
-  public IClientProxy GroupExcept(string groupName, IReadOnlyList<string> excludedConnectionIds) => StubHubProxy.Instance;
+
+  public IClientProxy GroupExcept(string groupName, IReadOnlyList<string> excludedConnectionIds) =>
+    StubHubProxy.Instance;
+
   public IClientProxy User(string userId) => StubHubProxy.Instance;
+
   public IClientProxy Users(IReadOnlyList<string> userIds) => StubHubProxy.Instance;
 }
 
-internal sealed class RecordingGroupProxy(string groupName, List<HubMessage> messages) : IClientProxy
+internal sealed class RecordingGroupProxy(string groupName, List<HubMessage> messages)
+  : IClientProxy
 {
-  public Task SendCoreAsync(string method, object?[] args, CancellationToken cancellationToken = default)
+  public Task SendCoreAsync(
+    string method,
+    object?[] args,
+    CancellationToken cancellationToken = default
+  )
   {
     messages.Add(new HubMessage(groupName, method, args));
     return Task.CompletedTask;
@@ -65,6 +78,9 @@ internal sealed class StubHubProxy : IClientProxy
 {
   public static readonly StubHubProxy Instance = new();
 
-  public Task SendCoreAsync(string method, object?[] args, CancellationToken cancellationToken = default)
-    => Task.CompletedTask;
+  public Task SendCoreAsync(
+    string method,
+    object?[] args,
+    CancellationToken cancellationToken = default
+  ) => Task.CompletedTask;
 }

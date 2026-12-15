@@ -2,5 +2,8 @@
 
 public interface IAdministrationApi
 {
-  Task<IReadOnlyCollection<string>> GetUserRolesAsync(string publicId, CancellationToken cancellationToken = default);
+  Task<IReadOnlyCollection<string>> GetUserRolesAsync(
+    string publicId,
+    CancellationToken cancellationToken = default
+  );
 }

@@ -23,4 +23,3 @@ internal sealed record GetDomainEventAuditLogsRequest
   [FromQuery(Name = "pageSize")]
   public int PageSize { get; init; } = 50;
 }
-

@@ -8,7 +8,10 @@ internal sealed class ListLatestDraftsQueryHandler(IDbConnectionFactory dbConnec
   private const int CompletedStatus = 3;
   private const int MainFeedChannel = 0;
 
-  public async Task<Result<ListLatestDraftsResponse>> Handle(ListLatestDraftsQuery request, CancellationToken cancellationToken)
+  public async Task<Result<ListLatestDraftsResponse>> Handle(
+    ListLatestDraftsQuery request,
+    CancellationToken cancellationToken
+  )
   {
     await using var connection = await _dbConnectionFactory.OpenConnectionAsync(cancellationToken);
 
@@ -20,7 +23,9 @@ internal sealed class ListLatestDraftsQueryHandler(IDbConnectionFactory dbConnec
         d.title AS {nameof(LatestDraftResponse.Title)},
         dp.part_index AS {nameof(LatestDraftResponse.PartNumber)},
         dcr.episode_number AS {nameof(LatestDraftResponse.EpisodeNumber)},
-        (SELECT COUNT(*) FROM drafts.draft_parts dp2 WHERE dp2.draft_id = d.id) AS {nameof(LatestDraftResponse.TotalParts)},
+        (SELECT COUNT(*) FROM drafts.draft_parts dp2 WHERE dp2.draft_id = d.id) AS {nameof(
+        LatestDraftResponse.TotalParts
+      )},
         MIN(r.release_date) AS {nameof(LatestDraftResponse.ReleaseDate)}
       FROM drafts.draft_parts dp
       JOIN drafts.drafts d ON dp.draft_id = d.id
@@ -28,11 +33,14 @@ internal sealed class ListLatestDraftsQueryHandler(IDbConnectionFactory dbConnec
       LEFT JOIN drafts.draft_releases r ON r.part_id = dp.id
       WHERE dp.status = {CompletedStatus}
       """
-      );
+    );
 
     if (!request.IncludePatreonOnly)
     {
-      draftsSql.Append(CultureInfo.InvariantCulture, $" AND r.release_channel = {MainFeedChannel} ");
+      draftsSql.Append(
+        CultureInfo.InvariantCulture,
+        $" AND r.release_channel = {MainFeedChannel} "
+      );
     }
 
     draftsSql.Append(
@@ -44,24 +52,24 @@ internal sealed class ListLatestDraftsQueryHandler(IDbConnectionFactory dbConnec
       ORDER BY MIN(r.release_date) DESC NULLS LAST
       LIMIT 5
       """
-      );
+    );
 
-    IReadOnlyCollection<LatestDraftResponse> drafts = [.. await connection.QueryAsync<LatestDraftResponse>(
-      sql: draftsSql.ToString(),
-      param: new { CompletedStatus, MainFeedChannel })];
+    IReadOnlyCollection<LatestDraftResponse> drafts =
+    [
+      .. await connection.QueryAsync<LatestDraftResponse>(
+        sql: draftsSql.ToString(),
+        param: new { CompletedStatus, MainFeedChannel }
+      ),
+    ];
 
     if (drafts.Count == 0)
     {
-      return Result.Success(new ListLatestDraftsResponse
-      {
-        Drafts = []
-      });
+      return Result.Success(new ListLatestDraftsResponse { Drafts = [] });
     }
 
     var draftPartPublicIds = drafts.Select(d => d.DraftPartPublicId).ToArray();
 
-    const string participantsSql =
-      """
+    const string participantsSql = """
       SELECT
         dp.public_id AS DraftPartPublicId,
         p.participant_id_value AS ParticipantIdValue,
@@ -85,37 +93,44 @@ internal sealed class ListLatestDraftsQueryHandler(IDbConnectionFactory dbConnec
       new CommandDefinition(
         participantsSql,
         new { DraftPartPublicIds = draftPartPublicIds },
-      cancellationToken: cancellationToken));
+        cancellationToken: cancellationToken
+      )
+    );
 
     var participantsByPart = participantRows
       .GroupBy(r => r.DraftPartPublicId)
       .ToDictionary(
-      g => g.Key,
-      g => (IReadOnlyCollection<LatestDraftParticipantResponse>)[.. g.Select(r => new LatestDraftParticipantResponse
-      {
-        ParticipantIdValue = r.ParticipantIdValue,
-        ParticipantKindValue = ParticipantKind.FromValue(r.ParticipantKindValue),
-        DisplayName = r.DisplayName ?? ResolveCommunityDisplayName(r.ParticipantIdValue)
-      })]);
+        g => g.Key,
+        g =>
+          (IReadOnlyCollection<LatestDraftParticipantResponse>)
+            [
+              .. g.Select(r => new LatestDraftParticipantResponse
+              {
+                ParticipantIdValue = r.ParticipantIdValue,
+                ParticipantKindValue = ParticipantKind.FromValue(r.ParticipantKindValue),
+                DisplayName = r.DisplayName ?? ResolveCommunityDisplayName(r.ParticipantIdValue),
+              }),
+            ]
+      );
 
     var results = drafts
-      .Select(d => d with
-      {
-        Participants = participantsByPart.GetValueOrDefault(d.DraftPartPublicId, [])
-      })
+      .Select(d =>
+        d with
+        {
+          Participants = participantsByPart.GetValueOrDefault(d.DraftPartPublicId, []),
+        }
+      )
       .ToList();
 
-    return Result.Success(new ListLatestDraftsResponse
-    {
-      Drafts = results
-    });
+    return Result.Success(new ListLatestDraftsResponse { Drafts = results });
   }
 
   private sealed record ParticipantRow(
     string DraftPartPublicId,
     Guid ParticipantIdValue,
     int ParticipantKindValue,
-    string? DisplayName);
+    string? DisplayName
+  );
 
   private static string ResolveCommunityDisplayName(Guid participantIdValue) =>
     participantIdValue == CommunityParticipants.PatreonMembers.Value

@@ -15,10 +15,8 @@ internal sealed class CommunicationsDbContextFactory
   {
     var optionsBuilder = new DbContextOptionsBuilder<CommunicationsDbContext>();
     optionsBuilder
-      .UseNpgsql(
-        ConnectionString,
-        npgsql =>
-          npgsql.MigrationsHistoryTable(HistoryRepository.DefaultTableName, "communications")
+      .UseNpgsql(ConnectionString, npgsql =>
+        npgsql.MigrationsHistoryTable(HistoryRepository.DefaultTableName, "communications")
       )
       .UseSnakeCaseNamingConvention();
     return new CommunicationsDbContext(optionsBuilder.Options);

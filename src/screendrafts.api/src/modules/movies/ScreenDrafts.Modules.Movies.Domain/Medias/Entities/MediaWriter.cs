@@ -2,10 +2,7 @@
 
 public sealed class MediaWriter : Entity
 {
-  private MediaWriter(
-    Guid id,
-    MediaId mediaId,
-    PersonId actorId)
+  private MediaWriter(Guid id, MediaId mediaId, PersonId actorId)
     : base(id)
   {
     Id = id;
@@ -13,9 +10,7 @@ public sealed class MediaWriter : Entity
     WriterId = Guard.Against.Null(actorId);
   }
 
-  private MediaWriter()
-  {
-  }
+  private MediaWriter() { }
 
   public MediaId MediaId { get; private set; } = default!;
 
@@ -25,14 +20,8 @@ public sealed class MediaWriter : Entity
 
   public Person Writer { get; private set; } = default!;
 
-  public static MediaWriter Create(
-    MediaId mediaId,
-    PersonId actorId,
-    Guid? id = null)
+  public static MediaWriter Create(MediaId mediaId, PersonId actorId, Guid? id = null)
   {
-    return new MediaWriter(
-      mediaId: mediaId,
-      actorId: actorId,
-      id: id ?? Guid.NewGuid());
+    return new MediaWriter(mediaId: mediaId, actorId: actorId, id: id ?? Guid.NewGuid());
   }
 }

@@ -99,7 +99,9 @@ public sealed class MediaAddedIntegrationEventConsumerTests(
       .Movies.Where(m => m.TmdbId == sharedTmdbId)
       .ToListAsync(TestContext.Current.CancellationToken);
     moviesWithSharedTmdbId.Should().HaveCount(2);
-    moviesWithSharedTmdbId.Should().Contain(m => m.PublicId == moviePublicId && m.MediaType == MediaType.Movie);
+    moviesWithSharedTmdbId
+      .Should()
+      .Contain(m => m.PublicId == moviePublicId && m.MediaType == MediaType.Movie);
     moviesWithSharedTmdbId
       .Should()
       .Contain(m => m.PublicId == tvShowPublicId && m.MediaType == MediaType.TvShow);

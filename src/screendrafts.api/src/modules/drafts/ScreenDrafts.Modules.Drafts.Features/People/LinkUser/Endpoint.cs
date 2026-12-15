@@ -8,11 +8,11 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<LinkUserPersonRequest>
     Description(x =>
     {
       x.WithName(DraftsOpenApi.Names.People_LinkUser)
-      .WithTags(DraftsOpenApi.Tags.People)
-      .Produces(StatusCodes.Status204NoContent)
-      .Produces(StatusCodes.Status400BadRequest)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden);
+        .WithTags(DraftsOpenApi.Tags.People)
+        .Produces(StatusCodes.Status204NoContent)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden);
     });
     Policies(DraftsAuth.Permissions.PersonUpdate);
   }
@@ -22,7 +22,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<LinkUserPersonRequest>
     var LinkUserPersonCommand = new LinkUserPersonCommand
     {
       PublicId = req.PublicId,
-      UserId = req.UserId
+      UserId = req.UserId,
     };
 
     var result = await Sender.Send(LinkUserPersonCommand, ct);
@@ -30,5 +30,3 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<LinkUserPersonRequest>
     await this.SendNoContentAsync(result, ct);
   }
 }
-
-

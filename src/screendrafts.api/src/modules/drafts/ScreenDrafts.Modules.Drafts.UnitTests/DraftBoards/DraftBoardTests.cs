@@ -216,8 +216,11 @@ public class DraftBoardTests : DraftsBaseTest
   // ========================================
 
   private static DraftBoard CreateBoard() =>
-    DraftBoard.Create(
-      DraftId.CreateUnique(),
-      new Participant(Guid.NewGuid(), ParticipantKind.Drafter),
-      Faker.Random.AlphaNumeric(10)).Value;
+    DraftBoard
+      .Create(
+        DraftId.CreateUnique(),
+        new Participant(Guid.NewGuid(), ParticipantKind.Drafter),
+        Faker.Random.AlphaNumeric(10)
+      )
+      .Value;
 }

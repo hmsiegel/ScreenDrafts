@@ -8,11 +8,11 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<RemoveCategoryFromDraftReq
     Description(x =>
     {
       x.WithTags(DraftsOpenApi.Tags.Drafts)
-      .WithName(DraftsOpenApi.Names.Drafts_RemoveCategory)
-      .Produces(StatusCodes.Status204NoContent)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden)
-      .Produces(StatusCodes.Status404NotFound);
+        .WithName(DraftsOpenApi.Names.Drafts_RemoveCategory)
+        .Produces(StatusCodes.Status204NoContent)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden)
+        .Produces(StatusCodes.Status404NotFound);
     });
     Policies(DraftsAuth.Permissions.CategoryDelete);
   }
@@ -22,7 +22,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<RemoveCategoryFromDraftReq
     var command = new RemoveCategoryFromDraftCommand
     {
       DraftId = req.DraftId,
-      CategoryId = req.CategoryId
+      CategoryId = req.CategoryId,
     };
 
     var result = await Sender.Send(command, ct);

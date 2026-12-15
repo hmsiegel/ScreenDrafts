@@ -8,5 +8,3 @@ internal sealed record ApplyCommissionerOverrideRequest
   [FromRoute(Name = "playOrder")]
   public int PlayOrder { get; init; } = default!;
 }
-
-

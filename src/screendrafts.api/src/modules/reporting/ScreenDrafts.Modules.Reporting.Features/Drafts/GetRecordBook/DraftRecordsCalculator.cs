@@ -39,11 +39,8 @@ internal static class DraftRecordsCalculator
                 partCounts,
                 p => p.PicksLanded
               ),
-              Draft(
-                "draft.most-unique-titles-played",
-                "Most unique titles played",
-                drafts,
-                d => d.UniqueTitlesPlayed
+              Draft("draft.most-unique-titles-played", "Most unique titles played", drafts, d =>
+                d.UniqueTitlesPlayed
               ),
               Part(
                 "draft.most-unique-titles-played-single-recording",
@@ -76,11 +73,8 @@ internal static class DraftRecordsCalculator
                 drafts.Where(d => d.DraftType == StandardDraftType).ToList(),
                 d => d.PicksVetoed
               ),
-              Draft(
-                "draft.most-no1-picks-vetoed",
-                "Most No. 1 picks vetoed",
-                drafts,
-                d => d.No1Vetoed
+              Draft("draft.most-no1-picks-vetoed", "Most No. 1 picks vetoed", drafts, d =>
+                d.No1Vetoed
               )
             ),
           ],
@@ -92,11 +86,8 @@ internal static class DraftRecordsCalculator
           Records =
           [
             .. Compact(
-              Draft(
-                "draft.most-vetoes-overridden",
-                "Most vetoes overridden",
-                drafts,
-                d => d.VetoesOverridden
+              Draft("draft.most-vetoes-overridden", "Most vetoes overridden", drafts, d =>
+                d.VetoesOverridden
               ),
               Part(
                 "draft.most-vetoes-overridden-single-recording",
@@ -115,11 +106,8 @@ internal static class DraftRecordsCalculator
           Records =
           [
             .. Compact(
-              Draft(
-                "draft.most-commissioner-overrides",
-                "Most commissioner overrides",
-                drafts,
-                d => d.CommissionerOverrides
+              Draft("draft.most-commissioner-overrides", "Most commissioner overrides", drafts, d =>
+                d.CommissionerOverrides
               )
             ),
           ],
@@ -150,20 +138,12 @@ internal static class DraftRecordsCalculator
     IReadOnlyList<DraftSummaryRow> drafts,
     Func<DraftSummaryRow, decimal> metric
   ) =>
-    RecordRanker.Build(
-      code,
-      label,
-      RecordRanker.Count,
-      drafts,
-      metric,
-      true,
-      d => new RecordHolder
-      {
-        Kind = "draft",
-        Name = d.DraftTitle,
-        PublicId = d.DraftPublicId,
-      }
-    );
+    RecordRanker.Build(code, label, RecordRanker.Count, drafts, metric, true, d => new RecordHolder
+    {
+      Kind = "draft",
+      Name = d.DraftTitle,
+      PublicId = d.DraftPublicId,
+    });
 
   private static RecordItem? Part(
     string code,
@@ -172,21 +152,13 @@ internal static class DraftRecordsCalculator
     Dictionary<Guid, int> partCounts,
     Func<DraftPartRow, decimal> metric
   ) =>
-    RecordRanker.Build(
-      code,
-      label,
-      RecordRanker.Count,
-      parts,
-      metric,
-      true,
-      p => new RecordHolder
-      {
-        Kind = "draft",
-        Name = p.DraftTitle,
-        PublicId = p.DraftPublicId,
-        Context = partCounts[p.DraftId] > 1 ? $"Part {p.PartIndex}" : null,
-      }
-    );
+    RecordRanker.Build(code, label, RecordRanker.Count, parts, metric, true, p => new RecordHolder
+    {
+      Kind = "draft",
+      Name = p.DraftTitle,
+      PublicId = p.DraftPublicId,
+      Context = partCounts[p.DraftId] > 1 ? $"Part {p.PartIndex}" : null,
+    });
 
   private static List<DraftSummaryRow> Summarize(
     IReadOnlyList<DraftPartRow> parts,

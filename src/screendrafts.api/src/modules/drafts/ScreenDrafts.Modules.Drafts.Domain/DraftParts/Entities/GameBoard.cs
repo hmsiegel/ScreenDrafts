@@ -60,9 +60,7 @@ public sealed class GameBoard : Entity<GameBoardId>
       return Result.Failure(GameBoardErrors.DraftPositionsMissing);
     }
 
-    var participantCount = SubDraftId is not null
-      ? 2
-      : DraftPart?.PositionHolderCount ?? 0;
+    var participantCount = SubDraftId is not null ? 2 : DraftPart?.PositionHolderCount ?? 0;
 
     if (draftPositions.Count == 0 || draftPositions.Count != participantCount)
     {

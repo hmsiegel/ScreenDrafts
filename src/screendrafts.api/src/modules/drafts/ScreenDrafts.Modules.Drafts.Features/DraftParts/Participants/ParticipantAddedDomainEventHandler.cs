@@ -175,14 +175,13 @@ internal sealed class ParticipantAddedDomainEventHandler(
       WHERE id = @TeamId
       """;
 
-    var teamName =
-      await connection.QuerySingleOrDefaultAsync<string>(
-        new CommandDefinition(
-          commandText: nameSql,
-          parameters: new { TeamId = teamId },
-          cancellationToken: cancellationToken
-        )
-      ) ?? string.Empty;
+    var teamName = await connection.QuerySingleOrDefaultAsync<string>(
+      new CommandDefinition(
+        commandText: nameSql,
+        parameters: new { TeamId = teamId },
+        cancellationToken: cancellationToken
+      )
+    ) ?? string.Empty;
 
     const string emebersSql = """
       SELECT p.user_id

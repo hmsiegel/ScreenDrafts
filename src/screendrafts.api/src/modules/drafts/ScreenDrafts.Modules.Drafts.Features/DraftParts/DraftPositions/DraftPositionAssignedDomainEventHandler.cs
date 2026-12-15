@@ -5,7 +5,10 @@ internal sealed class DraftPositionAssignedDomainEventHandler(IEventBus eventBus
 {
   private readonly IEventBus _eventBus = eventBus;
 
-  public override async Task Handle(DraftPositionAssignedDomainEvent domainEvent, CancellationToken cancellationToken = default)
+  public override async Task Handle(
+    DraftPositionAssignedDomainEvent domainEvent,
+    CancellationToken cancellationToken = default
+  )
   {
     await _eventBus.PublishAsync(
       new DraftPositionAssignedIntegrationEvent(
@@ -14,7 +17,9 @@ internal sealed class DraftPositionAssignedDomainEventHandler(IEventBus eventBus
         draftPartId: domainEvent.DraftPartId,
         draftPositionId: domainEvent.DraftPositionId,
         participantId: domainEvent.ParticipantId,
-        participantKind: domainEvent.ParticipantKind),
-      cancellationToken);
+        participantKind: domainEvent.ParticipantKind
+      ),
+      cancellationToken
+    );
   }
 }

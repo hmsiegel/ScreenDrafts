@@ -2,15 +2,16 @@
 
 internal sealed class FetchMediaIntegrationEventConsumer(
   ISender sender,
-  ILogger<FetchMediaIntegrationEventConsumer> logger)
-    : IntegrationEventHandler<FetchMediaRequestedIntegrationEvent>
+  ILogger<FetchMediaIntegrationEventConsumer> logger
+) : IntegrationEventHandler<FetchMediaRequestedIntegrationEvent>
 {
   private readonly ISender _sender = sender;
   private readonly ILogger<FetchMediaIntegrationEventConsumer> _logger = logger;
 
   public override async Task Handle(
     FetchMediaRequestedIntegrationEvent integrationEvent,
-    CancellationToken cancellationToken = default)
+    CancellationToken cancellationToken = default
+  )
   {
     var command = new FetchMediaCommand
     {
@@ -20,7 +21,7 @@ internal sealed class FetchMediaIntegrationEventConsumer(
       IgdbId = integrationEvent.IgdbId,
       TvSeriesTmdbId = integrationEvent.TvSeriesTmdbId,
       SeasonNumber = integrationEvent.SeasonNumber,
-      EpisodeNumber = integrationEvent.EpisodeNumber
+      EpisodeNumber = integrationEvent.EpisodeNumber,
     };
 
     var result = await _sender.Send(command, cancellationToken);

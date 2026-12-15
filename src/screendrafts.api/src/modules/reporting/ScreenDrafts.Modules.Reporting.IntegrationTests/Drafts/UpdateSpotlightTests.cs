@@ -165,7 +165,9 @@ public sealed class UpdateSpotlightTests(ReportingIntegrationTestWebAppFactory f
     );
 
     response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-    (await ReloadAsync(spotlight.PublicId)).SpotlightDescription.Should().Be("Original description");
+    (await ReloadAsync(spotlight.PublicId))
+      .SpotlightDescription.Should()
+      .Be("Original description");
   }
 
   [Fact]
@@ -235,7 +237,9 @@ public sealed class UpdateSpotlightTests(ReportingIntegrationTestWebAppFactory f
     );
 
     response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-    (await ReloadAsync(spotlight.PublicId)).SpotlightDescription.Should().Be("Original description");
+    (await ReloadAsync(spotlight.PublicId))
+      .SpotlightDescription.Should()
+      .Be("Original description");
   }
 
   [Theory]
@@ -254,7 +258,9 @@ public sealed class UpdateSpotlightTests(ReportingIntegrationTestWebAppFactory f
     );
 
     response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
-    (await ReloadAsync(spotlight.PublicId)).SpotlightDescription.Should().Be("Original description");
+    (await ReloadAsync(spotlight.PublicId))
+      .SpotlightDescription.Should()
+      .Be("Original description");
   }
 
   [Fact]
@@ -284,7 +290,10 @@ public sealed class UpdateSpotlightTests(ReportingIntegrationTestWebAppFactory f
 
     // Prime the cache with the pre-update value.
     (await GetActiveAsync()).SpotlightDescription.Should().Be("Stale copy");
-    (await GetService<IDistributedCache>().GetAsync("reporting:spotlight:active", TestContext.Current.CancellationToken))
+    (
+      await GetService<IDistributedCache>()
+        .GetAsync("reporting:spotlight:active", TestContext.Current.CancellationToken)
+    )
       .Should()
       .NotBeNull("the read above should have cached the active spotlight");
 
@@ -315,7 +324,10 @@ public sealed class UpdateSpotlightTests(ReportingIntegrationTestWebAppFactory f
     );
 
     response.StatusCode.Should().Be(HttpStatusCode.NoContent);
-    (await GetService<IDistributedCache>().GetAsync("reporting:spotlight:active", TestContext.Current.CancellationToken))
+    (
+      await GetService<IDistributedCache>()
+        .GetAsync("reporting:spotlight:active", TestContext.Current.CancellationToken)
+    )
       .Should()
       .NotBeNull("editing an inactive spotlight must not evict the active spotlight's cache entry");
     (await GetActiveAsync()).SpotlightDescription.Should().Be("Active copy");

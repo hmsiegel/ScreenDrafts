@@ -5,12 +5,14 @@ internal sealed class GetHttpAuditLogQueryHandler(IDbConnectionFactory connectio
 {
   private readonly IDbConnectionFactory _connectionFactory = connectionFactory;
 
-  public async Task<Result<GetHttpAuditLogsResponse>> Handle(GetHttpAuditLogQuery request, CancellationToken cancellationToken)
+  public async Task<Result<GetHttpAuditLogsResponse>> Handle(
+    GetHttpAuditLogQuery request,
+    CancellationToken cancellationToken
+  )
   {
     await using var connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);
 
-    const string sql =
-      """
+    const string sql = """
       SELECT 
         id AS Id,
         correlation_id AS CorrelationId,
@@ -72,32 +74,36 @@ internal sealed class GetHttpAuditLogQueryHandler(IDbConnectionFactory connectio
     sb.Append(" LIMIT @page_size");
     parameters.Add("page_size", fetchSize);
 
-    var rows = (await connection.QueryAsync<HttpAuditLogRow>(
-      new CommandDefinition(
-        sb.ToString(),
-        parameters,
-        cancellationToken: cancellationToken))).ToList();
+    var rows = (
+      await connection.QueryAsync<HttpAuditLogRow>(
+        new CommandDefinition(sb.ToString(), parameters, cancellationToken: cancellationToken)
+      )
+    ).ToList();
 
     var hasMore = rows.Count > request.PageSize;
 
     var items = hasMore ? [.. rows.Take(request.PageSize)] : rows;
 
-    var mapped = items.Select(r => new HttpAuditLogResponse
-    {
-      Id = r.Id,
-      CorrelationId = r.CorrelationId,
-      OccurredOnUtc = new DateTimeOffset(r.OccurredOnUtc, TimeSpan.Zero),
-      ActorId = r.ActorId,
-      EndpointName = r.EndpointName,
-      HttpMethod = r.HttpMethod,
-      Route = r.Route,
-      StatusCode = r.StatusCode,
-      DurationMs = r.DurationMs,
-      IpAddress = r.IpAddress
-    }).ToList();
+    var mapped = items
+      .Select(r => new HttpAuditLogResponse
+      {
+        Id = r.Id,
+        CorrelationId = r.CorrelationId,
+        OccurredOnUtc = new DateTimeOffset(r.OccurredOnUtc, TimeSpan.Zero),
+        ActorId = r.ActorId,
+        EndpointName = r.EndpointName,
+        HttpMethod = r.HttpMethod,
+        Route = r.Route,
+        StatusCode = r.StatusCode,
+        DurationMs = r.DurationMs,
+        IpAddress = r.IpAddress,
+      })
+      .ToList();
 
     var nextCursor = hasMore ? items[^1].Id : (Guid?)null;
-    var nextCursorTimestamp = hasMore ? new DateTimeOffset(items[^1].OccurredOnUtc, TimeSpan.Zero) : (DateTimeOffset?)null;
+    var nextCursorTimestamp = hasMore
+      ? new DateTimeOffset(items[^1].OccurredOnUtc, TimeSpan.Zero)
+      : (DateTimeOffset?)null;
 
     return new GetHttpAuditLogsResponse
     {
@@ -118,6 +124,6 @@ internal sealed class GetHttpAuditLogQueryHandler(IDbConnectionFactory connectio
     string Route,
     int? StatusCode,
     int? DurationMs,
-    string? IpAddress);
+    string? IpAddress
+  );
 }
-

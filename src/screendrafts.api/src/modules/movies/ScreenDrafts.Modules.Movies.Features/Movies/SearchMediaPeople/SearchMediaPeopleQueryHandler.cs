@@ -86,7 +86,8 @@ internal sealed class SearchMediaPeopleQueryHandler(IDbConnectionFactory dbConne
 
   // Escape LIKE wildcards so a typed "%" or "_" matches literally.
   private static string EscapeLike(string value) =>
-    value.Replace("\\", "\\\\", StringComparison.Ordinal)
+    value
+      .Replace("\\", "\\\\", StringComparison.Ordinal)
       .Replace("%", "\\%", StringComparison.Ordinal)
       .Replace("_", "\\_", StringComparison.Ordinal);
 

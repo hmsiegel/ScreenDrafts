@@ -18,13 +18,8 @@ public static class DbContextOptionsBuilderExtensions
     var connectionString = config.GetConnectionStringOrThrow(moduleName);
 
     return optionsBuilder
-      .UseNpgsql(
-        connectionString,
-        npgsql =>
-          npgsql.MigrationsHistoryTable(
-            HistoryRepository.DefaultTableName,
-            schema.ToLowerInvariant()
-          )
+      .UseNpgsql(connectionString, npgsql =>
+        npgsql.MigrationsHistoryTable(HistoryRepository.DefaultTableName, schema.ToLowerInvariant())
       )
       .UseSnakeCaseNamingConvention()
       .AddInterceptors(sp.GetRequiredService<InsertOutboxMessagesInterceptor>());

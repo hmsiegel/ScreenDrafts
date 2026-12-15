@@ -1,5 +1,4 @@
 ﻿using ScreenDrafts.Common.Abstractions.Errors;
-
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace ScreenDrafts.Modules.Drafts.Domain.Hosts;
@@ -44,7 +43,5 @@ public static class HostErrors
     );
 
   public static SDError NotFoundForPerson(string personPublicId) =>
-  SDError.NotFound(
-    "Host.NotFoundForPerson",
-    $"No Host is linked to person '{personPublicId}'.");
+    SDError.NotFound("Host.NotFoundForPerson", $"No Host is linked to person '{personPublicId}'.");
 }

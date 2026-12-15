@@ -1,7 +1,6 @@
 ﻿namespace ScreenDrafts.Modules.GuestDrafts.Domain.Drafts.Enums;
 
-public sealed class DraftStatus(string name, int value)
-  : SmartEnum<DraftStatus>(name, value)
+public sealed class DraftStatus(string name, int value) : SmartEnum<DraftStatus>(name, value)
 {
   public static readonly DraftStatus Created = new(nameof(Created), 0);
   public static readonly DraftStatus InProgress = new(nameof(InProgress), 1);

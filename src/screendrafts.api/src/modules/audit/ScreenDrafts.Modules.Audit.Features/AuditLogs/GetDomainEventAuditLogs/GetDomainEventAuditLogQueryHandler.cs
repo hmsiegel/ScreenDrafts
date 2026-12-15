@@ -5,12 +5,14 @@ internal sealed class GetDomainEventAuditLogQueryHandler(IDbConnectionFactory co
 {
   private readonly IDbConnectionFactory _connectionFactory = connectionFactory;
 
-  public async Task<Result<GetDomainEventAuditLogsResponse>> Handle(GetDomainEventAuditLogsQuery request, CancellationToken cancellationToken)
+  public async Task<Result<GetDomainEventAuditLogsResponse>> Handle(
+    GetDomainEventAuditLogsQuery request,
+    CancellationToken cancellationToken
+  )
   {
     await using var connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);
 
-    const string sql =
-      """
+    const string sql = """
       SELECT 
         id AS Id,
         occurred_on_utc AS OccurredOnUtc,
@@ -69,10 +71,8 @@ internal sealed class GetDomainEventAuditLogQueryHandler(IDbConnectionFactory co
     parameters.Add("page_size", fetchSize);
 
     var rows = await connection.QueryAsync<DomainEventAuditLogRow>(
-      new CommandDefinition(
-        sb.ToString(),
-        parameters,
-        cancellationToken: cancellationToken));
+      new CommandDefinition(sb.ToString(), parameters, cancellationToken: cancellationToken)
+    );
 
     var list = rows.ToList();
 
@@ -80,26 +80,27 @@ internal sealed class GetDomainEventAuditLogQueryHandler(IDbConnectionFactory co
 
     var items = hasMore ? list.Take(request.PageSize).ToList() : list;
 
-    var mapped = items.Select(r => new DomainEventAuditLogResponse
-    {
-      Id = r.Id,
-      OccurredOnUtc = new DateTimeOffset(r.OccurredOnUtc, TimeSpan.Zero),
-      EventType = r.EventType,
-      SourceModule = r.SourceModule,
-      ActorId = r.ActorId,
-      EntityId = r.EntityId,
-      Payload = r.Payload
-    }).ToList();
+    var mapped = items
+      .Select(r => new DomainEventAuditLogResponse
+      {
+        Id = r.Id,
+        OccurredOnUtc = new DateTimeOffset(r.OccurredOnUtc, TimeSpan.Zero),
+        EventType = r.EventType,
+        SourceModule = r.SourceModule,
+        ActorId = r.ActorId,
+        EntityId = r.EntityId,
+        Payload = r.Payload,
+      })
+      .ToList();
 
     var nextCursor = hasMore ? items[^1].Id : (Guid?)null;
 
     return new GetDomainEventAuditLogsResponse
     {
       Items = mapped,
-       NextCursor = nextCursor,
-       HasMoreItems = hasMore,
+      NextCursor = nextCursor,
+      HasMoreItems = hasMore,
     };
-    
   }
 
   private sealed record DomainEventAuditLogRow(
@@ -109,6 +110,6 @@ internal sealed class GetDomainEventAuditLogQueryHandler(IDbConnectionFactory co
     string SourceModule,
     string? ActorId,
     string? EntityId,
-    string Payload);
+    string Payload
+  );
 }
-

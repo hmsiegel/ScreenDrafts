@@ -1,6 +1,10 @@
 ﻿namespace ScreenDrafts.Common.Infrastructure.Database.DatabaseSeeders;
 
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase", Justification = "<Pending>")]
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+  "Globalization",
+  "CA1308:Normalize strings to uppercase",
+  Justification = "<Pending>"
+)]
 public static class SeedingHelper
 {
   public static HashSet<string> ParseModules(string[] args, bool allowAll = true)
@@ -9,14 +13,20 @@ public static class SeedingHelper
 
     var selectedModules = new HashSet<string>();
 
-    foreach (var arg in args.Where(arg => arg.StartsWith("--module=", StringComparison.OrdinalIgnoreCase)))
+    foreach (
+      var arg in args.Where(arg => arg.StartsWith("--module=", StringComparison.OrdinalIgnoreCase))
+    )
     {
       var parts = arg.Split('=');
       if (parts.Length == 2)
       {
-        foreach (var module in parts[1]
-          .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-          .Where(module => allowAll || !string.Equals(module, "all", StringComparison.OrdinalIgnoreCase)))
+        foreach (
+          var module in parts[1]
+            .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .Where(module =>
+              allowAll || !string.Equals(module, "all", StringComparison.OrdinalIgnoreCase)
+            )
+        )
         {
           selectedModules.Add(module.ToLowerInvariant());
         }
@@ -33,7 +43,8 @@ public static class SeedingHelper
 
   public static IEnumerable<TSeeder> FilterAndOrderSeeders<TSeeder>(
     IEnumerable<TSeeder> seeders,
-    HashSet<string> selectedModules)
+    HashSet<string> selectedModules
+  )
     where TSeeder : ICustomSeeder
   {
     ArgumentNullException.ThrowIfNull(selectedModules);

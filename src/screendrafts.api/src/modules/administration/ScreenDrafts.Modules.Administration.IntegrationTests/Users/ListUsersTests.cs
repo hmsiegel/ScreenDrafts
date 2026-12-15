@@ -46,10 +46,12 @@ public sealed class ListUsersTests(AdministrationIntegrationTestWebAppFactory fa
   {
     // Arrange
     var (_, publicId) = await InsertUserAsync();
-    var expected = (await Sender.Send(
-      new ListUsersQuery { Page = 1, PageSize = 50 },
-      TestContext.Current.CancellationToken
-    )).Value.Items.Single(u => u.PublicId == publicId);
+    var expected = (
+      await Sender.Send(
+        new ListUsersQuery { Page = 1, PageSize = 50 },
+        TestContext.Current.CancellationToken
+      )
+    ).Value.Items.Single(u => u.PublicId == publicId);
 
     // Assert -- DisplayName is "{FirstName} {LastName}".Trim(), not empty or just one part
     expected.DisplayName.Should().NotBeNullOrWhiteSpace();

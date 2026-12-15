@@ -11,4 +11,3 @@ public enum TitleOptions
   Ratings = 6,
   Wikipedia = 7,
 }
-

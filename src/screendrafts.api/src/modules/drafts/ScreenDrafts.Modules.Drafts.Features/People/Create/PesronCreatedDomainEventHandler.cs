@@ -2,15 +2,16 @@
 
 namespace ScreenDrafts.Modules.Drafts.Features.People.Create;
 
-internal sealed class PersonCreatedDomainEventHandler(
-  ISender sender,
-  IEventBus eventBus)
+internal sealed class PersonCreatedDomainEventHandler(ISender sender, IEventBus eventBus)
   : DomainEventHandler<PersonCreatedDomainEvent>
 {
   private readonly ISender _sender = sender;
   private readonly IEventBus _eventBus = eventBus;
 
-  public override async Task Handle(PersonCreatedDomainEvent domainEvent, CancellationToken cancellationToken = default)
+  public override async Task Handle(
+    PersonCreatedDomainEvent domainEvent,
+    CancellationToken cancellationToken = default
+  )
   {
     var query = new GetPersonQuery(domainEvent.PublicId);
 
@@ -22,7 +23,9 @@ internal sealed class PersonCreatedDomainEventHandler(
         domainEvent.OccurredOnUtc,
         domainEvent.PersonId,
         result.Value.PublicId,
-        result.Value.UserId),
-      cancellationToken: cancellationToken);
+        result.Value.UserId
+      ),
+      cancellationToken: cancellationToken
+    );
   }
 }

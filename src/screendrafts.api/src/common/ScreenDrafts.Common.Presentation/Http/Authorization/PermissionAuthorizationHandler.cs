@@ -4,7 +4,8 @@ internal sealed class PermissionAuthorizationHandler : AuthorizationHandler<Perm
 {
   protected override Task HandleRequirementAsync(
     AuthorizationHandlerContext context,
-    PermissionRequirement requirement)
+    PermissionRequirement requirement
+  )
   {
     var permissions = context.User.GetPermissions();
 

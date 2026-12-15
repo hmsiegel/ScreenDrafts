@@ -1,10 +1,14 @@
 ﻿namespace ScreenDrafts.Modules.Users.Features.Users.GetUser;
 
-internal sealed class GetUserQueryHandler(IDbConnectionFactory dbConnectionFactory) : IQueryHandler<GetUserQuery, GetUserResponse>
+internal sealed class GetUserQueryHandler(IDbConnectionFactory dbConnectionFactory)
+  : IQueryHandler<GetUserQuery, GetUserResponse>
 {
   private readonly IDbConnectionFactory _dbConnectionFactory = dbConnectionFactory;
 
-  public async Task<Result<GetUserResponse>> Handle(GetUserQuery request, CancellationToken cancellationToken)
+  public async Task<Result<GetUserResponse>> Handle(
+    GetUserQuery request,
+    CancellationToken cancellationToken
+  )
   {
     await using var connection = await _dbConnectionFactory.OpenConnectionAsync(cancellationToken);
 
@@ -20,10 +24,9 @@ internal sealed class GetUserQueryHandler(IDbConnectionFactory dbConnectionFacto
       WHERE public_id = @PublicId
       """;
 
-    var user = await connection.QuerySingleOrDefaultAsync<GetUserResponse>(new CommandDefinition(
-      query,
-      new { request.PublicId },
-      cancellationToken: cancellationToken));
+    var user = await connection.QuerySingleOrDefaultAsync<GetUserResponse>(
+      new CommandDefinition(query, new { request.PublicId }, cancellationToken: cancellationToken)
+    );
 
     if (user is null)
     {

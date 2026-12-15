@@ -16,19 +16,22 @@ public sealed class RemoveMovieFromDraftBoardTests(DraftsIntegrationTestWebAppFa
     var tmdbId = Faker.Random.Int(1, 1_000_000);
     await CreateMovieInDbAsync(tmdbId);
 
-    await Sender.Send(new AddMovieToDraftBoardCommand
-    {
-      DraftId = draftPublicId,
-      UserPublicId = userPublicId,
-      TmdbId = tmdbId,
-      MediaType = MediaType.Movie
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddMovieToDraftBoardCommand
+      {
+        DraftId = draftPublicId,
+        UserPublicId = userPublicId,
+        TmdbId = tmdbId,
+        MediaType = MediaType.Movie,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     var command = new RemoveMovieFromDraftBoardCommand
     {
       DraftId = draftPublicId,
       UserPublicId = userPublicId,
-      TmdbId = tmdbId
+      TmdbId = tmdbId,
     };
 
     // Act
@@ -47,27 +50,30 @@ public sealed class RemoveMovieFromDraftBoardTests(DraftsIntegrationTestWebAppFa
     var tmdbId = Faker.Random.Int(1, 1_000_000);
     await CreateMovieInDbAsync(tmdbId);
 
-    await Sender.Send(new AddMovieToDraftBoardCommand
-    {
-      DraftId = draftPublicId,
-      UserPublicId = userPublicId,
-      TmdbId = tmdbId,
-      MediaType = MediaType.Movie
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddMovieToDraftBoardCommand
+      {
+        DraftId = draftPublicId,
+        UserPublicId = userPublicId,
+        TmdbId = tmdbId,
+        MediaType = MediaType.Movie,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     var command = new RemoveMovieFromDraftBoardCommand
     {
       DraftId = draftPublicId,
       UserPublicId = userPublicId,
-      TmdbId = tmdbId
+      TmdbId = tmdbId,
     };
 
     // Act
     await Sender.Send(command, TestContext.Current.CancellationToken);
 
     // Assert
-    var board = await DbContext.DraftBoards
-      .Include(b => b.Items)
+    var board = await DbContext
+      .DraftBoards.Include(b => b.Items)
       .FirstOrDefaultAsync(TestContext.Current.CancellationToken);
 
     board.Should().NotBeNull();
@@ -89,7 +95,7 @@ public sealed class RemoveMovieFromDraftBoardTests(DraftsIntegrationTestWebAppFa
     {
       DraftId = draftPublicId,
       UserPublicId = userPublicId,
-      TmdbId = Faker.Random.Int(1, 1_000_000)
+      TmdbId = Faker.Random.Int(1, 1_000_000),
     };
 
     // Act — no board has been created, remove should still succeed
@@ -114,20 +120,23 @@ public sealed class RemoveMovieFromDraftBoardTests(DraftsIntegrationTestWebAppFa
     var existingTmdbId = Faker.Random.Int(1, 500_000);
     await CreateMovieInDbAsync(existingTmdbId);
 
-    await Sender.Send(new AddMovieToDraftBoardCommand
-    {
-      DraftId = draftPublicId,
-      UserPublicId = userPublicId,
-      TmdbId = existingTmdbId,
-      MediaType = MediaType.Movie
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddMovieToDraftBoardCommand
+      {
+        DraftId = draftPublicId,
+        UserPublicId = userPublicId,
+        TmdbId = existingTmdbId,
+        MediaType = MediaType.Movie,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     // Attempt to remove a movie that was never added
     var command = new RemoveMovieFromDraftBoardCommand
     {
       DraftId = draftPublicId,
       UserPublicId = userPublicId,
-      TmdbId = Faker.Random.Int(500_001, 1_000_000)
+      TmdbId = Faker.Random.Int(500_001, 1_000_000),
     };
 
     // Act
@@ -152,7 +161,7 @@ public sealed class RemoveMovieFromDraftBoardTests(DraftsIntegrationTestWebAppFa
     {
       DraftId = "nonexistent-draft-id",
       UserPublicId = userPublicId,
-      TmdbId = Faker.Random.Int(1, 1_000_000)
+      TmdbId = Faker.Random.Int(1, 1_000_000),
     };
 
     // Act
@@ -176,7 +185,7 @@ public sealed class RemoveMovieFromDraftBoardTests(DraftsIntegrationTestWebAppFa
     {
       DraftId = draftPublicId,
       UserPublicId = "nonexistent-user-id",
-      TmdbId = Faker.Random.Int(1, 1_000_000)
+      TmdbId = Faker.Random.Int(1, 1_000_000),
     };
 
     // Act
@@ -190,23 +199,39 @@ public sealed class RemoveMovieFromDraftBoardTests(DraftsIntegrationTestWebAppFa
   // Helpers
   // ---------------------------------------------------------------------------
 
-  private async Task<(Guid UserId, string UserPublicId, string DrafterPublicId)> CreateDrafterWithUserAsync()
+  private async Task<(
+    Guid UserId,
+    string UserPublicId,
+    string DrafterPublicId
+  )> CreateDrafterWithUserAsync()
   {
     var (userId, userPublicId) = await CreateUserInDbAsync();
 
     // Create person without UserId to avoid the GetUserById cross-module call.
-    var personPublicId = (await Sender.Send(new CreatePersonCommand
-    {
-      FirstName = "Test",
-      LastName = "Drafter" + Faker.Random.AlphaNumeric(6)
-    }, TestContext.Current.CancellationToken)).Value;
+    var personPublicId = (
+      await Sender.Send(
+        new CreatePersonCommand
+        {
+          FirstName = "Test",
+          LastName = "Drafter" + Faker.Random.AlphaNumeric(6),
+        },
+        TestContext.Current.CancellationToken
+      )
+    ).Value;
 
     // Link the person to the user directly in the DB.
     await DbContext.Database.ExecuteSqlRawAsync(
       "UPDATE drafts.people SET user_id = {0} WHERE public_id = {1}",
-      userId, personPublicId);
+      userId,
+      personPublicId
+    );
 
-    var drafterPublicId = (await Sender.Send(new CreateDrafterCommand(personPublicId), TestContext.Current.CancellationToken)).Value;
+    var drafterPublicId = (
+      await Sender.Send(
+        new CreateDrafterCommand(personPublicId),
+        TestContext.Current.CancellationToken
+      )
+    ).Value;
 
     return (userId, userPublicId, drafterPublicId);
   }
@@ -223,7 +248,13 @@ public sealed class RemoveMovieFromDraftBoardTests(DraftsIntegrationTestWebAppFa
     var usersCtx = GetService<UsersDbContext>();
     await usersCtx.Database.ExecuteSqlRawAsync(
       "INSERT INTO users.users (id, public_id, identity_id, first_name, last_name, email) VALUES ({0}, {1}, {2}, {3}, {4}, {5})",
-      userId, userPublicId, identityId, firstName, lastName, email);
+      userId,
+      userPublicId,
+      identityId,
+      firstName,
+      lastName,
+      email
+    );
 
     FakeUsersApi.RegisterUser(userId, userPublicId, firstName, lastName);
 
@@ -232,23 +263,29 @@ public sealed class RemoveMovieFromDraftBoardTests(DraftsIntegrationTestWebAppFa
 
   private async Task<string> CreateDraftAsync()
   {
-    var seriesResult = await Sender.Send(new CreateSeriesCommand
-    {
-      Name = Faker.Company.CompanyName() + Faker.Random.AlphaNumeric(6),
-      Kind = SeriesKind.Regular.Value,
-      CanonicalPolicy = CanonicalPolicy.Always.Value,
-      ContinuityScope = ContinuityScope.None.Value,
-      ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
-      AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.Standard.Value
-    }, TestContext.Current.CancellationToken);
+    var seriesResult = await Sender.Send(
+      new CreateSeriesCommand
+      {
+        Name = Faker.Company.CompanyName() + Faker.Random.AlphaNumeric(6),
+        Kind = SeriesKind.Regular.Value,
+        CanonicalPolicy = CanonicalPolicy.Always.Value,
+        ContinuityScope = ContinuityScope.None.Value,
+        ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
+        AllowedDraftTypes = (int)DraftTypeMask.All,
+        DefaultDraftType = DraftType.Standard.Value,
+      },
+      TestContext.Current.CancellationToken
+    );
 
-    var draftResult = await Sender.Send(new CreateDraftCommand
-    {
-      Title = Faker.Company.CompanyName(),
-      DraftType = DraftType.Standard.Value,
-      SeriesId = seriesResult.Value,
-    }, TestContext.Current.CancellationToken);
+    var draftResult = await Sender.Send(
+      new CreateDraftCommand
+      {
+        Title = Faker.Company.CompanyName(),
+        DraftType = DraftType.Standard.Value,
+        SeriesId = seriesResult.Value,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     return draftResult.Value;
   }

@@ -230,8 +230,18 @@ public sealed class SearchMoviesTests(MoviesIntegrationTestWebAppFactory factory
       {
         Results =
         [
-          new MediaSearchApiResult { TmdbId = 3, Title = "Film C", MediaType = MediaType.Movie },
-          new MediaSearchApiResult { TmdbId = 4, Title = "Film D", MediaType = MediaType.Movie },
+          new MediaSearchApiResult
+          {
+            TmdbId = 3,
+            Title = "Film C",
+            MediaType = MediaType.Movie,
+          },
+          new MediaSearchApiResult
+          {
+            TmdbId = 4,
+            Title = "Film D",
+            MediaType = MediaType.Movie,
+          },
         ],
         TotalCount = 5,
         Page = 2,

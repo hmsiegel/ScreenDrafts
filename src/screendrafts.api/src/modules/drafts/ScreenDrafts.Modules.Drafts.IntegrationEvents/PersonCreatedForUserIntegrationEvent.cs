@@ -5,8 +5,8 @@ public sealed class PersonCreatedForUserIntegrationEvent(
   DateTime occurredOnUtc,
   Guid personId,
   string personPublicId,
-  Guid userId)
-  : IntegrationEvent(id, occurredOnUtc)
+  Guid userId
+) : IntegrationEvent(id, occurredOnUtc)
 {
   public Guid UserId { get; init; } = userId;
   public Guid PersonId { get; init; } = personId;

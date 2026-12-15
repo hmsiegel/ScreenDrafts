@@ -3,8 +3,8 @@
 internal sealed class ProductionCompaniesSeeder(
   MoviesDbContext dbContext,
   ILogger<ProductionCompaniesSeeder> logger,
-  ICsvFileService csvFileService) 
-  : MovieBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
+  ICsvFileService csvFileService
+) : MovieBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
 {
   public int Order => 5;
 
@@ -21,7 +21,8 @@ internal sealed class ProductionCompaniesSeeder(
 
     var csvProductionCompanies = ReadCsv<ProductionCompanyExportCsvModel>(
       new SeedFile(FileNames.ProductionCompanySeeder, SeedFileType.Csv),
-      TableName);
+      TableName
+    );
 
     if (csvProductionCompanies.Count == 0)
     {
@@ -32,13 +33,16 @@ internal sealed class ProductionCompaniesSeeder(
       csvProductionCompanies,
       productionCompany => Guid.Parse(productionCompany.Id),
       productionCompany => productionCompany.Id,
-      productionCompany => ProductionCompany.Create(
-        productionCompany.Name,
-        productionCompany.ImdbId,
-        productionCompany.TmdbId,
-        Guid.Parse(productionCompany.Id)),
+      productionCompany =>
+        ProductionCompany.Create(
+          productionCompany.Name,
+          productionCompany.ImdbId,
+          productionCompany.TmdbId,
+          Guid.Parse(productionCompany.Id)
+        ),
       _dbContext.ProductionCompanies,
       TableName,
-      cancellationToken);
+      cancellationToken
+    );
   }
 }

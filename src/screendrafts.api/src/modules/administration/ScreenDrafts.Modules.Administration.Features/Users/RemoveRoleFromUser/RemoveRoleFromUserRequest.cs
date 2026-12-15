@@ -7,6 +7,4 @@ internal sealed record RemoveRoleFromUserRequest
 
   [FromRoute(Name = "publicId")]
   public string PublicId { get; init; } = default!;
-
 }
-

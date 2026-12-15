@@ -6,19 +6,16 @@ internal sealed class CampaignSeeder(
   DraftsDbContext dbContext,
   ILogger<CampaignSeeder> logger,
   ICsvFileService csvFileService,
-  IPublicIdGenerator publicIdGenerator)
-  : DraftBaseSeeder(
-    dbContext,
-    logger,
-    csvFileService), ICustomSeeder
+  IPublicIdGenerator publicIdGenerator
+) : DraftBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
 {
   private readonly IPublicIdGenerator _publicIdGenerator = publicIdGenerator;
 
   public int Order => 3;
   public string Name => "campaigns";
 
-  public Task InitializeAsync(CancellationToken cancellationToken = default)
-    => SeedCampaignsAsync(cancellationToken);
+  public Task InitializeAsync(CancellationToken cancellationToken = default) =>
+    SeedCampaignsAsync(cancellationToken);
 
   private async Task SeedCampaignsAsync(CancellationToken cancellationToken)
   {
@@ -26,7 +23,8 @@ internal sealed class CampaignSeeder(
 
     var csvCampaigns = ReadCsv<CampaignCsvModel>(
       new SeedFile(FileNames.CampaignSeeder, SeedFileType.Csv),
-      TableName);
+      TableName
+    );
 
     if (csvCampaigns.Count == 0 || csvCampaigns is null)
     {
@@ -37,21 +35,27 @@ internal sealed class CampaignSeeder(
 
     var ids = knownCampaigns.Select(x => x.Id!.Value).ToList();
 
-    await _dbContext.Campaigns
-      .Where(c => ids.Contains(c.Id) &&
-      (c.PublicId == null || c.PublicId == string.Empty))
-      .ExecuteUpdateAsync(setters => setters
-      .SetProperty(c => c.PublicId,
-      c => _publicIdGenerator.GeneratePublicId(PublicIdPrefixes.Campaign)),
-        cancellationToken);
+    await _dbContext
+      .Campaigns.Where(c =>
+        ids.Contains(c.Id) && (c.PublicId == null || c.PublicId == string.Empty)
+      )
+      .ExecuteUpdateAsync(
+        setters =>
+          setters.SetProperty(
+            c => c.PublicId,
+            c => _publicIdGenerator.GeneratePublicId(PublicIdPrefixes.Campaign)
+          ),
+        cancellationToken
+      );
 
-    var existingCampaigns = await _dbContext.Campaigns
-      .Where(c => ids.Contains(c.Id))
+    var existingCampaigns = await _dbContext
+      .Campaigns.Where(c => ids.Contains(c.Id))
       .Select(c => c.Id)
       .ToHashSetAsync(cancellationToken);
 
-    var toInsert = csvCampaigns.Where(c =>
-    !c.Id.HasValue || !existingCampaigns.Contains(c.Id.Value)).ToList();
+    var toInsert = csvCampaigns
+      .Where(c => !c.Id.HasValue || !existingCampaigns.Contains(c.Id.Value))
+      .ToList();
 
     if (toInsert.Count == 0)
     {
@@ -64,11 +68,7 @@ internal sealed class CampaignSeeder(
       var id = r.Id ?? Guid.NewGuid();
       var publicId = _publicIdGenerator.GeneratePublicId(PublicIdPrefixes.Campaign);
 
-      var campaign = Campaign.Create(
-        id: id,
-        publicId: publicId,
-        slug: r.Slug,
-        name: r.Name).Value;
+      var campaign = Campaign.Create(id: id, publicId: publicId, slug: r.Slug, name: r.Name).Value;
 
       _dbContext.Campaigns.Add(campaign);
 

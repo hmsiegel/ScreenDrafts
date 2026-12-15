@@ -8,15 +8,58 @@ public static class ProbePathClassifier
 {
   private static readonly HashSet<string> Extensions = new(StringComparer.OrdinalIgnoreCase)
   {
-    "env", "bak", "save", "old", "orig", "swp", "sql", "gz", "tgz", "zip", "rar", "7z", "tar",
-    "inc", "properties", "tfvars", "tfstate", "ini", "conf", "cfg", "yml", "yaml", "toml",
-    "pem", "key", "php", "asp", "aspx", "jsp", "cgi", "log",
+    "env",
+    "bak",
+    "save",
+    "old",
+    "orig",
+    "swp",
+    "sql",
+    "gz",
+    "tgz",
+    "zip",
+    "rar",
+    "7z",
+    "tar",
+    "inc",
+    "properties",
+    "tfvars",
+    "tfstate",
+    "ini",
+    "conf",
+    "cfg",
+    "yml",
+    "yaml",
+    "toml",
+    "pem",
+    "key",
+    "php",
+    "asp",
+    "aspx",
+    "jsp",
+    "cgi",
+    "log",
   };
 
   private static readonly HashSet<string> Words = new(StringComparer.OrdinalIgnoreCase)
   {
-    "aws", "gcp", "azure", "credential", "credentials", "secret", "secrets", "backup", "backups",
-    "terraform", "config", "configs", "phpmyadmin", "wp", "wordpress", "cgi-bin", "htaccess",
+    "aws",
+    "gcp",
+    "azure",
+    "credential",
+    "credentials",
+    "secret",
+    "secrets",
+    "backup",
+    "backups",
+    "terraform",
+    "config",
+    "configs",
+    "phpmyadmin",
+    "wp",
+    "wordpress",
+    "cgi-bin",
+    "htaccess",
   };
 
   private static readonly char[] WordSeparators = ['-', '_', '.'];
@@ -32,7 +75,10 @@ public static class ProbePathClassifier
 
     foreach (var segment in segments)
     {
-      if (segment.StartsWith('.') && !segment.Equals(".well-known", StringComparison.OrdinalIgnoreCase))
+      if (
+        segment.StartsWith('.')
+        && !segment.Equals(".well-known", StringComparison.OrdinalIgnoreCase)
+      )
       {
         return true;
       }

@@ -11,11 +11,10 @@ public class AddPermissionToRoleTests(AdministrationIntegrationTestWebAppFactory
     await InsertPermissionAsync(code);
     await InsertRoleAsync(roleName);
 
-    var result = await Sender.Send(new AddPermissionToRoleCommand
-    {
-      PermissionCode = code,
-      RoleName = roleName
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new AddPermissionToRoleCommand { PermissionCode = code, RoleName = roleName },
+      TestContext.Current.CancellationToken
+    );
 
     result.IsSuccess.Should().BeTrue();
     result.Value.Should().BeTrue();
@@ -27,11 +26,10 @@ public class AddPermissionToRoleTests(AdministrationIntegrationTestWebAppFactory
     const string roleName = "Viewer";
     await InsertRoleAsync(roleName);
 
-    var result = await Sender.Send(new AddPermissionToRoleCommand
-    {
-      PermissionCode = "missing:permission",
-      RoleName = roleName
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new AddPermissionToRoleCommand { PermissionCode = "missing:permission", RoleName = roleName },
+      TestContext.Current.CancellationToken
+    );
 
     result.IsFailure.Should().BeTrue();
     result.Error.Should().Be(AdministrationErrors.PermissionNotFound("missing:permission"));
@@ -44,13 +42,15 @@ public class AddPermissionToRoleTests(AdministrationIntegrationTestWebAppFactory
     const string roleName = "Manager";
     await InsertPermissionAsync(code);
     await InsertRoleAsync(roleName);
-    await Sender.Send(new AddPermissionToRoleCommand { PermissionCode = code, RoleName = roleName }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddPermissionToRoleCommand { PermissionCode = code, RoleName = roleName },
+      TestContext.Current.CancellationToken
+    );
 
-    var result = await Sender.Send(new AddPermissionToRoleCommand
-    {
-      PermissionCode = code,
-      RoleName = roleName
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new AddPermissionToRoleCommand { PermissionCode = code, RoleName = roleName },
+      TestContext.Current.CancellationToken
+    );
 
     result.IsFailure.Should().BeTrue();
     result.Error.Should().Be(AdministrationErrors.PermissionAlreadyAssigned(roleName, code));

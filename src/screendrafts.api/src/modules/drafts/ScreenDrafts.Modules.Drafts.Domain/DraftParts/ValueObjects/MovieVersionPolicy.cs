@@ -7,16 +7,16 @@ public sealed record MovieVersionPolicy
   private MovieVersionPolicy(
     bool allowsFreeformPickVersion,
     bool requiresPickLevelVersion,
-    IEnumerable<string>? allowedVersions)
+    IEnumerable<string>? allowedVersions
+  )
   {
     AllowsFreeformPickVersion = allowsFreeformPickVersion;
     RequiresPickLevelVersion = requiresPickLevelVersion;
 
     _allowed = new HashSet<string>(
-      (allowedVersions ?? [])
-        .Where(v => !string.IsNullOrWhiteSpace(v))
-        .Select(v => v.Trim()),
-      StringComparer.OrdinalIgnoreCase);
+      (allowedVersions ?? []).Where(v => !string.IsNullOrWhiteSpace(v)).Select(v => v.Trim()),
+      StringComparer.OrdinalIgnoreCase
+    );
   }
 
   /// <summary>
@@ -36,28 +36,26 @@ public sealed record MovieVersionPolicy
   public IReadOnlyCollection<string> AllowedVersions => _allowed;
 
   public static MovieVersionPolicy DefaultTheatrical() =>
-    new(
-      allowsFreeformPickVersion: false,
-      requiresPickLevelVersion: false,
-      allowedVersions: null);
+    new(allowsFreeformPickVersion: false, requiresPickLevelVersion: false, allowedVersions: null);
 
   public static MovieVersionPolicy AllowFreeform() =>
-    new(
-      allowsFreeformPickVersion: true,
-      requiresPickLevelVersion: false,
-      allowedVersions: null);
+    new(allowsFreeformPickVersion: true, requiresPickLevelVersion: false, allowedVersions: null);
 
   public static MovieVersionPolicy RequireFromAllowList(IEnumerable<string> allowedVersions) =>
     new(
       allowsFreeformPickVersion: false,
       requiresPickLevelVersion: false,
-      allowedVersions: allowedVersions);
+      allowedVersions: allowedVersions
+    );
 
-  public static MovieVersionPolicy RequirePickLevelFromAllowList(IEnumerable<string> allowedVersions) =>
+  public static MovieVersionPolicy RequirePickLevelFromAllowList(
+    IEnumerable<string> allowedVersions
+  ) =>
     new(
       allowsFreeformPickVersion: false,
       requiresPickLevelVersion: true,
-      allowedVersions: allowedVersions);
+      allowedVersions: allowedVersions
+    );
 
   public Result Validate(string pickVersionName)
   {

@@ -1,18 +1,19 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Features.Predictions.AssignSurrogate;
 
-internal sealed class AssignSurrogateCommandHandler(
-  IDraftPredictionSetRepository setRepository)
+internal sealed class AssignSurrogateCommandHandler(IDraftPredictionSetRepository setRepository)
   : ICommandHandler<AssignSurrogateCommand>
 {
   private readonly IDraftPredictionSetRepository _setRepository = setRepository;
 
   public async Task<Result> Handle(
     AssignSurrogateCommand request,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken
+  )
   {
     var primarySet = await _setRepository.GetByPublicIdAsync(
       request.PrimarySetPublicId,
-      cancellationToken);
+      cancellationToken
+    );
 
     if (primarySet is null)
     {
@@ -21,7 +22,8 @@ internal sealed class AssignSurrogateCommandHandler(
 
     var surrogateSet = await _setRepository.GetByPublicIdAsync(
       request.SurrogateSetPublicId,
-      cancellationToken);
+      cancellationToken
+    );
 
     if (surrogateSet is null)
     {
@@ -33,7 +35,8 @@ internal sealed class AssignSurrogateCommandHandler(
     var assignment = SurrogateAssignment.Create(
       primarySet: primarySet,
       surrogateSet: surrogateSet,
-      mergePolicy: policy);
+      mergePolicy: policy
+    );
 
     var attachResult = primarySet.AttachSurrogate(assignment);
 

@@ -8,4 +8,3 @@ internal sealed record GetCampaignRequest
   [FromQuery]
   public bool IncludeDeleted { get; init; }
 }
-

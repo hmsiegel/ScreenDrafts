@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-
 using WikiExportPermission = ScreenDrafts.Modules.Drafts.Features.DraftsAuth.Permissions;
 
 namespace ScreenDrafts.Modules.Drafts.IntegrationTests.WikiExport;
@@ -25,11 +24,7 @@ public sealed partial class WikiExportEndpointTests(DraftsIntegrationTestWebAppF
   private static partial Regex FileNamePattern();
 
   public static TheoryData<string, string> Endpoints =>
-    new()
-    {
-      { DraftsRoute, "draftPublicIds" },
-      { DraftersRoute, "drafterPublicIds" },
-    };
+    new() { { DraftsRoute, "draftPublicIds" }, { DraftersRoute, "drafterPublicIds" } };
 
   private static string ValidId(string route, int n) =>
     $"{(route == DraftsRoute ? PublicIdPrefixes.Draft : PublicIdPrefixes.Drafter)}_{n:D15}";
@@ -37,7 +32,11 @@ public sealed partial class WikiExportEndpointTests(DraftsIntegrationTestWebAppF
   private static Dictionary<string, object?> Body(string property, IEnumerable<string>? ids) =>
     new() { [property] = ids?.ToList() };
 
-  private Task<HttpResponseMessage> PostAsync(string route, string property, IEnumerable<string>? ids) =>
+  private Task<HttpResponseMessage> PostAsync(
+    string route,
+    string property,
+    IEnumerable<string>? ids
+  ) =>
     HttpClient.PostAsJsonAsync(route, Body(property, ids), TestContext.Current.CancellationToken);
 
   // -------------------------------------------------------------------------
@@ -46,7 +45,10 @@ public sealed partial class WikiExportEndpointTests(DraftsIntegrationTestWebAppF
 
   [Theory]
   [MemberData(nameof(Endpoints))]
-  public async Task Post_ShouldReturnUnauthorized_WhenNoTokenIsProvidedAsync(string route, string property)
+  public async Task Post_ShouldReturnUnauthorized_WhenNoTokenIsProvidedAsync(
+    string route,
+    string property
+  )
   {
     var response = await PostAsync(route, property, [ValidId(route, 1)]);
 
@@ -133,7 +135,10 @@ public sealed partial class WikiExportEndpointTests(DraftsIntegrationTestWebAppF
 
   [Theory]
   [MemberData(nameof(Endpoints))]
-  public async Task Post_ShouldReturnBadRequest_WhenTheListIsEmptyAsync(string route, string property)
+  public async Task Post_ShouldReturnBadRequest_WhenTheListIsEmptyAsync(
+    string route,
+    string property
+  )
   {
     HttpClient.AuthenticateWith(Permission);
 

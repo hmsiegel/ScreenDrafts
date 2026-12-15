@@ -4,8 +4,8 @@ internal sealed class PersonSeeder(
   ILogger<PersonSeeder> logger,
   ICsvFileService csvFileService,
   IPublicIdGenerator publicIdGenerator,
-  DraftsDbContext dbContext) 
-  : DraftBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
+  DraftsDbContext dbContext
+) : DraftBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
 {
   private readonly IPublicIdGenerator _publicIdGenerator = publicIdGenerator;
   public int Order { get; }
@@ -22,7 +22,8 @@ internal sealed class PersonSeeder(
 
     var csvPeople = ReadCsv<PersonCsvModel>(
       new SeedFile(FileNames.PeopleSeeder, SeedFileType.Csv),
-      TableName);
+      TableName
+    );
 
     if (csvPeople.Count == 0)
     {
@@ -33,13 +34,18 @@ internal sealed class PersonSeeder(
       csvPeople,
       p => PersonId.Create(p.Id),
       p => p.Id,
-      p => Person.Create(
-        publicId: _publicIdGenerator.GeneratePublicId(PublicIdPrefixes.Person),
-        firstName: p.FirstName,
-        lastName: p.LastName,
-        displayName: p.DisplayName).Value,
+      p =>
+        Person
+          .Create(
+            publicId: _publicIdGenerator.GeneratePublicId(PublicIdPrefixes.Person),
+            firstName: p.FirstName,
+            lastName: p.LastName,
+            displayName: p.DisplayName
+          )
+          .Value,
       _dbContext.People,
       TableName,
-      cancellationToken);
+      cancellationToken
+    );
   }
 }

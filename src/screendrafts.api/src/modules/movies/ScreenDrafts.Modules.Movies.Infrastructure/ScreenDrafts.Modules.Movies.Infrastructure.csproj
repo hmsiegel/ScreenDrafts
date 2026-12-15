@@ -7,5 +7,4 @@
   <ItemGroup>
     <InternalsVisibleTo Include="ScreenDrafts.Seeding.Movies" />
   </ItemGroup>
-
 </Project>

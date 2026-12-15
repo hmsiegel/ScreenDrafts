@@ -7,7 +7,15 @@ public sealed class RecordRankerTests
   private static RecordHolder ToHolder(Candidate c) => new() { Kind = "drafter", Name = c.Name };
 
   private static RecordItem? Rank(IEnumerable<Candidate> candidates, bool highest) =>
-    RecordRanker.Build("code", "Label", RecordRanker.Count, candidates, c => c.Score, highest, ToHolder);
+    RecordRanker.Build(
+      "code",
+      "Label",
+      RecordRanker.Count,
+      candidates,
+      c => c.Score,
+      highest,
+      ToHolder
+    );
 
   [Fact]
   public void Build_ShouldReturnHighest_WhenHighestIsTrue()
@@ -33,7 +41,10 @@ public sealed class RecordRankerTests
   [Fact]
   public void Build_ShouldReturnEveryTiedHolderSortedByName_WhenValuesTie()
   {
-    var item = Rank([new("Zed", 1, 4), new("amy", 1, 4), new("Bob", 1, 4), new("Low", 1, 1)], highest: true);
+    var item = Rank(
+      [new("Zed", 1, 4), new("amy", 1, 4), new("Bob", 1, 4), new("Low", 1, 1)],
+      highest: true
+    );
 
     item!.Holders.Select(h => h.Name).Should().Equal("amy", "Bob", "Zed");
   }
@@ -73,7 +84,15 @@ public sealed class RecordRankerTests
   public void Build_ShouldCarryQualifierAndFormat_WhenSupplied()
   {
     var item = RecordRanker.Build(
-      "code", "Label", RecordRanker.Percent, [new Candidate("A", 1, 5)], c => c.Score, true, ToHolder, "10+ drafts");
+      "code",
+      "Label",
+      RecordRanker.Percent,
+      [new Candidate("A", 1, 5)],
+      c => c.Score,
+      true,
+      ToHolder,
+      "10+ drafts"
+    );
 
     item!.Qualifier.Should().Be("10+ drafts");
     item.Format.Should().Be(RecordRanker.Percent);
@@ -84,12 +103,30 @@ public sealed class RecordRankerTests
   {
     var candidates = new List<Candidate>();
 
-    FluentActions.Invoking(() => RecordRanker.Build("c", "l", "count", (IEnumerable<Candidate>)null!, c => c.Score, true, ToHolder))
-      .Should().Throw<ArgumentNullException>();
-    FluentActions.Invoking(() => RecordRanker.Build("c", "l", "count", candidates, null!, true, ToHolder))
-      .Should().Throw<ArgumentNullException>();
-    FluentActions.Invoking(() => RecordRanker.Build<Candidate>("c", "l", "count", candidates, c => c.Score, true, null!))
-      .Should().Throw<ArgumentNullException>();
+    FluentActions
+      .Invoking(() =>
+        RecordRanker.Build(
+          "c",
+          "l",
+          "count",
+          (IEnumerable<Candidate>)null!,
+          c => c.Score,
+          true,
+          ToHolder
+        )
+      )
+      .Should()
+      .Throw<ArgumentNullException>();
+    FluentActions
+      .Invoking(() => RecordRanker.Build("c", "l", "count", candidates, null!, true, ToHolder))
+      .Should()
+      .Throw<ArgumentNullException>();
+    FluentActions
+      .Invoking(() =>
+        RecordRanker.Build<Candidate>("c", "l", "count", candidates, c => c.Score, true, null!)
+      )
+      .Should()
+      .Throw<ArgumentNullException>();
   }
 
   [Fact]
@@ -98,11 +135,24 @@ public sealed class RecordRankerTests
     var candidates = new List<Candidate> { new("Few", 5, 9), new("Many", 20, 3) };
 
     var items = RecordRanker
-      .BuildTiered("rec", "Label", RecordRanker.Count, candidates, c => c.Drafts, c => c.Score, true, ToHolder, [5, 10, 15, 20])
+      .BuildTiered(
+        "rec",
+        "Label",
+        RecordRanker.Count,
+        candidates,
+        c => c.Drafts,
+        c => c.Score,
+        true,
+        ToHolder,
+        [5, 10, 15, 20]
+      )
       .ToList();
 
     items.Select(i => i.Code).Should().Equal("rec.min5", "rec.min10", "rec.min15", "rec.min20");
-    items.Select(i => i.Qualifier).Should().Equal("5+ drafts", "10+ drafts", "15+ drafts", "20+ drafts");
+    items
+      .Select(i => i.Qualifier)
+      .Should()
+      .Equal("5+ drafts", "10+ drafts", "15+ drafts", "20+ drafts");
     items[0].Holders.Single().Name.Should().Be("Few");
     items[1].Holders.Single().Name.Should().Be("Many");
   }
@@ -113,7 +163,17 @@ public sealed class RecordRankerTests
     var candidates = new List<Candidate> { new("A", 6, 1) };
 
     var items = RecordRanker
-      .BuildTiered("rec", "Label", RecordRanker.Count, candidates, c => c.Drafts, c => c.Score, true, ToHolder, [5, 10, 15])
+      .BuildTiered(
+        "rec",
+        "Label",
+        RecordRanker.Count,
+        candidates,
+        c => c.Drafts,
+        c => c.Score,
+        true,
+        ToHolder,
+        [5, 10, 15]
+      )
       .ToList();
 
     items.Select(i => i.Code).Should().Equal("rec.min5");
@@ -125,7 +185,17 @@ public sealed class RecordRankerTests
     var candidates = new List<Candidate> { new("A", 30, 1) };
 
     var items = RecordRanker
-      .BuildTiered("rec", "Label", RecordRanker.Count, candidates, c => c.Drafts, c => c.Score, true, ToHolder, [10, 15, 20])
+      .BuildTiered(
+        "rec",
+        "Label",
+        RecordRanker.Count,
+        candidates,
+        c => c.Drafts,
+        c => c.Score,
+        true,
+        ToHolder,
+        [10, 15, 20]
+      )
       .ToList();
 
     items.Select(i => i.Code).Should().Equal("rec.min10", "rec.min15", "rec.min20");
@@ -136,15 +206,85 @@ public sealed class RecordRankerTests
   {
     var candidates = new List<Candidate>();
 
-    FluentActions.Invoking(() => RecordRanker.BuildTiered("c", "l", "count", (IEnumerable<Candidate>)null!, c => c.Drafts, c => c.Score, true, ToHolder, [5]))
-      .Should().Throw<ArgumentNullException>();
-    FluentActions.Invoking(() => RecordRanker.BuildTiered("c", "l", "count", candidates, null!, c => c.Score, true, ToHolder, [5]))
-      .Should().Throw<ArgumentNullException>();
-    FluentActions.Invoking(() => RecordRanker.BuildTiered("c", "l", "count", candidates, c => c.Drafts, null!, true, ToHolder, [5]))
-      .Should().Throw<ArgumentNullException>();
-    FluentActions.Invoking(() => RecordRanker.BuildTiered<Candidate>("c", "l", "count", candidates, c => c.Drafts, c => c.Score, true, null!, [5]))
-      .Should().Throw<ArgumentNullException>();
-    FluentActions.Invoking(() => RecordRanker.BuildTiered("c", "l", "count", candidates, c => c.Drafts, c => c.Score, true, ToHolder, null!))
-      .Should().Throw<ArgumentNullException>();
+    FluentActions
+      .Invoking(() =>
+        RecordRanker.BuildTiered(
+          "c",
+          "l",
+          "count",
+          (IEnumerable<Candidate>)null!,
+          c => c.Drafts,
+          c => c.Score,
+          true,
+          ToHolder,
+          [5]
+        )
+      )
+      .Should()
+      .Throw<ArgumentNullException>();
+    FluentActions
+      .Invoking(() =>
+        RecordRanker.BuildTiered(
+          "c",
+          "l",
+          "count",
+          candidates,
+          null!,
+          c => c.Score,
+          true,
+          ToHolder,
+          [5]
+        )
+      )
+      .Should()
+      .Throw<ArgumentNullException>();
+    FluentActions
+      .Invoking(() =>
+        RecordRanker.BuildTiered(
+          "c",
+          "l",
+          "count",
+          candidates,
+          c => c.Drafts,
+          null!,
+          true,
+          ToHolder,
+          [5]
+        )
+      )
+      .Should()
+      .Throw<ArgumentNullException>();
+    FluentActions
+      .Invoking(() =>
+        RecordRanker.BuildTiered<Candidate>(
+          "c",
+          "l",
+          "count",
+          candidates,
+          c => c.Drafts,
+          c => c.Score,
+          true,
+          null!,
+          [5]
+        )
+      )
+      .Should()
+      .Throw<ArgumentNullException>();
+    FluentActions
+      .Invoking(() =>
+        RecordRanker.BuildTiered(
+          "c",
+          "l",
+          "count",
+          candidates,
+          c => c.Drafts,
+          c => c.Score,
+          true,
+          ToHolder,
+          null!
+        )
+      )
+      .Should()
+      .Throw<ArgumentNullException>();
   }
 }

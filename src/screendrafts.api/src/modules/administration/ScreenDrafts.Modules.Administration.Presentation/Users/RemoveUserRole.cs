@@ -13,8 +13,8 @@ internal sealed class RemoveUserRole(IUsersApi usersApi) : Endpoint<RemoveUserRo
     Description(x =>
     {
       x.WithTags(Presentation.Tags.Administration)
-      .WithDescription("Remove user role")
-      .WithName(nameof(RemoveUserRole));
+        .WithDescription("Remove user role")
+        .WithName(nameof(RemoveUserRole));
     });
   }
 
@@ -26,9 +26,7 @@ internal sealed class RemoveUserRole(IUsersApi usersApi) : Endpoint<RemoveUserRo
   }
 }
 
-public record RemoveUserRoleRequest(
-  string Role,
-  [FromRoute(Name = "userId")] Guid UserId);
+public record RemoveUserRoleRequest(string Role, [FromRoute(Name = "userId")] Guid UserId);
 
 internal sealed class RemoveUserRoleSummary : Summary<RemoveUserRole>
 {

@@ -6,7 +6,8 @@ public sealed record PredictionSeasonId(Guid Value) : AggregateRootId<Guid>
 
   public static PredictionSeasonId CreateUnique() => new(Guid.NewGuid());
 
-  public static PredictionSeasonId FromString(string value) => new(Guid.Parse(value, CultureInfo.InvariantCulture));
+  public static PredictionSeasonId FromString(string value) =>
+    new(Guid.Parse(value, CultureInfo.InvariantCulture));
 
   public static PredictionSeasonId Create(Guid value) => new(value);
 

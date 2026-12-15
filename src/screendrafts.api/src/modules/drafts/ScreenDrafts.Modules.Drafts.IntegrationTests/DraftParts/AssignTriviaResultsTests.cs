@@ -23,9 +23,9 @@ public sealed class AssignTriviaResultsTests(DraftsIntegrationTestWebAppFactory 
           ParticipantPublicId = drafter1PublicId,
           Kind = ParticipantKind.Drafter,
           Position = 1,
-          QuestionsWon = 3
-        }
-      ]
+          QuestionsWon = 3,
+        },
+      ],
     };
 
     // Act
@@ -40,7 +40,8 @@ public sealed class AssignTriviaResultsTests(DraftsIntegrationTestWebAppFactory 
   public async Task AssignTriviaResults_ShouldPersistResultsInDatabaseAsync()
   {
     // Arrange
-    var (draftPartPublicId, drafter1PublicId, drafter2PublicId) = await SetupStartedDraftPartAsync();
+    var (draftPartPublicId, drafter1PublicId, drafter2PublicId) =
+      await SetupStartedDraftPartAsync();
 
     var command = new AssignTriviaResultsCommand
     {
@@ -52,24 +53,24 @@ public sealed class AssignTriviaResultsTests(DraftsIntegrationTestWebAppFactory 
           ParticipantPublicId = drafter1PublicId,
           Kind = ParticipantKind.Drafter,
           Position = 1,
-          QuestionsWon = 5
+          QuestionsWon = 5,
         },
         new TriviaResultEntry
         {
           ParticipantPublicId = drafter2PublicId,
           Kind = ParticipantKind.Drafter,
           Position = 2,
-          QuestionsWon = 2
-        }
-      ]
+          QuestionsWon = 2,
+        },
+      ],
     };
 
     // Act
     await Sender.Send(command, TestContext.Current.CancellationToken);
 
     // Assert
-    var triviaResults = await DbContext.TriviaResults
-      .Where(tr => tr.DraftPart.PublicId == draftPartPublicId)
+    var triviaResults = await DbContext
+      .TriviaResults.Where(tr => tr.DraftPart.PublicId == draftPartPublicId)
       .ToListAsync(TestContext.Current.CancellationToken);
 
     triviaResults.Should().HaveCount(2);
@@ -81,23 +82,27 @@ public sealed class AssignTriviaResultsTests(DraftsIntegrationTestWebAppFactory 
   public async Task AssignTriviaResults_ShouldReplaceExistingResultsAsync()
   {
     // Arrange
-    var (draftPartPublicId, drafter1PublicId, drafter2PublicId) = await SetupStartedDraftPartAsync();
+    var (draftPartPublicId, drafter1PublicId, drafter2PublicId) =
+      await SetupStartedDraftPartAsync();
 
     // Assign results once
-    await Sender.Send(new AssignTriviaResultsCommand
-    {
-      DraftPartPublicId = draftPartPublicId,
-      Results =
-      [
-        new TriviaResultEntry
-        {
-          ParticipantPublicId = drafter1PublicId,
-          Kind = ParticipantKind.Drafter,
-          Position = 1,
-          QuestionsWon = 5
-        }
-      ]
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AssignTriviaResultsCommand
+      {
+        DraftPartPublicId = draftPartPublicId,
+        Results =
+        [
+          new TriviaResultEntry
+          {
+            ParticipantPublicId = drafter1PublicId,
+            Kind = ParticipantKind.Drafter,
+            Position = 1,
+            QuestionsWon = 5,
+          },
+        ],
+      },
+      TestContext.Current.CancellationToken
+    );
 
     // Assign again with different results
     var command = new AssignTriviaResultsCommand
@@ -110,9 +115,9 @@ public sealed class AssignTriviaResultsTests(DraftsIntegrationTestWebAppFactory 
           ParticipantPublicId = drafter2PublicId,
           Kind = ParticipantKind.Drafter,
           Position = 1,
-          QuestionsWon = 7
-        }
-      ]
+          QuestionsWon = 7,
+        },
+      ],
     };
 
     // Act
@@ -121,8 +126,8 @@ public sealed class AssignTriviaResultsTests(DraftsIntegrationTestWebAppFactory 
     // Assert
     result.IsSuccess.Should().BeTrue();
 
-    var triviaResults = await DbContext.TriviaResults
-      .Where(tr => tr.DraftPart.PublicId == draftPartPublicId)
+    var triviaResults = await DbContext
+      .TriviaResults.Where(tr => tr.DraftPart.PublicId == draftPartPublicId)
       .ToListAsync(TestContext.Current.CancellationToken);
 
     triviaResults.Should().HaveCount(1);
@@ -151,9 +156,9 @@ public sealed class AssignTriviaResultsTests(DraftsIntegrationTestWebAppFactory 
           ParticipantPublicId = drafterPublicId,
           Kind = ParticipantKind.Drafter,
           Position = 1,
-          QuestionsWon = 3
-        }
-      ]
+          QuestionsWon = 3,
+        },
+      ],
     };
 
     // Act
@@ -183,9 +188,9 @@ public sealed class AssignTriviaResultsTests(DraftsIntegrationTestWebAppFactory 
           ParticipantPublicId = drafterPublicId,
           Kind = ParticipantKind.Drafter,
           Position = 1,
-          QuestionsWon = 3
-        }
-      ]
+          QuestionsWon = 3,
+        },
+      ],
     };
 
     // Act
@@ -215,16 +220,16 @@ public sealed class AssignTriviaResultsTests(DraftsIntegrationTestWebAppFactory 
           ParticipantPublicId = drafter1PublicId,
           Kind = ParticipantKind.Drafter,
           Position = 1,
-          QuestionsWon = 5
+          QuestionsWon = 5,
         },
         new TriviaResultEntry
         {
           ParticipantPublicId = drafter1PublicId,
           Kind = ParticipantKind.Drafter,
           Position = 2,
-          QuestionsWon = 2
-        }
-      ]
+          QuestionsWon = 2,
+        },
+      ],
     };
 
     // Act
@@ -254,9 +259,9 @@ public sealed class AssignTriviaResultsTests(DraftsIntegrationTestWebAppFactory 
           ParticipantPublicId = Faker.Random.AlphaNumeric(10),
           Kind = ParticipantKind.Drafter,
           Position = 1,
-          QuestionsWon = 3
-        }
-      ]
+          QuestionsWon = 3,
+        },
+      ],
     };
 
     // Act
@@ -270,112 +275,157 @@ public sealed class AssignTriviaResultsTests(DraftsIntegrationTestWebAppFactory 
   // Helpers
   // -------------------------------------------------------------------------
 
-  private async Task<(string DraftPartPublicId, string Drafter1PublicId, string Drafter2PublicId)>
-    SetupStartedDraftPartAsync()
+  private async Task<(
+    string DraftPartPublicId,
+    string Drafter1PublicId,
+    string Drafter2PublicId
+  )> SetupStartedDraftPartAsync()
   {
     var seriesId = await CreateSeriesAsync();
     var draftPublicId = await CreateDraftAsync(seriesId);
     var draftPartInternalId = await GetFirstDraftPartIdAsync(draftPublicId);
 
-    var draftPart = await DbContext.DraftParts
-      .FirstAsync(dp => dp.Id == DraftPartId.Create(draftPartInternalId), TestContext.Current.CancellationToken);
+    var draftPart = await DbContext.DraftParts.FirstAsync(
+      dp => dp.Id == DraftPartId.Create(draftPartInternalId),
+      TestContext.Current.CancellationToken
+    );
     var draftPartPublicId = draftPart.PublicId;
 
     var peopleFactory = new PeopleFactory(Sender, Faker);
 
     var person1Id = await peopleFactory.CreateAndSavePersonAsync();
-    var drafter1PublicId = (await Sender.Send(new CreateDrafterCommand(person1Id), TestContext.Current.CancellationToken)).Value;
-    await Sender.Send(new AddParticipantToDraftPartCommand
-    {
-      DraftPartId = draftPartPublicId,
-      ParticipantPublicId = drafter1PublicId,
-      ParticipantKind = ParticipantKind.Drafter
-    }, TestContext.Current.CancellationToken);
+    var drafter1PublicId = (
+      await Sender.Send(new CreateDrafterCommand(person1Id), TestContext.Current.CancellationToken)
+    ).Value;
+    await Sender.Send(
+      new AddParticipantToDraftPartCommand
+      {
+        DraftPartId = draftPartPublicId,
+        ParticipantPublicId = drafter1PublicId,
+        ParticipantKind = ParticipantKind.Drafter,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     var person2Id = await peopleFactory.CreateAndSavePersonAsync();
-    var drafter2PublicId = (await Sender.Send(new CreateDrafterCommand(person2Id), TestContext.Current.CancellationToken)).Value;
-    await Sender.Send(new AddParticipantToDraftPartCommand
-    {
-      DraftPartId = draftPartPublicId,
-      ParticipantPublicId = drafter2PublicId,
-      ParticipantKind = ParticipantKind.Drafter
-    }, TestContext.Current.CancellationToken);
+    var drafter2PublicId = (
+      await Sender.Send(new CreateDrafterCommand(person2Id), TestContext.Current.CancellationToken)
+    ).Value;
+    await Sender.Send(
+      new AddParticipantToDraftPartCommand
+      {
+        DraftPartId = draftPartPublicId,
+        ParticipantPublicId = drafter2PublicId,
+        ParticipantKind = ParticipantKind.Drafter,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     var hostPersonId = await peopleFactory.CreateAndSavePersonAsync();
-    var hostPublicId = (await Sender.Send(new CreateHostCommand { PersonPublicId = hostPersonId }, TestContext.Current.CancellationToken)).Value;
-    await Sender.Send(new AddHostToDraftPartCommand
-    {
-      DraftPartId = draftPartPublicId,
-      HostPublicId = hostPublicId,
-      HostRole = HostRole.Primary
-    }, TestContext.Current.CancellationToken);
+    var hostPublicId = (
+      await Sender.Send(
+        new CreateHostCommand { PersonPublicId = hostPersonId },
+        TestContext.Current.CancellationToken
+      )
+    ).Value;
+    await Sender.Send(
+      new AddHostToDraftPartCommand
+      {
+        DraftPartId = draftPartPublicId,
+        HostPublicId = hostPublicId,
+        HostRole = HostRole.Primary,
+      },
+      TestContext.Current.CancellationToken
+    );
 
-    await Sender.Send(new SetDraftPartStatusCommand
-    {      DraftPublicId = draftPublicId,
-      PartIndex = 1,
-      Action = DraftPartStatusAction.Start
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new SetDraftPartStatusCommand
+      {
+        DraftPublicId = draftPublicId,
+        PartIndex = 1,
+        Action = DraftPartStatusAction.Start,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     return (draftPartPublicId, drafter1PublicId, drafter2PublicId);
   }
 
-  private async Task<(string DraftPartPublicId, string DrafterPublicId)>
-    SetupDraftPartWithoutStartingAsync()
+  private async Task<(
+    string DraftPartPublicId,
+    string DrafterPublicId
+  )> SetupDraftPartWithoutStartingAsync()
   {
     var seriesId = await CreateSeriesAsync();
     var draftPublicId = await CreateDraftAsync(seriesId);
     var draftPartInternalId = await GetFirstDraftPartIdAsync(draftPublicId);
 
-    var draftPart = await DbContext.DraftParts
-      .FirstAsync(dp => dp.Id == DraftPartId.Create(draftPartInternalId), TestContext.Current.CancellationToken);
+    var draftPart = await DbContext.DraftParts.FirstAsync(
+      dp => dp.Id == DraftPartId.Create(draftPartInternalId),
+      TestContext.Current.CancellationToken
+    );
     var draftPartPublicId = draftPart.PublicId;
 
     var peopleFactory = new PeopleFactory(Sender, Faker);
     var personId = await peopleFactory.CreateAndSavePersonAsync();
-    var drafterPublicId = (await Sender.Send(new CreateDrafterCommand(personId), TestContext.Current.CancellationToken)).Value;
-    await Sender.Send(new AddParticipantToDraftPartCommand
-    {
-      DraftPartId = draftPartPublicId,
-      ParticipantPublicId = drafterPublicId,
-      ParticipantKind = ParticipantKind.Drafter
-    }, TestContext.Current.CancellationToken);
+    var drafterPublicId = (
+      await Sender.Send(new CreateDrafterCommand(personId), TestContext.Current.CancellationToken)
+    ).Value;
+    await Sender.Send(
+      new AddParticipantToDraftPartCommand
+      {
+        DraftPartId = draftPartPublicId,
+        ParticipantPublicId = drafterPublicId,
+        ParticipantKind = ParticipantKind.Drafter,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     return (draftPartPublicId, drafterPublicId);
   }
 
   private async Task<string> CreateSeriesAsync()
   {
-    var result = await Sender.Send(new CreateSeriesCommand
-    {
-      Name = Faker.Company.CompanyName(),
-      Kind = SeriesKind.Regular.Value,
-      CanonicalPolicy = CanonicalPolicy.Always.Value,
-      ContinuityScope = ContinuityScope.None.Value,
-      ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
-      AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.Standard.Value
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateSeriesCommand
+      {
+        Name = Faker.Company.CompanyName(),
+        Kind = SeriesKind.Regular.Value,
+        CanonicalPolicy = CanonicalPolicy.Always.Value,
+        ContinuityScope = ContinuityScope.None.Value,
+        ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
+        AllowedDraftTypes = (int)DraftTypeMask.All,
+        DefaultDraftType = DraftType.Standard.Value,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     return result.Value;
   }
 
   private async Task<string> CreateDraftAsync(string seriesId)
   {
-    var draftResult = await Sender.Send(new CreateDraftCommand
-    {
-      Title = Faker.Company.CompanyName(),
-      DraftType = DraftType.Standard.Value,
-      SeriesId = seriesId,
-    }, TestContext.Current.CancellationToken);
+    var draftResult = await Sender.Send(
+      new CreateDraftCommand
+      {
+        Title = Faker.Company.CompanyName(),
+        DraftType = DraftType.Standard.Value,
+        SeriesId = seriesId,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     var draftPublicId = draftResult.Value;
-    await Sender.Send(new CreateDraftPartCommand
-    {
-      DraftPublicId = draftPublicId,
-      PartIndex = 1,
-      MinimumPosition = 1,
-      MaximumPosition = 7,
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new CreateDraftPartCommand
+      {
+        DraftPublicId = draftPublicId,
+        PartIndex = 1,
+        MinimumPosition = 1,
+        MaximumPosition = 7,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     return draftPublicId;
   }

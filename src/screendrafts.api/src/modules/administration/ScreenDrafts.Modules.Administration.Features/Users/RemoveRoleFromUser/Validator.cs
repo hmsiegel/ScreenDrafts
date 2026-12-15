@@ -7,13 +7,9 @@ internal sealed class Validator : AbstractValidator<RemoveRoleFromUserCommand>
     RuleFor(x => x.UserPublicId)
       .NotEmpty()
       .WithMessage("User public ID is required.")
-      .Must(id => PublicIdGuards.IsValidWithPrefix(id , PublicIdPrefixes.User))
+      .Must(id => PublicIdGuards.IsValidWithPrefix(id, PublicIdPrefixes.User))
       .WithMessage("Invalid user public ID.");
 
-    RuleFor(x => x.RoleName)
-      .NotNull()
-      .WithMessage("Role name is required.");
+    RuleFor(x => x.RoleName).NotNull().WithMessage("Role name is required.");
   }
 }
-
-

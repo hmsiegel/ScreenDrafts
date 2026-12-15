@@ -2,7 +2,10 @@
 
 internal static class Startup
 {
-  internal static IServiceCollection AddCorsPolicy(this IServiceCollection services, IConfiguration configuration)
+  internal static IServiceCollection AddCorsPolicy(
+    this IServiceCollection services,
+    IConfiguration configuration
+  )
   {
     const string PolicyName = "AllowUI";
 
@@ -20,16 +23,10 @@ internal static class Startup
 
     services.AddCors(options =>
     {
-      options.AddPolicy(
-        PolicyName,
-        builder =>
-        {
-          builder
-            .WithOrigins(origins!)
-            .AllowAnyHeader()
-            .AllowAnyMethod()
-            .AllowCredentials();
-        });
+      options.AddPolicy(PolicyName, builder =>
+      {
+        builder.WithOrigins(origins!).AllowAnyHeader().AllowAnyMethod().AllowCredentials();
+      });
     });
     return services;
   }

@@ -168,8 +168,7 @@ internal sealed class IgdbService(HttpClient httpClient, IOptions<IgdbSettings> 
       cancellationToken: cancellationToken
     );
 
-    _accessToken =
-      tokenData?.AccessToken
+    _accessToken = tokenData?.AccessToken
       ?? throw new InvalidOperationException("Failed to retrieve access token from Twitch API.");
   }
 

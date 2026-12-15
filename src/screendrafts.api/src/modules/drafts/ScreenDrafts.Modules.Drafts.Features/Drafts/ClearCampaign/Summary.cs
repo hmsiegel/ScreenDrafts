@@ -13,4 +13,3 @@ internal sealed class Summary : Summary<Endpoint>
     Response(StatusCodes.Status401Unauthorized, "Unauthorized.");
   }
 }
-

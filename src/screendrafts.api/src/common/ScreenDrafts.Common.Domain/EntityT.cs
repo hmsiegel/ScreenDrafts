@@ -8,9 +8,7 @@ public abstract class Entity<TEntityId> : Entity
     Id = id;
   }
 
-  protected Entity()
-  {
-  }
+  protected Entity() { }
 
   public new TEntityId Id { get; init; } = default!;
 }

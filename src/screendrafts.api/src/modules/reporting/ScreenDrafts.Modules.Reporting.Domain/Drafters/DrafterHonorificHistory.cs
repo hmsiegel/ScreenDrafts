@@ -7,7 +7,8 @@ public sealed class DrafterHonorificHistory : Entity<DrafterHonorificHistoryId>
     DrafterHonorific honorific,
     int appearanceCount,
     DateTime achievedAt,
-    DrafterHonorificHistoryId? id = null)
+    DrafterHonorificHistoryId? id = null
+  )
     : base(id ?? DrafterHonorificHistoryId.CreateUnique())
   {
     DrafterIdValue = drafterIdValue;
@@ -26,12 +27,14 @@ public sealed class DrafterHonorificHistory : Entity<DrafterHonorificHistoryId>
   public static DrafterHonorificHistory Create(
     Guid drafterIdValue,
     DrafterHonorific honorific,
-    int appearanceCount)
+    int appearanceCount
+  )
   {
     return new DrafterHonorificHistory(
       drafterIdValue: drafterIdValue,
       honorific: honorific,
       appearanceCount: appearanceCount,
-      achievedAt: DateTime.UtcNow);
+      achievedAt: DateTime.UtcNow
+    );
   }
 }

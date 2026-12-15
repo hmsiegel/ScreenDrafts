@@ -1,11 +1,9 @@
 ﻿using System.Globalization;
 using System.Text;
-
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-
 using ScreenDrafts.Common.Infrastructure.Database;
 using ScreenDrafts.Common.Infrastructure.Outbox;
 using ScreenDrafts.Modules.Drafts.Infrastructure.Database;
@@ -21,10 +19,12 @@ var config = new ConfigurationBuilder()
 services.AddSingleton<IConfiguration>(config);
 services.AddSingleton<InsertOutboxMessagesInterceptor>();
 
-services.AddDbContext<DraftsDbContext>((sp, options) =>
-{
-  options.UseModuleDefaults("Drafts", Schemas.Drafts, sp);
-});
+services.AddDbContext<DraftsDbContext>(
+  (sp, options) =>
+  {
+    options.UseModuleDefaults("Drafts", Schemas.Drafts, sp);
+  }
+);
 
 using var sp = services.BuildServiceProvider();
 
@@ -38,9 +38,12 @@ sb.AppendLine("=== EF CORE MODEL AUDIT: Drafts ===");
 sb.AppendLine(CultureInfo.InvariantCulture, $"Generated: {DateTime.UtcNow:O}");
 sb.AppendLine();
 
-foreach (var entity in context.Model.GetEntityTypes()
-         .OrderBy(e => e.GetSchema())
-         .ThenBy(e => e.GetTableName()))
+foreach (
+  var entity in context
+    .Model.GetEntityTypes()
+    .OrderBy(e => e.GetSchema())
+    .ThenBy(e => e.GetTableName())
+)
 {
   DumpEntity(entity, sb);
 }
@@ -53,12 +56,14 @@ Console.WriteLine($"Targeted EF model dump written to:");
 #pragma warning restore CA1303 // Do not pass literals as localized parameters
 Console.WriteLine(path);
 
-
 static void DumpEntity(IEntityType entity, StringBuilder sb)
 {
   sb.AppendLine("--------------------------------------------------");
   sb.AppendLine(CultureInfo.InvariantCulture, $"ENTITY: {entity.ClrType.FullName}");
-  sb.AppendLine(CultureInfo.InvariantCulture, $"TABLE : {entity.GetSchema()}.{entity.GetTableName()}");
+  sb.AppendLine(
+    CultureInfo.InvariantCulture,
+    $"TABLE : {entity.GetSchema()}.{entity.GetTableName()}"
+  );
 
   // Primary key
   var pk = entity.FindPrimaryKey();
@@ -68,13 +73,19 @@ static void DumpEntity(IEntityType entity, StringBuilder sb)
   }
   else
   {
-    sb.AppendLine(CultureInfo.InvariantCulture, $"PK    : {string.Join(", ", pk.Properties.Select(p => p.Name))}");
+    sb.AppendLine(
+      CultureInfo.InvariantCulture,
+      $"PK    : {string.Join(", ", pk.Properties.Select(p => p.Name))}"
+    );
   }
 
   // Alternate keys
   foreach (var ak in entity.GetKeys().Where(k => !k.IsPrimaryKey()))
   {
-    sb.AppendLine(CultureInfo.InvariantCulture, $"AK    : {string.Join(", ", ak.Properties.Select(p => p.Name))}");
+    sb.AppendLine(
+      CultureInfo.InvariantCulture,
+      $"AK    : {string.Join(", ", ak.Properties.Select(p => p.Name))}"
+    );
   }
 
   // Properties
@@ -82,12 +93,13 @@ static void DumpEntity(IEntityType entity, StringBuilder sb)
   foreach (var prop in entity.GetProperties().OrderBy(p => p.Name))
   {
     sb.AppendLine(
-        CultureInfo.InvariantCulture,
-        $"  - {prop.Name,-30} | " +
-        $"{prop.ClrType.Name,-12} | " +
-        $"Required={!prop.IsNullable,-5} | " +
-        $"MaxLen={prop.GetMaxLength()?.ToString(CultureInfo.InvariantCulture) ?? "—",-4} | " +
-        $"Conv={prop.GetValueConverter()?.GetType().Name ?? "—"}");
+      CultureInfo.InvariantCulture,
+      $"  - {prop.Name, -30} | "
+        + $"{prop.ClrType.Name, -12} | "
+        + $"Required={!prop.IsNullable, -5} | "
+        + $"MaxLen={prop.GetMaxLength()?.ToString(CultureInfo.InvariantCulture) ?? "—", -4} | "
+        + $"Conv={prop.GetValueConverter()?.GetType().Name ?? "—"}"
+    );
   }
 
   // Foreign keys
@@ -95,11 +107,12 @@ static void DumpEntity(IEntityType entity, StringBuilder sb)
   foreach (var fk in entity.GetForeignKeys())
   {
     sb.AppendLine(
-        CultureInfo.InvariantCulture,
-        $"  -> {fk.PrincipalEntityType.ClrType.Name} " +
-        $"[{string.Join(", ", fk.Properties.Select(p => p.Name))}] | " +
-        $"Required={fk.IsRequired,-5} | " +
-        $"Delete={fk.DeleteBehavior}");
+      CultureInfo.InvariantCulture,
+      $"  -> {fk.PrincipalEntityType.ClrType.Name} "
+        + $"[{string.Join(", ", fk.Properties.Select(p => p.Name))}] | "
+        + $"Required={fk.IsRequired, -5} | "
+        + $"Delete={fk.DeleteBehavior}"
+    );
   }
 
   // Navigations
@@ -107,19 +120,22 @@ static void DumpEntity(IEntityType entity, StringBuilder sb)
   foreach (var nav in entity.GetNavigations())
   {
     sb.AppendLine(
-        CultureInfo.InvariantCulture,
-        $"  - {nav.Name,-25} | " +
-        $"{nav.TargetEntityType.ClrType.Name,-25} | " +
-        $"Collection={nav.IsCollection}");
+      CultureInfo.InvariantCulture,
+      $"  - {nav.Name, -25} | "
+        + $"{nav.TargetEntityType.ClrType.Name, -25} | "
+        + $"Collection={nav.IsCollection}"
+    );
   }
 
   // Owned types
-  var owned = entity.GetNavigations()
-      .Where(n => n.TargetEntityType.IsOwned());
+  var owned = entity.GetNavigations().Where(n => n.TargetEntityType.IsOwned());
 
   foreach (var nav in owned)
   {
-    sb.AppendLine(CultureInfo.InvariantCulture, $"OWNED : {nav.Name} -> {nav.TargetEntityType.ClrType.Name}");
+    sb.AppendLine(
+      CultureInfo.InvariantCulture,
+      $"OWNED : {nav.Name} -> {nav.TargetEntityType.ClrType.Name}"
+    );
   }
 
   // Indexes
@@ -133,10 +149,13 @@ static void DumpEntity(IEntityType entity, StringBuilder sb)
 
     var propNames = string.Join(", ", idx.Properties.Select(p => p.Name));
 
-    var colNames = string.Join(", ", idx.Properties.Select(p =>
-    {
-      return p.GetColumnName(storeObject) ?? p.Name;
-    }));
+    var colNames = string.Join(
+      ", ",
+      idx.Properties.Select(p =>
+      {
+        return p.GetColumnName(storeObject) ?? p.Name;
+      })
+    );
 
     var filter = idx.GetFilter();
 
@@ -144,11 +163,11 @@ static void DumpEntity(IEntityType entity, StringBuilder sb)
     sb.AppendLine(CultureInfo.InvariantCulture, $"   Props  : ({propNames})");
     sb.AppendLine(CultureInfo.InvariantCulture, $"   Cols   : ({colNames})");
     sb.AppendLine(CultureInfo.InvariantCulture, $"   Unique : {idx.IsUnique}");
-    sb.AppendLine(CultureInfo.InvariantCulture, $"   Filter : {(string.IsNullOrWhiteSpace(filter) ? "-" : filter)}");
-
+    sb.AppendLine(
+      CultureInfo.InvariantCulture,
+      $"   Filter : {(string.IsNullOrWhiteSpace(filter) ? "-" : filter)}"
+    );
   }
 
   sb.AppendLine();
 }
-
-

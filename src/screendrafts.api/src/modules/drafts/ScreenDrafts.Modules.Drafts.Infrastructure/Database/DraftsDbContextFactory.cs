@@ -14,9 +14,8 @@ internal sealed class DraftsDbContextFactory : IDesignTimeDbContextFactory<Draft
   {
     var optionsBuilder = new DbContextOptionsBuilder<DraftsDbContext>();
     optionsBuilder
-      .UseNpgsql(
-        ConnectionString,
-        npgsql => npgsql.MigrationsHistoryTable(HistoryRepository.DefaultTableName, "drafts")
+      .UseNpgsql(ConnectionString, npgsql =>
+        npgsql.MigrationsHistoryTable(HistoryRepository.DefaultTableName, "drafts")
       )
       .UseSnakeCaseNamingConvention();
     return new DraftsDbContext(optionsBuilder.Options);

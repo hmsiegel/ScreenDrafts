@@ -1,11 +1,9 @@
 using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
-
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-
 using ScreenDrafts.Common.Abstractions.Authentication;
 using ScreenDrafts.Modules.Audit.Domain;
 
@@ -110,7 +108,10 @@ public static class TestAuthentication
       claims.AddRange(permissions.Select(p => new Claim(CustomClaims.Permission, p)));
 
       var identity = new ClaimsIdentity(claims, TestAuthentication.Scheme);
-      var ticket = new AuthenticationTicket(new ClaimsPrincipal(identity), TestAuthentication.Scheme);
+      var ticket = new AuthenticationTicket(
+        new ClaimsPrincipal(identity),
+        TestAuthentication.Scheme
+      );
 
       return Task.FromResult(AuthenticateResult.Success(ticket));
     }
@@ -118,15 +119,19 @@ public static class TestAuthentication
 
   private sealed class NoOpAuditWriteService : IAuditWriteService
   {
-    public Task WriteHttpLogAsync(HttpAuditLog log, CancellationToken cancellationToken = default) =>
-      Task.CompletedTask;
+    public Task WriteHttpLogAsync(
+      HttpAuditLog log,
+      CancellationToken cancellationToken = default
+    ) => Task.CompletedTask;
 
     public Task WriteDomainEventLogAsync(
       DomainEventAuditLog log,
       CancellationToken cancellationToken = default
     ) => Task.CompletedTask;
 
-    public Task WriteAuthLogAsync(AuthAuditLog log, CancellationToken cancellationToken = default) =>
-      Task.CompletedTask;
+    public Task WriteAuthLogAsync(
+      AuthAuditLog log,
+      CancellationToken cancellationToken = default
+    ) => Task.CompletedTask;
   }
 }

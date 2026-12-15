@@ -25,6 +25,5 @@
 
   <ItemGroup Condition="$(MSBuildProjectName.Contains('Tests'))">
     <Using Include="Xunit.v3" />
-  </ItemGroup>  
-
+  </ItemGroup>
 </Project>

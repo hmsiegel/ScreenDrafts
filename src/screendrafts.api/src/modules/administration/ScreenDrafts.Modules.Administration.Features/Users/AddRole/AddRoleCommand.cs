@@ -2,5 +2,5 @@
 
 internal sealed record AddRoleCommand : ICommand<bool>
 {
-    public required string Name { get; init; }
+  public required string Name { get; init; }
 }

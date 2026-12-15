@@ -8,4 +8,3 @@ internal sealed record AddRoleToUserRequest
   [FromRoute(Name = "publicId")]
   public string PublicId { get; init; } = default!;
 }
-

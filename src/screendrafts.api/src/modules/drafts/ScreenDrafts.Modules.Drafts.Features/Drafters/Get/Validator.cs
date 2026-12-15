@@ -10,4 +10,3 @@ internal sealed class Validator : AbstractValidator<GetDrafterQuery>
       .WithMessage($"DrafterId must start with the '{PublicIdPrefixes.Drafter}' prefix.");
   }
 }
-

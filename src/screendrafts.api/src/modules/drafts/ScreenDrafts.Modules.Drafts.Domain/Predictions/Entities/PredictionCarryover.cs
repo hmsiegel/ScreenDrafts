@@ -8,7 +8,8 @@ public sealed class PredictionCarryover : Entity<PredictionCarryoverId>
     int points,
     CarryoverKind carryoverKind,
     string? reason = null,
-    PredictionCarryoverId? id = null)
+    PredictionCarryoverId? id = null
+  )
     : base(id ?? PredictionCarryoverId.CreateUnique())
   {
     Season = Guard.Against.Null(season);
@@ -22,18 +23,16 @@ public sealed class PredictionCarryover : Entity<PredictionCarryoverId>
     Points = points;
     Reason = reason;
   }
-  
-  private PredictionCarryover()
-  {
-  }
+
+  private PredictionCarryover() { }
 
   public PredictionSeason Season { get; private set; } = default!;
   public PredictionSeasonId SeasonId { get; private set; } = default!;
 
-  public  PredictionContestant Contestant { get; private set; } = default!;
+  public PredictionContestant Contestant { get; private set; } = default!;
   public ContestantId ContestantId { get; private set; } = default!;
 
-  public int Points { get; private set; } 
+  public int Points { get; private set; }
 
   /// <summary>
   /// Distinguishes a season-start handicap from a manual or bonus adjustment.
@@ -47,13 +46,9 @@ public sealed class PredictionCarryover : Entity<PredictionCarryoverId>
     PredictionContestant contestant,
     int points,
     CarryoverKind carryoverKind,
-    string? reason = null)
+    string? reason = null
+  )
   {
-    return new PredictionCarryover(
-      season,
-      contestant,
-      points,
-      carryoverKind,
-      reason);
+    return new PredictionCarryover(season, contestant, points, carryoverKind, reason);
   }
 }

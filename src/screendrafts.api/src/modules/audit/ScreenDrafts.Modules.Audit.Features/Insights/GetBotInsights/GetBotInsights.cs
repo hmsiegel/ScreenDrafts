@@ -19,7 +19,8 @@ internal sealed class GetBotInsightsQueryHandler(EdgeTrafficReader reader)
 
   public async Task<Result<GetBotInsightsResponse>> Handle(
     GetBotInsightsQuery request,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken
+  )
   {
     // 14 days: the last 7 plus the 7 before, to show the change.
     var groups = await _reader.GetDailyGroupsAsync(WindowDays * 2, cancellationToken);
@@ -33,7 +34,10 @@ internal sealed class GetBotInsightsQueryHandler(EdgeTrafficReader reader)
     return Build(groups.Value, last);
   }
 
-  internal static GetBotInsightsResponse Build(IReadOnlyList<EdgeDailyGroup> groups, DateTime lastDay)
+  internal static GetBotInsightsResponse Build(
+    IReadOnlyList<EdgeDailyGroup> groups,
+    DateTime lastDay
+  )
   {
     var currentStart = lastDay.AddDays(-(WindowDays - 1));
 
@@ -116,10 +120,10 @@ internal sealed class Endpoint : ScreenDraftsEndpointWithoutRequest<GetBotInsigh
     Description(x =>
     {
       x.WithTags(AuditOpenApi.Tag)
-      .WithName(AuditOpenApi.Names.Audit_GetBotInsights)
-      .Produces<GetBotInsightsResponse>(StatusCodes.Status200OK)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden);
+        .WithName(AuditOpenApi.Names.Audit_GetBotInsights)
+        .Produces<GetBotInsightsResponse>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden);
     });
     Policies(AuditAuth.Permission.AuditRead);
   }
@@ -137,7 +141,8 @@ internal sealed class Summary : Summary<Endpoint>
   public Summary()
   {
     Summary = "Get crawler activity from the Cloudflare edge.";
-    Description = "Returns bots by user agent for the last 7 days against the 7 before, with how many requests were served, refused or errored. User agents are self-reported.";
+    Description =
+      "Returns bots by user agent for the last 7 days against the 7 before, with how many requests were served, refused or errored. User agents are self-reported.";
     Response<GetBotInsightsResponse>(StatusCodes.Status200OK);
     Response(StatusCodes.Status401Unauthorized);
     Response(StatusCodes.Status403Forbidden);

@@ -1,15 +1,18 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Features.People.Get;
 
-internal sealed class GetPersonQueryHandler(IDbConnectionFactory dbConnectionFactory) : IQueryHandler<GetPersonQuery, PersonResponse>
+internal sealed class GetPersonQueryHandler(IDbConnectionFactory dbConnectionFactory)
+  : IQueryHandler<GetPersonQuery, PersonResponse>
 {
   private readonly IDbConnectionFactory _dbConnectionFactory = dbConnectionFactory;
 
-  public async Task<Result<PersonResponse>> Handle(GetPersonQuery GetPersonRequest, CancellationToken cancellationToken)
+  public async Task<Result<PersonResponse>> Handle(
+    GetPersonQuery GetPersonRequest,
+    CancellationToken cancellationToken
+  )
   {
     await using var connection = await _dbConnectionFactory.OpenConnectionAsync(cancellationToken);
 
-    const string sql =
-      $"""
+    const string sql = $"""
         SELECT
           p.user_id as {nameof(PersonResponse.UserId)},
           p.public_id as {nameof(PersonResponse.PublicId)},
@@ -25,10 +28,13 @@ internal sealed class GetPersonQueryHandler(IDbConnectionFactory dbConnectionFac
         WHERE p.public_id = @PublicId
       """;
 
-    var person = await connection.QuerySingleOrDefaultAsync<PersonResponse>(new CommandDefinition(
-      sql,
-      new { GetPersonRequest.PublicId },
-      cancellationToken: cancellationToken));
+    var person = await connection.QuerySingleOrDefaultAsync<PersonResponse>(
+      new CommandDefinition(
+        sql,
+        new { GetPersonRequest.PublicId },
+        cancellationToken: cancellationToken
+      )
+    );
 
     if (person is null)
     {
@@ -38,6 +44,3 @@ internal sealed class GetPersonQueryHandler(IDbConnectionFactory dbConnectionFac
     return person;
   }
 }
-
-
-

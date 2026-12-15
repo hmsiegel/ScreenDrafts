@@ -23,13 +23,23 @@ public sealed class SignalRTestClient : IAsyncDisposable
     get
     {
       _lock.Wait();
-      try { return _messages.ToList().AsReadOnly(); }
-      finally { _lock.Release(); }
+      try
+      {
+        return _messages.ToList().AsReadOnly();
+      }
+      finally
+      {
+        _lock.Release();
+      }
     }
   }
 
   /// <summary>Connect to the test server's DraftHub and join a draft-part group.</summary>
-  public static Task ConnectAsync(Uri hubUrl, string draftPartPublicId, CancellationToken cancellationToken = default)
+  public static Task ConnectAsync(
+    Uri hubUrl,
+    string draftPartPublicId,
+    CancellationToken cancellationToken = default
+  )
   {
     // Stub implementation — wire real HubConnection here when SignalR client package added.
     _ = draftPartPublicId;
@@ -45,14 +55,16 @@ public sealed class SignalRTestClient : IAsyncDisposable
   public async Task<SignalRMessage?> WaitForMessageAsync(
     string method,
     TimeSpan? timeout = null,
-    CancellationToken cancellationToken = default)
+    CancellationToken cancellationToken = default
+  )
   {
     var deadline = DateTime.UtcNow + (timeout ?? TimeSpan.FromSeconds(5));
     while (DateTime.UtcNow < deadline)
     {
       await Task.Delay(50, cancellationToken);
       var msg = ReceivedMessages.FirstOrDefault(m => m.Method == method);
-      if (msg is not null) return msg;
+      if (msg is not null)
+        return msg;
     }
 
     return null;
@@ -61,8 +73,14 @@ public sealed class SignalRTestClient : IAsyncDisposable
   public void Clear()
   {
     _lock.Wait();
-    try { _messages.Clear(); }
-    finally { _lock.Release(); }
+    try
+    {
+      _messages.Clear();
+    }
+    finally
+    {
+      _lock.Release();
+    }
   }
 
   public ValueTask DisposeAsync()

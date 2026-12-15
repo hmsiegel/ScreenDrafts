@@ -15,13 +15,19 @@ public sealed class RemoveDrafterFromTeamTests(DraftsIntegrationTestWebAppFactor
     var drafterId1 = await teamFactory.CreateAndSaveDrafterAsync();
     var drafterId2 = await teamFactory.CreateAndSaveDrafterAsync();
 
-    await Sender.Send(new AddDrafterToTeamCommand { DrafterTeamId = teamId, DrafterId = drafterId1 }, TestContext.Current.CancellationToken);
-    await Sender.Send(new AddDrafterToTeamCommand { DrafterTeamId = teamId, DrafterId = drafterId2 }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddDrafterToTeamCommand { DrafterTeamId = teamId, DrafterId = drafterId1 },
+      TestContext.Current.CancellationToken
+    );
+    await Sender.Send(
+      new AddDrafterToTeamCommand { DrafterTeamId = teamId, DrafterId = drafterId2 },
+      TestContext.Current.CancellationToken
+    );
 
     var command = new RemoveDrafterFromTeamCommand
     {
       DrafterTeamId = teamId,
-      DrafterId = drafterId1
+      DrafterId = drafterId1,
     };
 
     // Act
@@ -42,7 +48,7 @@ public sealed class RemoveDrafterFromTeamTests(DraftsIntegrationTestWebAppFactor
     var command = new RemoveDrafterFromTeamCommand
     {
       DrafterTeamId = "nonexistent-team-id",
-      DrafterId = drafterId
+      DrafterId = drafterId,
     };
 
     // Act
@@ -63,7 +69,7 @@ public sealed class RemoveDrafterFromTeamTests(DraftsIntegrationTestWebAppFactor
     var command = new RemoveDrafterFromTeamCommand
     {
       DrafterTeamId = teamId,
-      DrafterId = "nonexistent-drafter-id"
+      DrafterId = "nonexistent-drafter-id",
     };
 
     // Act
@@ -83,21 +89,27 @@ public sealed class RemoveDrafterFromTeamTests(DraftsIntegrationTestWebAppFactor
     var drafterId1 = await teamFactory.CreateAndSaveDrafterAsync();
     var drafterId2 = await teamFactory.CreateAndSaveDrafterAsync();
 
-    await Sender.Send(new AddDrafterToTeamCommand { DrafterTeamId = teamId, DrafterId = drafterId1 }, TestContext.Current.CancellationToken);
-    await Sender.Send(new AddDrafterToTeamCommand { DrafterTeamId = teamId, DrafterId = drafterId2 }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddDrafterToTeamCommand { DrafterTeamId = teamId, DrafterId = drafterId1 },
+      TestContext.Current.CancellationToken
+    );
+    await Sender.Send(
+      new AddDrafterToTeamCommand { DrafterTeamId = teamId, DrafterId = drafterId2 },
+      TestContext.Current.CancellationToken
+    );
 
     var command = new RemoveDrafterFromTeamCommand
     {
       DrafterTeamId = teamId,
-      DrafterId = drafterId1
+      DrafterId = drafterId1,
     };
 
     // Act
     await Sender.Send(command, TestContext.Current.CancellationToken);
 
     // Assert
-    var team = await DbContext.DrafterTeams
-      .Include(t => t.Drafters)
+    var team = await DbContext
+      .DrafterTeams.Include(t => t.Drafters)
       .SingleAsync(t => t.PublicId == teamId, TestContext.Current.CancellationToken);
 
     team.Drafters.Should().HaveCount(1);

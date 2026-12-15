@@ -5,7 +5,8 @@ public sealed class StatsQueryValidatorTests
   private static QueryStatsQuery Query(
     string metric = StatsMetrics.TitlesDrafted,
     string groupBy = StatsGroupBys.Drafter,
-    Action<Builder>? configure = null)
+    Action<Builder>? configure = null
+  )
   {
     var b = new Builder();
     configure?.Invoke(b);
@@ -82,7 +83,12 @@ public sealed class StatsQueryValidatorTests
     foreach (var metric in StatsMetrics.All)
     {
       metric.GroupBys.Should().NotBeEmpty();
-      metric.GroupBys.Should().OnlyContain(g => StatsGroupBys.IsKnown(g), $"metric '{metric.Code}' lists only known group-bys");
+      metric
+        .GroupBys.Should()
+        .OnlyContain(
+          g => StatsGroupBys.IsKnown(g),
+          $"metric '{metric.Code}' lists only known group-bys"
+        );
     }
   }
 
@@ -91,7 +97,10 @@ public sealed class StatsQueryValidatorTests
   [InlineData(StatsMetrics.CopaceticDrafts, StatsGroupBys.Draft)]
   [InlineData(StatsMetrics.Appearances, StatsGroupBys.Title)]
   [InlineData(StatsMetrics.Appearances, StatsGroupBys.Draft)]
-  public void Metrics_ShouldNotAllowTitleOrDraftGrouping_ForCopaceticDraftsAndAppearances(string metric, string groupBy)
+  public void Metrics_ShouldNotAllowTitleOrDraftGrouping_ForCopaceticDraftsAndAppearances(
+    string metric,
+    string groupBy
+  )
   {
     StatsMetrics.Find(metric)!.GroupBys.Should().NotContain(groupBy);
   }
@@ -162,7 +171,10 @@ public sealed class StatsQueryValidatorTests
   [InlineData(100)]
   public void Validate_ShouldAcceptLimitBoundaries(int limit)
   {
-    StatsQueryValidator.Validate(Query(configure: b => b.Limit = limit)).Spec!.Limit.Should().Be(limit);
+    StatsQueryValidator
+      .Validate(Query(configure: b => b.Limit = limit))
+      .Spec!.Limit.Should()
+      .Be(limit);
   }
 
   [Theory]
@@ -171,8 +183,10 @@ public sealed class StatsQueryValidatorTests
   [InlineData(101)]
   public void Validate_ShouldReturnProblem_WhenLimitIsOutOfRange(int limit)
   {
-    StatsQueryValidator.Validate(Query(configure: b => b.Limit = limit)).Error!.Code
-      .Should().Be("StatsQuery.InvalidLimit");
+    StatsQueryValidator
+      .Validate(Query(configure: b => b.Limit = limit))
+      .Error!.Code.Should()
+      .Be("StatsQuery.InvalidLimit");
   }
 
   // -------------------------------------------------------------------------
@@ -194,14 +208,18 @@ public sealed class StatsQueryValidatorTests
   [InlineData(501)]
   public void Validate_ShouldReturnProblem_WhenMinAppearancesIsOutOfRange(int min)
   {
-    StatsQueryValidator.Validate(Query(configure: b => b.MinAppearances = min)).Error!.Code
-      .Should().Be("StatsQuery.InvalidMinAppearances");
+    StatsQueryValidator
+      .Validate(Query(configure: b => b.MinAppearances = min))
+      .Error!.Code.Should()
+      .Be("StatsQuery.InvalidMinAppearances");
   }
 
   [Fact]
   public void Validate_ShouldReturnProblem_WhenMinAppearancesIsUsedWithoutDrafterGrouping()
   {
-    var result = StatsQueryValidator.Validate(Query(groupBy: StatsGroupBys.Series, configure: b => b.MinAppearances = 5));
+    var result = StatsQueryValidator.Validate(
+      Query(groupBy: StatsGroupBys.Series, configure: b => b.MinAppearances = 5)
+    );
 
     result.Error!.Code.Should().Be("StatsQuery.MinAppearancesNeedsDrafterGrouping");
   }
@@ -213,7 +231,13 @@ public sealed class StatsQueryValidatorTests
   [Fact]
   public void Validate_ShouldReturnProblem_WhenEpisodeFromExceedsEpisodeTo()
   {
-    var result = StatsQueryValidator.Validate(Query(configure: b => { b.EpisodeFrom = 10; b.EpisodeTo = 9; }));
+    var result = StatsQueryValidator.Validate(
+      Query(configure: b =>
+      {
+        b.EpisodeFrom = 10;
+        b.EpisodeTo = 9;
+      })
+    );
 
     result.Error!.Code.Should().Be("StatsQuery.InvalidEpisodeRange");
   }
@@ -221,8 +245,20 @@ public sealed class StatsQueryValidatorTests
   [Fact]
   public void Validate_ShouldAcceptEqualEpisodeFromAndTo_AndOpenEndedRanges()
   {
-    StatsQueryValidator.Validate(Query(configure: b => { b.EpisodeFrom = 7; b.EpisodeTo = 7; })).Spec.Should().NotBeNull();
-    StatsQueryValidator.Validate(Query(configure: b => b.EpisodeFrom = 7)).Spec.Should().NotBeNull();
+    StatsQueryValidator
+      .Validate(
+        Query(configure: b =>
+        {
+          b.EpisodeFrom = 7;
+          b.EpisodeTo = 7;
+        })
+      )
+      .Spec.Should()
+      .NotBeNull();
+    StatsQueryValidator
+      .Validate(Query(configure: b => b.EpisodeFrom = 7))
+      .Spec.Should()
+      .NotBeNull();
     StatsQueryValidator.Validate(Query(configure: b => b.EpisodeTo = 7)).Spec.Should().NotBeNull();
   }
 
@@ -233,16 +269,28 @@ public sealed class StatsQueryValidatorTests
     var fiftyOne = Enumerable.Range(0, 51).Select(i => $"s{i}").ToList();
 
     StatsQueryValidator.Validate(Query(configure: b => b.Series = fifty)).Spec.Should().NotBeNull();
-    StatsQueryValidator.Validate(Query(configure: b => b.Series = fiftyOne)).Error!.Code
-      .Should().Be("StatsQuery.TooManyFilterValues");
-    StatsQueryValidator.Validate(Query(configure: b => b.DraftTypes = fiftyOne)).Error!.Code
-      .Should().Be("StatsQuery.TooManyFilterValues");
+    StatsQueryValidator
+      .Validate(Query(configure: b => b.Series = fiftyOne))
+      .Error!.Code.Should()
+      .Be("StatsQuery.TooManyFilterValues");
+    StatsQueryValidator
+      .Validate(Query(configure: b => b.DraftTypes = fiftyOne))
+      .Error!.Code.Should()
+      .Be("StatsQuery.TooManyFilterValues");
   }
 
   [Fact]
   public void Validate_ShouldBuildCaseInsensitiveFilterSets()
   {
-    var spec = StatsQueryValidator.Validate(Query(configure: b => { b.Series = ["Main"]; b.DraftTypes = ["Standard"]; })).Spec!;
+    var spec = StatsQueryValidator
+      .Validate(
+        Query(configure: b =>
+        {
+          b.Series = ["Main"];
+          b.DraftTypes = ["Standard"];
+        })
+      )
+      .Spec!;
 
     spec.Series.Contains("main").Should().BeTrue();
     spec.DraftTypes.Contains("STANDARD").Should().BeTrue();
@@ -264,12 +312,18 @@ public sealed class StatsQueryValidatorTests
   [Fact]
   public void Validate_ShouldCarryAscendingFlag()
   {
-    StatsQueryValidator.Validate(Query(configure: b => b.Ascending = true)).Spec!.Ascending.Should().BeTrue();
+    StatsQueryValidator
+      .Validate(Query(configure: b => b.Ascending = true))
+      .Spec!.Ascending.Should()
+      .BeTrue();
   }
 
   [Fact]
   public void Validate_ShouldThrow_WhenQueryIsNull()
   {
-    FluentActions.Invoking(() => StatsQueryValidator.Validate(null!)).Should().Throw<ArgumentNullException>();
+    FluentActions
+      .Invoking(() => StatsQueryValidator.Validate(null!))
+      .Should()
+      .Throw<ArgumentNullException>();
   }
 }

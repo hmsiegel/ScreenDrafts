@@ -22,7 +22,12 @@ internal sealed class QueryDataBuilder
 
   public static Guid Id(int n) => new(n, 0, 0, new byte[8]);
 
-  public QueryDataBuilder Draft(int number, string series = "Main", string type = "Standard", int? episode = null)
+  public QueryDataBuilder Draft(
+    int number,
+    string series = "Main",
+    string type = "Standard",
+    int? episode = null
+  )
   {
     _drafts[number] = (series, type, episode);
     return this;
@@ -31,24 +36,28 @@ internal sealed class QueryDataBuilder
   /// <summary>Adds a pick to a draft and returns its id. A draft not declared with <see cref="Draft"/> gets defaults.</summary>
   public Guid Pick(int draft, string media, PickOutcome outcome = PickOutcome.Landed)
   {
-    var meta = _drafts.TryGetValue(draft, out var declared) ? declared : ("Main", "Standard", (int?)draft);
+    var meta = _drafts.TryGetValue(draft, out var declared)
+      ? declared
+      : ("Main", "Standard", (int?)draft);
     var id = Guid.NewGuid();
 
-    _picks.Add(new QueryPickRow
-    {
-      PickId = id,
-      DraftId = Id(draft),
-      DraftPublicId = $"d_{draft}",
-      DraftTitle = $"Draft {draft}",
-      DraftType = meta.Item2,
-      SeriesName = meta.Item1,
-      EpisodeNumber = meta.Item3,
-      MediaPublicId = $"m_{media}",
-      MediaTitle = media,
-      Landed = outcome is PickOutcome.Landed or PickOutcome.Saved,
-      VetoStanding = outcome == PickOutcome.Vetoed,
-      CommissionerOverridden = outcome == PickOutcome.Removed,
-    });
+    _picks.Add(
+      new QueryPickRow
+      {
+        PickId = id,
+        DraftId = Id(draft),
+        DraftPublicId = $"d_{draft}",
+        DraftTitle = $"Draft {draft}",
+        DraftType = meta.Item2,
+        SeriesName = meta.Item1,
+        EpisodeNumber = meta.Item3,
+        MediaPublicId = $"m_{media}",
+        MediaTitle = media,
+        Landed = outcome is PickOutcome.Landed or PickOutcome.Saved,
+        VetoStanding = outcome == PickOutcome.Vetoed,
+        CommissionerOverridden = outcome == PickOutcome.Removed,
+      }
+    );
 
     return id;
   }
@@ -57,39 +66,58 @@ internal sealed class QueryDataBuilder
   {
     foreach (var d in drafters)
     {
-      _credits.Add(new QueryCreditRow
-      {
-        PickId = pickId,
-        DrafterId = Id(1000 + d),
-        DrafterPersonPublicId = $"p_{d}",
-        DrafterPublicId = $"dr_{d}",
-        DrafterName = $"Drafter {d}",
-      });
+      _credits.Add(
+        new QueryCreditRow
+        {
+          PickId = pickId,
+          DrafterId = Id(1000 + d),
+          DrafterPersonPublicId = $"p_{d}",
+          DrafterPublicId = $"dr_{d}",
+          DrafterName = $"Drafter {d}",
+        }
+      );
     }
 
     return this;
   }
 
-  public QueryDataBuilder Veto(Guid pickId, int kind, int issuer, bool overridden = false, bool self = false)
+  public QueryDataBuilder Veto(
+    Guid pickId,
+    int kind,
+    int issuer,
+    bool overridden = false,
+    bool self = false
+  )
   {
-    _vetoes.Add(new QueryVetoRow
-    {
-      VetoId = Guid.NewGuid(),
-      PickId = pickId,
-      IssuedByKind = kind,
-      IssuedByIdValue = kind == DrafterKind ? Id(1000 + issuer) : Id(5000 + issuer),
-      IssuedByName = $"Issuer {issuer}",
-      IsOverridden = overridden,
-      IsSelfVeto = self,
-    });
+    _vetoes.Add(
+      new QueryVetoRow
+      {
+        VetoId = Guid.NewGuid(),
+        PickId = pickId,
+        IssuedByKind = kind,
+        IssuedByIdValue = kind == DrafterKind ? Id(1000 + issuer) : Id(5000 + issuer),
+        IssuedByName = $"Issuer {issuer}",
+        IsOverridden = overridden,
+        IsSelfVeto = self,
+      }
+    );
 
     return this;
   }
 
   public QueryDataset Build() =>
-    new() { Picks = _picks, Credits = _credits, Vetoes = _vetoes };
+    new()
+    {
+      Picks = _picks,
+      Credits = _credits,
+      Vetoes = _vetoes,
+    };
 
-  public static StatsQuerySpec Spec(string metric, string groupBy, Action<SpecOptions>? configure = null)
+  public static StatsQuerySpec Spec(
+    string metric,
+    string groupBy,
+    Action<SpecOptions>? configure = null
+  )
   {
     var o = new SpecOptions();
     configure?.Invoke(o);

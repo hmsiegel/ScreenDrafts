@@ -10,9 +10,8 @@ internal static class ConfigureWeeklySpotlightRotationJob
     quartz.AddTrigger<WeeklySpotlightRotationJob>(trigger =>
       trigger
         .ForJob(jobName)
-        .WithCronSchedule(
-          CronExpression.Parse("0 0 0 ? * MON *", CronFormat.Quartz),
-          cron => cron.InTimeZone(TimeZoneInfo.Utc)
+        .WithCronSchedule(CronExpression.Parse("0 0 0 ? * MON *", CronFormat.Quartz), cron =>
+          cron.InTimeZone(TimeZoneInfo.Utc)
         )
     );
   }

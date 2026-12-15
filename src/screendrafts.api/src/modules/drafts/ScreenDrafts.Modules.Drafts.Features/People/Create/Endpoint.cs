@@ -10,11 +10,11 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<CreatePersonRequest, strin
     Description(x =>
     {
       x.WithTags(DraftsOpenApi.Tags.People)
-       .WithName(DraftsOpenApi.Names.People_CreatePerson)
-       .Produces<string>(StatusCodes.Status201Created)
-       .Produces(StatusCodes.Status400BadRequest)
-       .Produces(StatusCodes.Status401Unauthorized)
-       .Produces(StatusCodes.Status403Forbidden);
+        .WithName(DraftsOpenApi.Names.People_CreatePerson)
+        .Produces<string>(StatusCodes.Status201Created)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden);
     });
     Policies(DraftsAuth.Permissions.PersonCreate);
   }
@@ -26,16 +26,11 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<CreatePersonRequest, strin
       UserId = req.UserId,
       FirstName = req.FirstName,
       LastName = req.LastName,
-      PublicId = req.PublicId
+      PublicId = req.PublicId,
     };
 
     var result = await Sender.Send(CreatePersonCommand, ct);
 
-    await this.SendCreatedAsync(
-      result.Map(id => id.ToString()),
-      PeopleLocations.ById,
-      ct);
+    await this.SendCreatedAsync(result.Map(id => id.ToString()), PeopleLocations.ById, ct);
   }
 }
-
-

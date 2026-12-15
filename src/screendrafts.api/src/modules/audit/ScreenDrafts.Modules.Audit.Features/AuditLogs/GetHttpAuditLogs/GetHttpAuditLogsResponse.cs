@@ -7,4 +7,3 @@ internal sealed record GetHttpAuditLogsResponse
   public DateTimeOffset? NextCursorTimestamp { get; init; }
   public bool HasMoreItems { get; init; }
 }
-

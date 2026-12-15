@@ -61,4 +61,3 @@ public class HostTests : DraftsBaseTest
     host.PublicId.Should().Be(publicId);
   }
 }
-

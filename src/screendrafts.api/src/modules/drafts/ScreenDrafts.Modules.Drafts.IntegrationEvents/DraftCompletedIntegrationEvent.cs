@@ -5,8 +5,8 @@ public sealed class DraftCompletedIntegrationEvent(
   DateTime occurredOnUtc,
   Guid draftId,
   string draftTitle,
-  bool isPatreon)
-  : IntegrationEvent(id, occurredOnUtc)
+  bool isPatreon
+) : IntegrationEvent(id, occurredOnUtc)
 {
   public Guid DraftId { get; set; } = draftId;
   public string DraftTitle { get; set; } = draftTitle;

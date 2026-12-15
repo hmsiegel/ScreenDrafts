@@ -26,8 +26,7 @@ public sealed class ExportDraftersWikiPageTests(DraftsIntegrationTestWebAppFacto
 
     var page = await ExportDrafterPageAsync(matt);
 
-    page
-      .Should()
+    page.Should()
       .Contain(
         "'''Matt Singer''' is a [[Guest G.M.]] on [[Screen Drafts]], "
           + "participating in the [[Zulu Draft]], [[Mid Draft]] and [[Alpha Draft]].\n\n"
@@ -44,8 +43,7 @@ public sealed class ExportDraftersWikiPageTests(DraftsIntegrationTestWebAppFacto
 
     var page = await ExportDrafterPageAsync(matt);
 
-    page
-      .Should()
+    page.Should()
       .Contain(
         "'''Matt Singer''' is a drafter on [[Screen Drafts]], participating in the [[Only Draft]].\n\n"
       );
@@ -67,8 +65,7 @@ public sealed class ExportDraftersWikiPageTests(DraftsIntegrationTestWebAppFacto
 
     var page = await ExportDrafterPageAsync(matt);
 
-    page
-      .Should()
+    page.Should()
       .Contain(
         "Matt also served as [[Guest Commissioner]] for the [[Led Draft]] "
           + "and [[Guest Co-Commissioner]] for the [[Assisted Draft]].\n\n==Draft History=="
@@ -196,8 +193,7 @@ public sealed class ExportDraftersWikiPageTests(DraftsIntegrationTestWebAppFacto
 
     var page = await ExportDrafterPageAsync(matt);
 
-    page
-      .Should()
+    page.Should()
       .EndWith(
         "\n\n{{DEFAULTSORT:Singer, Matt}}\n"
           + "[[Category:Drafters]]\n"
@@ -239,10 +235,21 @@ public sealed class ExportDraftersWikiPageTests(DraftsIntegrationTestWebAppFacto
     // Patreon-only draft: picks (one vetoed), vetoes used, everything the stats could count.
     var secret = await Seed.DraftAsync("Patreon Only Draft");
     var secretPart = await Seed.PartAsync(secret, 1, patreon: Date(2024, 2, 1));
-    var secretRow = await Seed.ParticipantAsync(secretPart, matt, vetoesUsed: 4, vetoesRollingIn: 3);
+    var secretRow = await Seed.ParticipantAsync(
+      secretPart,
+      matt,
+      vetoesUsed: 4,
+      vetoesRollingIn: 3
+    );
     var bobSecret = await Seed.ParticipantAsync(secretPart, bob);
     await Seed.PickAsync(secretPart, secretRow, await Seed.MovieAsync("Secret One"), 7, 1);
-    var secretVetoed = await Seed.PickAsync(secretPart, secretRow, await Seed.MovieAsync("Secret Two"), 6, 2);
+    var secretVetoed = await Seed.PickAsync(
+      secretPart,
+      secretRow,
+      await Seed.MovieAsync("Secret Two"),
+      6,
+      2
+    );
     await Seed.VetoAsync(secretVetoed, bobSecret, sequence: 1);
 
     // Mixed draft: part I is main feed, part II is Patreon-only.
@@ -262,7 +269,9 @@ public sealed class ExportDraftersWikiPageTests(DraftsIntegrationTestWebAppFacto
     block.Should().Contain("  | filmsdrafted=2\n");
     block.Should().Contain("  | picksvetoed=0\n");
     block.Should().Contain("  | vetoused=1\n");
-    block.Should().Contain("  | rollover=\n", "the Patreon participation's spare vetoes must not count");
+    block
+      .Should()
+      .Contain("  | rollover=\n", "the Patreon participation's spare vetoes must not count");
     page.Should().Contain("[[Main Film]]").And.Contain("[[Mixed Public]]");
     page.Should().NotContain("Patreon Only Draft");
     page.Should().NotContain("Secret One").And.NotContain("Secret Two");

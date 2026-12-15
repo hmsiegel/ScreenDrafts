@@ -9,7 +9,8 @@ public sealed class AuditDomainEventDispatcher : IAuditDomainEventDispatcher
     var handlers = DomainEventHandlersFactory.GetHandlers(
       domainEvent.GetType(),
       provider,
-      typeof(AuditDomainEventDispatcher).Assembly);
+      typeof(AuditDomainEventDispatcher).Assembly
+    );
 
     foreach (var handler in handlers)
     {

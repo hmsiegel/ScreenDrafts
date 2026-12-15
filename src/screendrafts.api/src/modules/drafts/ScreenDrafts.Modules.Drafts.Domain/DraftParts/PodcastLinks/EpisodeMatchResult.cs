@@ -1,6 +1,9 @@
 namespace ScreenDrafts.Modules.Drafts.Domain.DraftParts.PodcastLinks;
 
-public sealed record EpisodeMatchResult(EpisodeMatchOutcome Outcome, EpisodeCandidate? Episode = null)
+public sealed record EpisodeMatchResult(
+  EpisodeMatchOutcome Outcome,
+  EpisodeCandidate? Episode = null
+)
 {
   public static readonly EpisodeMatchResult NoCandidates = new(EpisodeMatchOutcome.NoCandidates);
 

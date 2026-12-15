@@ -3,8 +3,8 @@
 public sealed class ParticipantAddedDomainEvent(
   Guid draftPartId,
   Guid participantIdValue,
-  ParticipantKind participantKind)
-  : DomainEvent
+  ParticipantKind participantKind
+) : DomainEvent
 {
   public Guid DraftPartId { get; init; } = draftPartId;
   public Guid ParticipantIdValue { get; init; } = participantIdValue;

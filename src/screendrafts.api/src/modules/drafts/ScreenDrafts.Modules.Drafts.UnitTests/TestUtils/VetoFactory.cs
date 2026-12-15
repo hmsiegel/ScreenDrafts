@@ -11,8 +11,6 @@ public static class VetoFactory
     var participantId = Participant.From(drafter.Id);
     var draftPartParticipant = DraftPartParticipant.Create(pick.DraftPart, participantId);
 
-    return Veto.Create(
-      pick: pick,
-      issuedByParticipant: draftPartParticipant);
+    return Veto.Create(pick: pick, issuedByParticipant: draftPartParticipant);
   }
 }

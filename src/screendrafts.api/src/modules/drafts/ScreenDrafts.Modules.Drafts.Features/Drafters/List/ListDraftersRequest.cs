@@ -1,5 +1,4 @@
-﻿
-namespace ScreenDrafts.Modules.Drafts.Features.Drafters.List;
+﻿namespace ScreenDrafts.Modules.Drafts.Features.Drafters.List;
 
 internal sealed record ListDraftersRequest
 {
@@ -10,4 +9,3 @@ internal sealed record ListDraftersRequest
   public string? Sort { get; init; }
   public string? Direction { get; init; }
 }
-

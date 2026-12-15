@@ -4,17 +4,24 @@ internal sealed class UpdateDraftBoardItemCommandHandler(
   IDraftBoardRepository draftBoardRepository,
   IDraftRepository draftRepository,
   DraftBoardParticipantResolver draftParticipantResolver,
-  ICacheService cacheService)
-  : ICommandHandler<UpdateDraftBoardItemCommand>
+  ICacheService cacheService
+) : ICommandHandler<UpdateDraftBoardItemCommand>
 {
   private readonly IDraftBoardRepository _draftBoardRepository = draftBoardRepository;
   private readonly IDraftRepository _draftRepository = draftRepository;
   private readonly ICacheService _cacheService = cacheService;
-  private readonly DraftBoardParticipantResolver _draftBoardParticipantResolver = draftParticipantResolver;
+  private readonly DraftBoardParticipantResolver _draftBoardParticipantResolver =
+    draftParticipantResolver;
 
-  public async Task<Result> Handle(UpdateDraftBoardItemCommand request, CancellationToken cancellationToken)
+  public async Task<Result> Handle(
+    UpdateDraftBoardItemCommand request,
+    CancellationToken cancellationToken
+  )
   {
-    var participant = await _draftBoardParticipantResolver.ResolveAsync(request.UserPublicId, cancellationToken);
+    var participant = await _draftBoardParticipantResolver.ResolveAsync(
+      request.UserPublicId,
+      cancellationToken
+    );
 
     if (participant is null)
     {
@@ -31,7 +38,8 @@ internal sealed class UpdateDraftBoardItemCommandHandler(
     var board = await _draftBoardRepository.GetByDraftAndParticipantAsync(
       draftId: draft.Id,
       participantId: participant.Participant,
-      cancellationToken: cancellationToken);
+      cancellationToken: cancellationToken
+    );
 
     if (board is null)
     {
@@ -46,10 +54,9 @@ internal sealed class UpdateDraftBoardItemCommandHandler(
     }
 
     await _cacheService.RemoveAsync(
-      key: DraftsCacheKeys.DraftBoard(
-        draftPublicId: request.DraftId,
-        userId: participant.UserId),
-      cancellationToken: cancellationToken);
+      key: DraftsCacheKeys.DraftBoard(draftPublicId: request.DraftId, userId: participant.UserId),
+      cancellationToken: cancellationToken
+    );
 
     _draftBoardRepository.Update(board);
 

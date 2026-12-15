@@ -1,5 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
-
   <PropertyGroup>
     <UserSecretsId>2d1520fb-f9a2-4f4b-9f20-b65109ec2e4b</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
@@ -21,5 +20,4 @@
     <PackageReference Include="Serilog.Sinks.Seq" />
     <PackageReference Include="Yarp.ReverseProxy" />
   </ItemGroup>
-
 </Project>

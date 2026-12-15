@@ -25,13 +25,13 @@ public sealed class DrafterHonorific(string name, int value)
   /// </summary>
   public static readonly DrafterHonorific Legend = new(nameof(Legend), 4);
 
-  public static DrafterHonorific FromAppearanceCount(int count)
-    => count switch
+  public static DrafterHonorific FromAppearanceCount(int count) =>
+    count switch
     {
       >= 20 => Legend,
       >= 15 => Mvp,
       >= 10 => HallOfFame,
       >= 5 => AllStar,
-      _ => None
+      _ => None,
     };
 }

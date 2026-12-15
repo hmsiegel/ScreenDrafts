@@ -9,7 +9,8 @@ public sealed class TriviaResult : Entity<TriviaResultId>
     int questionsWon,
     Participant participantId,
     DraftPart draftPart,
-    TriviaResultId? id = null)
+    TriviaResultId? id = null
+  )
   {
     Id = id ?? TriviaResultId.CreateUnique();
     Position = position;
@@ -19,16 +20,13 @@ public sealed class TriviaResult : Entity<TriviaResultId>
     DraftPartId = draftPart.Id;
   }
 
-  private TriviaResult()
-  {
-  }
+  private TriviaResult() { }
 
   public DraftPartId DraftPartId { get; private set; } = default!;
   public DraftPart DraftPart { get; private set; } = default!;
   public SubDraftId? SubDraftId { get; private set; } = default!;
 
   public Participant ParticipantId { get; private set; } = default!;
-
 
   public int Position { get; private set; }
 
@@ -39,7 +37,8 @@ public sealed class TriviaResult : Entity<TriviaResultId>
     int questionsWon,
     Participant participantId,
     DraftPart draftPart,
-    TriviaResultId? id = null)
+    TriviaResultId? id = null
+  )
   {
     ArgumentNullException.ThrowIfNull(draftPart);
 
@@ -58,7 +57,8 @@ public sealed class TriviaResult : Entity<TriviaResultId>
       questionsWon: questionsWon,
       participantId: participantId,
       draftPart: draftPart,
-      id: id);
+      id: id
+    );
 
     return triviaResult;
   }
@@ -69,7 +69,8 @@ public sealed class TriviaResult : Entity<TriviaResultId>
     Participant participantId,
     DraftPart draftPart,
     SubDraftId subDraftId,
-    TriviaResultId? id = null)
+    TriviaResultId? id = null
+  )
   {
     ArgumentNullException.ThrowIfNull(draftPart);
 
@@ -88,7 +89,8 @@ public sealed class TriviaResult : Entity<TriviaResultId>
       questionsWon: questionsWon,
       participantId: participantId,
       draftPart: draftPart,
-      id: id);
+      id: id
+    );
 
     if (result.IsFailure)
     {

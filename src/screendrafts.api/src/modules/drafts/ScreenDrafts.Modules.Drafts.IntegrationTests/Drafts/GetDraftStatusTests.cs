@@ -12,10 +12,7 @@ public sealed class GetDraftStatusTests(DraftsIntegrationTestWebAppFactory facto
   {
     // Arrange
     var draftId = await CreateDraftAsync();
-    var query = new GetDraftStatusQuery
-    {
-      DraftPublicId = draftId
-    };
+    var query = new GetDraftStatusQuery { DraftPublicId = draftId };
 
     // Act
     var result = await Sender.Send(query, TestContext.Current.CancellationToken);
@@ -33,10 +30,7 @@ public sealed class GetDraftStatusTests(DraftsIntegrationTestWebAppFactory facto
   public async Task GetDraftStatus_WithNonExistentDraftId_ShouldReturnErrorAsync()
   {
     // Arrange
-    var query = new GetDraftStatusQuery
-    {
-      DraftPublicId = Faker.Random.AlphaNumeric(10)
-    };
+    var query = new GetDraftStatusQuery { DraftPublicId = Faker.Random.AlphaNumeric(10) };
 
     // Act
     var result = await Sender.Send(query, TestContext.Current.CancellationToken);
@@ -51,10 +45,7 @@ public sealed class GetDraftStatusTests(DraftsIntegrationTestWebAppFactory facto
   public async Task GetDraftStatus_WithEmptyDraftId_ShouldReturnErrorAsync()
   {
     // Arrange
-    var query = new GetDraftStatusQuery
-    {
-      DraftPublicId = string.Empty
-    };
+    var query = new GetDraftStatusQuery { DraftPublicId = string.Empty };
 
     // Act
     var result = await Sender.Send(query, TestContext.Current.CancellationToken);
@@ -70,10 +61,7 @@ public sealed class GetDraftStatusTests(DraftsIntegrationTestWebAppFactory facto
   {
     // Arrange
     var draftId = await CreateDraftAsync();
-    var query = new GetDraftStatusQuery
-    {
-      DraftPublicId = draftId
-    };
+    var query = new GetDraftStatusQuery { DraftPublicId = draftId };
 
     // Act
     var result = await Sender.Send(query, TestContext.Current.CancellationToken);
@@ -89,10 +77,7 @@ public sealed class GetDraftStatusTests(DraftsIntegrationTestWebAppFactory facto
   {
     // Arrange
     var draftId = await CreateDraftWithAutoPartAsync();
-    var query = new GetDraftStatusQuery
-    {
-      DraftPublicId = draftId
-    };
+    var query = new GetDraftStatusQuery { DraftPublicId = draftId };
 
     // Act
     var result = await Sender.Send(query, TestContext.Current.CancellationToken);
@@ -121,21 +106,27 @@ public sealed class GetDraftStatusTests(DraftsIntegrationTestWebAppFactory facto
   private async Task<string> CreateDraftWithAutoPartAsync()
   {
     var seriesId = await CreateSeriesAsync();
-    var draftResult = await Sender.Send(new CreateDraftCommand
-    {
-      Title = Faker.Company.CompanyName(),
-      DraftType = DraftType.Standard.Value,
-      SeriesId = seriesId,
-    }, TestContext.Current.CancellationToken);
+    var draftResult = await Sender.Send(
+      new CreateDraftCommand
+      {
+        Title = Faker.Company.CompanyName(),
+        DraftType = DraftType.Standard.Value,
+        SeriesId = seriesId,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     var draftPublicId = draftResult.Value;
-    await Sender.Send(new CreateDraftPartCommand
-    {
-      DraftPublicId = draftPublicId,
-      PartIndex = 1,
-      MinimumPosition = 1,
-      MaximumPosition = 7,
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new CreateDraftPartCommand
+      {
+        DraftPublicId = draftPublicId,
+        PartIndex = 1,
+        MinimumPosition = 1,
+        MaximumPosition = 7,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     return draftPublicId;
   }
@@ -150,7 +141,7 @@ public sealed class GetDraftStatusTests(DraftsIntegrationTestWebAppFactory facto
       ContinuityScope = ContinuityScope.None.Value,
       ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
       AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.Standard.Value
+      DefaultDraftType = DraftType.Standard.Value,
     };
 
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);

@@ -76,7 +76,10 @@ internal sealed class MediaPeopleAttacher(
         // Neither id matched. TMDb may know a legacy person under a different IMDb id (or none),
         // so reuse the one legacy person on this title with the same name. Two legacy people
         // with that name, or none, means create a new person as before.
-        legacyOnTitle ??= [.. await _personRepository.GetLegacyPeopleOnMediaAsync(media.Id.Value, cancellationToken)];
+        legacyOnTitle ??=
+        [
+          .. await _personRepository.GetLegacyPeopleOnMediaAsync(media.Id.Value, cancellationToken),
+        ];
 
         var sameName = legacyOnTitle
           .Where(p =>

@@ -7,5 +7,6 @@ public static class HostsFactory
   public static Result<Host> CreateHost() =>
     Host.Create(
       person: PersonFactory.CreatePerson().Value,
-      publicId: _faker.Random.AlphaNumeric(10));
+      publicId: _faker.Random.AlphaNumeric(10)
+    );
 }

@@ -62,7 +62,9 @@ public sealed class GuestDraftInvitationSentConsumerTests
   [Fact]
   public async Task Handle_ShouldThrow_WhenEventIsNullAsync()
   {
-    var consumer = new GuestDraftInvitationSentIntegrationEventConsumer(new RecordingEmailService());
+    var consumer = new GuestDraftInvitationSentIntegrationEventConsumer(
+      new RecordingEmailService()
+    );
 
     var act = async () => await consumer.Handle(null!, TestContext.Current.CancellationToken);
 

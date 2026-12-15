@@ -4,8 +4,8 @@ internal sealed class RemoveRoleFromUserCommandHandler(
   IUsersApi usersApi,
   IDbConnectionFactory dbConnectionFactory,
   IEventBus eventBus,
-  IDateTimeProvider dateTimeProvider)
-  : ICommandHandler<RemoveRoleFromUserCommand, bool>
+  IDateTimeProvider dateTimeProvider
+) : ICommandHandler<RemoveRoleFromUserCommand, bool>
 {
   private readonly IUsersApi _usersApi = usersApi;
   private readonly IDbConnectionFactory _dbConnectionFactory = dbConnectionFactory;
@@ -14,7 +14,8 @@ internal sealed class RemoveRoleFromUserCommandHandler(
 
   public async Task<Result<bool>> Handle(
     RemoveRoleFromUserCommand request,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken
+  )
   {
     await using var connection = await _dbConnectionFactory.OpenConnectionAsync(cancellationToken);
 
@@ -25,8 +26,7 @@ internal sealed class RemoveRoleFromUserCommandHandler(
       return Result.Failure<bool>(AdministrationErrors.UserNotFound(request.UserPublicId));
     }
 
-    const string deltaSql =
-      $"""
+    const string deltaSql = $"""
       SELECT rp.permission_code AS {nameof(PermissionRow.PermissionCode)}
       FROM administration.role_permissions rp
       WHERE rp.role_name = @RoleName
@@ -39,21 +39,19 @@ internal sealed class RemoveRoleFromUserCommandHandler(
         )
       """;
 
-    var permissionCodesToRemove = (await connection.QueryAsync<PermissionRow>(
-      new CommandDefinition(
-        deltaSql,
-        new
-        {
-          request.RoleName,
-          user.UserId,
-        },
-        cancellationToken: cancellationToken)))
-        .Select(r => r.PermissionCode)
-        .ToList();
+    var permissionCodesToRemove = (
+      await connection.QueryAsync<PermissionRow>(
+        new CommandDefinition(
+          deltaSql,
+          new { request.RoleName, user.UserId },
+          cancellationToken: cancellationToken
+        )
+      )
+    )
+      .Select(r => r.PermissionCode)
+      .ToList();
 
-
-    const string deleteSql =
-      """
+    const string deleteSql = """
       DELETE FROM administration.user_roles
       WHERE user_id = @UserId
         AND role_name = @RoleName
@@ -62,12 +60,10 @@ internal sealed class RemoveRoleFromUserCommandHandler(
     await connection.ExecuteAsync(
       new CommandDefinition(
         deleteSql,
-        new
-        {
-          user.UserId,
-          request.RoleName
-        },
-        cancellationToken: cancellationToken));
+        new { user.UserId, request.RoleName },
+        cancellationToken: cancellationToken
+      )
+    );
 
     await _eventBus.PublishAsync(
       new UserRoleRemovedIntegrationEvent(
@@ -75,13 +71,13 @@ internal sealed class RemoveRoleFromUserCommandHandler(
         occurredOnUtc: _dateTimeProvider.UtcNow,
         userId: user.UserId,
         roleName: request.RoleName,
-        permissionCodesToRemove: permissionCodesToRemove), 
-      cancellationToken);
+        permissionCodesToRemove: permissionCodesToRemove
+      ),
+      cancellationToken
+    );
 
     return Result.Success(true);
   }
 
   private sealed record PermissionRow(string PermissionCode);
 }
-
-

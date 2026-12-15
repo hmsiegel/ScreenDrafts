@@ -4,7 +4,9 @@ internal sealed class DbConnectionFactory(NpgsqlDataSource dataSource) : IDbConn
 {
   private readonly NpgsqlDataSource _dataSource = dataSource;
 
-  public async ValueTask<DbConnection> OpenConnectionAsync(CancellationToken cancellationToken = default)
+  public async ValueTask<DbConnection> OpenConnectionAsync(
+    CancellationToken cancellationToken = default
+  )
   {
     return await _dataSource.OpenConnectionAsync(cancellationToken);
   }

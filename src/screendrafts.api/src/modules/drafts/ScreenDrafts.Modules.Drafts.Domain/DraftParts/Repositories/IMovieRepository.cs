@@ -9,6 +9,12 @@ public interface IMovieRepository : IRepository<Movie, Guid>
   Task<bool> ExistsByImdbIdAsync(string imdbId, CancellationToken cancellationToken);
   Task<bool> ExistsByTmdbIdAsync(int tmdbId, CancellationToken cancellationToken);
   Task<bool> ExistsByIgdbIdAsync(int igdbId, CancellationToken cancellationToken);
-  Task<HashSet<int>> GetExistingTmdbIdsAsync(IReadOnlyList<int> validTmdbIds, CancellationToken cancellationToken);
-  Task<HashSet<int>> GetExistingIgdbIdsAsync(IReadOnlyList<int> validIgdbIds, CancellationToken cancellationToken);
+  Task<HashSet<int>> GetExistingTmdbIdsAsync(
+    IReadOnlyList<int> validTmdbIds,
+    CancellationToken cancellationToken
+  );
+  Task<HashSet<int>> GetExistingIgdbIdsAsync(
+    IReadOnlyList<int> validIgdbIds,
+    CancellationToken cancellationToken
+  );
 }

@@ -23,7 +23,11 @@ public class EmailChangeDomainEventHandlersTests
     await handler.Handle(domainEvent, CancellationToken.None);
 
     // Assert
-    var published = eventBus.PublishedEvents.Single().Should().BeOfType<UserEmailChangedIntegrationEvent>().Subject;
+    var published = eventBus
+      .PublishedEvents.Single()
+      .Should()
+      .BeOfType<UserEmailChangedIntegrationEvent>()
+      .Subject;
     published.UserId.Should().Be(userId);
     published.NewEmail.Should().Be("new@example.com");
     published.OccurredOnUtc.Should().Be(now);
@@ -35,7 +39,10 @@ public class EmailChangeDomainEventHandlersTests
     // Arrange
     var eventBus = new RecordingEventBus();
     var now = new DateTime(2026, 9, 14, 12, 0, 0, DateTimeKind.Utc);
-    var handler = new UserEmailChangeRequestedDomainEventHandler(eventBus, new FixedDateTimeProvider(now));
+    var handler = new UserEmailChangeRequestedDomainEventHandler(
+      eventBus,
+      new FixedDateTimeProvider(now)
+    );
     var userId = Guid.NewGuid();
     var domainEvent = new UserEmailChangeRequestedDomainEvent(
       userId,

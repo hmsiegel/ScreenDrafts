@@ -17,7 +17,10 @@ public sealed class GetActivityInsightsTests(AuditIntegrationTestWebAppFactory f
     await WriteHttpLogAsync(Http(null, "Movies.Search", "/movies/search", at, 200, 20));
 
     // Act
-    var result = await Sender.Send(new GetActivityInsightsQuery(7), TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new GetActivityInsightsQuery(7),
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -32,10 +35,15 @@ public sealed class GetActivityInsightsTests(AuditIntegrationTestWebAppFactory f
   {
     // Arrange
     var at = NoonUtc(daysAgo: 1);
-    await WriteHttpLogAsync(Http("user-a", "Audit.GetSignupInsights", "/audit/insights/signups", at, 200, 30));
+    await WriteHttpLogAsync(
+      Http("user-a", "Audit.GetSignupInsights", "/audit/insights/signups", at, 200, 30)
+    );
 
     // Act
-    var result = await Sender.Send(new GetActivityInsightsQuery(7), TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new GetActivityInsightsQuery(7),
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.Value.Days.Sum(d => d.Requests).Should().Be(0);
@@ -53,7 +61,10 @@ public sealed class GetActivityInsightsTests(AuditIntegrationTestWebAppFactory f
     await WriteHttpLogAsync(Http(null, "Movies.Search", "/movies/search", at, 200, 10));
 
     // Act
-    var result = await Sender.Send(new GetActivityInsightsQuery(7), TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new GetActivityInsightsQuery(7),
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.Value.TopEndpoints.Should().HaveCount(2);
@@ -66,17 +77,23 @@ public sealed class GetActivityInsightsTests(AuditIntegrationTestWebAppFactory f
   public async Task Handle_ShortensIntegrationEventNamesAsync()
   {
     // Arrange
-    await WriteDomainEventLogAsync(new DomainEventAuditLog(
-      Id: Guid.NewGuid(),
-      OccurredOnUtc: NoonUtc(daysAgo: 1),
-      EventType: "ScreenDrafts.Modules.Drafts.IntegrationEvents.DraftCompletedIntegrationEvent",
-      SourceModule: "Drafts",
-      ActorId: null,
-      EntityId: null,
-      Payload: "{}"));
+    await WriteDomainEventLogAsync(
+      new DomainEventAuditLog(
+        Id: Guid.NewGuid(),
+        OccurredOnUtc: NoonUtc(daysAgo: 1),
+        EventType: "ScreenDrafts.Modules.Drafts.IntegrationEvents.DraftCompletedIntegrationEvent",
+        SourceModule: "Drafts",
+        ActorId: null,
+        EntityId: null,
+        Payload: "{}"
+      )
+    );
 
     // Act
-    var result = await Sender.Send(new GetActivityInsightsQuery(7), TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new GetActivityInsightsQuery(7),
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.Value.TopEvents.Should().ContainSingle();
@@ -85,7 +102,10 @@ public sealed class GetActivityInsightsTests(AuditIntegrationTestWebAppFactory f
   }
 
   [Theory]
-  [InlineData("ScreenDrafts.Modules.Drafts.IntegrationEvents.DraftCompletedIntegrationEvent", "DraftCompleted")]
+  [InlineData(
+    "ScreenDrafts.Modules.Drafts.IntegrationEvents.DraftCompletedIntegrationEvent",
+    "DraftCompleted"
+  )]
   [InlineData("ScreenDrafts.Modules.Users.IntegrationEvents.UserRegistered", "UserRegistered")]
   [InlineData("IntegrationEvent", "IntegrationEvent")]
   [InlineData("Plain", "Plain")]
@@ -103,7 +123,8 @@ public sealed class GetActivityInsightsTests(AuditIntegrationTestWebAppFactory f
     string route,
     DateTimeOffset at,
     int statusCode,
-    int durationMs) =>
+    int durationMs
+  ) =>
     new(
       Id: Guid.NewGuid(),
       CorrelationId: Guid.NewGuid(),
@@ -116,5 +137,6 @@ public sealed class GetActivityInsightsTests(AuditIntegrationTestWebAppFactory f
       DurationMs: durationMs,
       RequestBody: null,
       ResponseBody: null,
-      IpAddress: "127.0.0.1");
+      IpAddress: "127.0.0.1"
+    );
 }

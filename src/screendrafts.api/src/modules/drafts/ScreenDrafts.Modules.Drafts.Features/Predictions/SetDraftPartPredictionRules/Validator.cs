@@ -4,8 +4,7 @@
 // Validator
 // ============================================================
 
-internal sealed class Validator
-  : AbstractValidator<SetDraftPartPredictionRulesCommand>
+internal sealed class Validator : AbstractValidator<SetDraftPartPredictionRulesCommand>
 {
   public Validator()
   {

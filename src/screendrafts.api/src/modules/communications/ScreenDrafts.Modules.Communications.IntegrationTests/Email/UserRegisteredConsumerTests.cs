@@ -8,7 +8,11 @@ public sealed class UserRegisteredConsumerTests
     // Arrange
     var factory = new FakeDbConnectionFactory();
     var consumer = new UserRegisteredIntegrationEventConsumer(factory);
-    var integrationEvent = BuildEvent(firstName: "Jane", lastName: "Doe", email: "jane@example.com");
+    var integrationEvent = BuildEvent(
+      firstName: "Jane",
+      lastName: "Doe",
+      email: "jane@example.com"
+    );
 
     // Act
     await consumer.Handle(integrationEvent, CancellationToken.None);
@@ -24,7 +28,11 @@ public sealed class UserRegisteredConsumerTests
     // Arrange
     var factory = new FakeDbConnectionFactory();
     var consumer = new UserRegisteredIntegrationEventConsumer(factory);
-    var integrationEvent = BuildEvent(firstName: "John", lastName: "Smith", email: "john@example.com");
+    var integrationEvent = BuildEvent(
+      firstName: "John",
+      lastName: "Smith",
+      email: "john@example.com"
+    );
 
     // Act
     var act = async () => await consumer.Handle(integrationEvent, CancellationToken.None);
@@ -40,7 +48,8 @@ public sealed class UserRegisteredConsumerTests
   private static UserRegisteredIntegrationEvent BuildEvent(
     string firstName = "Jane",
     string lastName = "Doe",
-    string email = "jane@example.com")
+    string email = "jane@example.com"
+  )
   {
     return new UserRegisteredIntegrationEvent(
       id: Guid.NewGuid(),
@@ -49,6 +58,7 @@ public sealed class UserRegisteredConsumerTests
       email: email,
       firstName: firstName,
       lastName: lastName,
-      middleName: null);
+      middleName: null
+    );
   }
 }

@@ -5,22 +5,23 @@ internal sealed class AddPermissionCommandHandler(IDbConnectionFactory connectio
 {
   private readonly IDbConnectionFactory _connectionFactory = connectionFactory;
 
-  public async Task<Result> Handle(AddPermissionCommand request, CancellationToken cancellationToken)
+  public async Task<Result> Handle(
+    AddPermissionCommand request,
+    CancellationToken cancellationToken
+  )
   {
     await using var connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);
 
-    const string existsSql =
-      """
+    const string existsSql = """
       SELECT COUNT(1)
       FROM administration.permissions
       WHERE code = @Code
       """;
 
-    var exists = await connection.ExecuteScalarAsync<int>(
-      new CommandDefinition(
-        existsSql,
-        new { request.Code },
-        cancellationToken: cancellationToken)) > 0;
+    var exists =
+      await connection.ExecuteScalarAsync<int>(
+        new CommandDefinition(existsSql, new { request.Code }, cancellationToken: cancellationToken)
+      ) > 0;
 
     if (exists)
     {
@@ -34,7 +35,9 @@ internal sealed class AddPermissionCommandHandler(IDbConnectionFactory connectio
         VALUES (@Code)
         """,
         new { request.Code },
-        cancellationToken: cancellationToken));
+        cancellationToken: cancellationToken
+      )
+    );
 
     return Result.Success();
   }

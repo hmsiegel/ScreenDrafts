@@ -9,7 +9,8 @@ public class RealTimeUpdatesIntegrationEventDispatcher : IRealTimeUpdatesIntegra
     var handlers = IntegrationEventHandlersFactory.GetHandlers(
       integrationEvent.GetType(),
       provider,
-      typeof(RealTimeUpdatesIntegrationEventDispatcher).Assembly);
+      typeof(RealTimeUpdatesIntegrationEventDispatcher).Assembly
+    );
 
     foreach (var handler in handlers)
     {

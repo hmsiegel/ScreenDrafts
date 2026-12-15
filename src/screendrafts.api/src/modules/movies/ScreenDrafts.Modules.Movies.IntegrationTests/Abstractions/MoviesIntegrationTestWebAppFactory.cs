@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-
 using ScreenDrafts.Modules.Drafts.PublicApi;
 using ScreenDrafts.Modules.Integrations.PublicApi;
 using ScreenDrafts.Modules.Movies.IntegrationTests.TestUtils;

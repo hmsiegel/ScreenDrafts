@@ -5,12 +5,14 @@ internal sealed class GetMediaSummaryQueryHandler(IDbConnectionFactory dbConnect
 {
   private readonly IDbConnectionFactory _dbConnectionFactory = dbConnectionFactory;
 
-  public async Task<Result<GetMediaSummaryResponse>> Handle(GetMediaSummaryQuery request, CancellationToken cancellationToken)
+  public async Task<Result<GetMediaSummaryResponse>> Handle(
+    GetMediaSummaryQuery request,
+    CancellationToken cancellationToken
+  )
   {
     await using var connection = await _dbConnectionFactory.OpenConnectionAsync(cancellationToken);
 
-    const string sql =
-      $"""
+    const string sql = $"""
       SELECT 
         m.public_id AS {nameof(GetMediaSummaryResponse.PublicId)},
         m.imdb_id AS {nameof(GetMediaSummaryResponse.ImdbId)},
@@ -26,14 +28,12 @@ internal sealed class GetMediaSummaryQueryHandler(IDbConnectionFactory dbConnect
       """;
 
     var result = await connection.QuerySingleOrDefaultAsync<GetMediaSummaryResponse>(
-      new CommandDefinition(
-        sql,
-        new { request.PublicId },
-        cancellationToken: cancellationToken));
+      new CommandDefinition(sql, new { request.PublicId }, cancellationToken: cancellationToken)
+    );
 
     if (result is null)
     {
-      return Result.Failure<GetMediaSummaryResponse>(MediaErrors.MediaNotFound(request.PublicId)); 
+      return Result.Failure<GetMediaSummaryResponse>(MediaErrors.MediaNotFound(request.PublicId));
     }
 
     return Result.Success(result);

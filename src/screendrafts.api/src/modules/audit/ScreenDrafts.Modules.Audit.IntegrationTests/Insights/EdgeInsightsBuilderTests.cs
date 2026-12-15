@@ -6,8 +6,10 @@ namespace ScreenDrafts.Modules.Audit.IntegrationTests.Insights;
 
 public sealed class EdgeInsightsBuilderTests
 {
-  private const string Browser = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0.0.0 Safari/537.36";
-  private const string Googlebot = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+  private const string Browser =
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0.0.0 Safari/537.36";
+  private const string Googlebot =
+    "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
   private const string ElevenLabs = "Mozilla/5.0 (compatible; ElevenLabsCrawler/1.0)";
   private const string Ahrefs = "Mozilla/5.0 (compatible; AhrefsBot/7.0)";
 
@@ -109,12 +111,7 @@ public sealed class EdgeInsightsBuilderTests
   public void TrafficBuild_CountsProbingRequestsAndTheirShare()
   {
     var groups = new List<EdgeDailyGroup> { new(LastDay, Browser, 200, 100) };
-    var paths = new List<EdgePathGroup>
-    {
-      new("/", 60),
-      new("/.env", 25),
-      new("/db.sql.gz", 15),
-    };
+    var paths = new List<EdgePathGroup> { new("/", 60), new("/.env", 25), new("/db.sql.gz", 15) };
 
     var result = GetEdgeTrafficInsightsQueryHandler.Build(groups, paths, LastDay, 1);
 

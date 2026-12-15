@@ -7,11 +7,7 @@ public sealed class ScoreDraftPartPredictionsTests(DraftsIntegrationTestWebAppFa
   public async Task ScoreDraftPartPredictions_WithLockedSet_ShouldSucceedAsync()
   {
     // Arrange
-    var (draftPartPublicId, _) = await CreateDraftPartWithLockedSetAsync(
-      1,
-      2,
-      3
-    );
+    var (draftPartPublicId, _) = await CreateDraftPartWithLockedSetAsync(1, 2, 3);
 
     var command = new ScoreDraftPartPredictionsCommand
     {
@@ -30,11 +26,7 @@ public sealed class ScoreDraftPartPredictionsTests(DraftsIntegrationTestWebAppFa
   public async Task ScoreDraftPartPredictions_ShouldPersistResult_ToDatabaseAsync()
   {
     // Arrange
-    var (draftPartPublicId, setPublicId) = await CreateDraftPartWithLockedSetAsync(
-      1,
-      2,
-      3
-    );
+    var (draftPartPublicId, setPublicId) = await CreateDraftPartWithLockedSetAsync(1, 2, 3);
 
     var command = new ScoreDraftPartPredictionsCommand
     {
@@ -69,14 +61,7 @@ public sealed class ScoreDraftPartPredictionsTests(DraftsIntegrationTestWebAppFa
     var seasonPublicId = await CreateSeasonPublicIdAsync();
     var contestantPublicId = await CreateContestantPublicIdAsync();
     await SetRulesAsync(draftPartPublicId, requiredCount: 3);
-    await SubmitSetAsync(
-      draftPartPublicId,
-      seasonPublicId,
-      contestantPublicId,
-      1,
-      2,
-      3
-    );
+    await SubmitSetAsync(draftPartPublicId, seasonPublicId, contestantPublicId, 1, 2, 3);
 
     var command = new ScoreDraftPartPredictionsCommand
     {
@@ -95,11 +80,7 @@ public sealed class ScoreDraftPartPredictionsTests(DraftsIntegrationTestWebAppFa
   public async Task ScoreDraftPartPredictions_WhenAlreadyScored_ShouldFailAsync()
   {
     // Arrange
-    var (draftPartPublicId, _) = await CreateDraftPartWithLockedSetAsync(
-      1,
-      2,
-      3
-    );
+    var (draftPartPublicId, _) = await CreateDraftPartWithLockedSetAsync(1, 2, 3);
 
     var command = new ScoreDraftPartPredictionsCommand
     {
@@ -158,11 +139,7 @@ public sealed class ScoreDraftPartPredictionsTests(DraftsIntegrationTestWebAppFa
   public async Task ScoreDraftPartPredictions_ShouldUpdateStandings_AfterProcessingOutboxAsync()
   {
     // Arrange
-    var (draftPartPublicId, setPublicId) = await CreateDraftPartWithLockedSetAsync(
-      1,
-      2,
-      3
-    );
+    var (draftPartPublicId, setPublicId) = await CreateDraftPartWithLockedSetAsync(1, 2, 3);
 
     var set = await DbContext.DraftPredictionSets.FirstAsync(
       s => s.PublicId == setPublicId,
@@ -196,11 +173,7 @@ public sealed class ScoreDraftPartPredictionsTests(DraftsIntegrationTestWebAppFa
   public async Task ScoreDraftPartPredictions_WithPartialMatch_ShouldAwardCorrectPointsAsync()
   {
     // Arrange — predict 3 movies but only 1 is in the final list
-    var (draftPartPublicId, setPublicId) = await CreateDraftPartWithLockedSetAsync(
-      1,
-      2,
-      3
-    );
+    var (draftPartPublicId, setPublicId) = await CreateDraftPartWithLockedSetAsync(1, 2, 3);
 
     var command = new ScoreDraftPartPredictionsCommand
     {

@@ -17,7 +17,8 @@ public abstract class IntegrationsIntegrationTest(IntegrationsIntegrationTestWeb
         integrations.outbox_messages,
         integrations.outbox_message_consumers
       RESTART IDENTITY CASCADE;
-      """);
+      """
+    );
 
     FakeTmdbService.Reset();
     FakeOmdbService.Reset();

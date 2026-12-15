@@ -12,7 +12,7 @@ public sealed class LockPredictionSetTests(DraftsIntegrationTestWebAppFactory fa
     var command = new LockPredictionSetCommand
     {
       DraftPartPublicId = draftPartPublicId,
-      SetPublicId = setPublicId
+      SetPublicId = setPublicId,
     };
 
     // Act
@@ -31,15 +31,17 @@ public sealed class LockPredictionSetTests(DraftsIntegrationTestWebAppFactory fa
     var command = new LockPredictionSetCommand
     {
       DraftPartPublicId = draftPartPublicId,
-      SetPublicId = setPublicId
+      SetPublicId = setPublicId,
     };
 
     // Act
     await Sender.Send(command, TestContext.Current.CancellationToken);
 
     // Assert
-    var set = await DbContext.DraftPredictionSets
-      .FirstAsync(s => s.PublicId == setPublicId, TestContext.Current.CancellationToken);
+    var set = await DbContext.DraftPredictionSets.FirstAsync(
+      s => s.PublicId == setPublicId,
+      TestContext.Current.CancellationToken
+    );
     set.IsLocked.Should().BeTrue();
     set.LockedAtUtc.Should().NotBeNull();
     set.RulesSnapshot.Should().NotBeNull();
@@ -54,7 +56,7 @@ public sealed class LockPredictionSetTests(DraftsIntegrationTestWebAppFactory fa
     var command = new LockPredictionSetCommand
     {
       DraftPartPublicId = draftPartPublicId,
-      SetPublicId = setPublicId
+      SetPublicId = setPublicId,
     };
 
     await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -77,7 +79,7 @@ public sealed class LockPredictionSetTests(DraftsIntegrationTestWebAppFactory fa
     var command = new LockPredictionSetCommand
     {
       DraftPartPublicId = draftPartPublicId,
-      SetPublicId = "set_nonexistent123"
+      SetPublicId = "set_nonexistent123",
     };
 
     // Act
@@ -95,12 +97,19 @@ public sealed class LockPredictionSetTests(DraftsIntegrationTestWebAppFactory fa
     var seasonPublicId = await CreateSeasonPublicIdAsync();
     var contestantPublicId = await CreateContestantPublicIdAsync();
     await SetRulesAsync(draftPartPublicId, requiredCount: 3);
-    var setPublicId = await SubmitSetAsync(draftPartPublicId, seasonPublicId, contestantPublicId, 1, 2, 3);
+    var setPublicId = await SubmitSetAsync(
+      draftPartPublicId,
+      seasonPublicId,
+      contestantPublicId,
+      1,
+      2,
+      3
+    );
 
     var command = new LockPredictionSetCommand
     {
       DraftPartPublicId = "dp_nonexistent123",
-      SetPublicId = setPublicId
+      SetPublicId = setPublicId,
     };
 
     // Act
@@ -121,8 +130,13 @@ public sealed class LockPredictionSetTests(DraftsIntegrationTestWebAppFactory fa
     var contestantPublicId = await CreateContestantPublicIdAsync();
     await SetRulesAsync(draftPartPublicId, requiredCount: 3);
     var setPublicId = await SubmitSetAsync(
-      draftPartPublicId, seasonPublicId, contestantPublicId,
-      1, 2, 3);
+      draftPartPublicId,
+      seasonPublicId,
+      contestantPublicId,
+      1,
+      2,
+      3
+    );
     return (draftPartPublicId, setPublicId);
   }
 }

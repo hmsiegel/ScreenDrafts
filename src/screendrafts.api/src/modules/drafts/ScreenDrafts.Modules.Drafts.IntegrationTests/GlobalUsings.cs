@@ -92,6 +92,7 @@ global using ScreenDrafts.Modules.Drafts.Features.Drafts.SetDraftPartStatus;
 global using ScreenDrafts.Modules.Drafts.Features.Hosts.Create;
 global using ScreenDrafts.Modules.Drafts.Features.Hosts.Get;
 global using ScreenDrafts.Modules.Drafts.Features.Hosts.Search;
+global using ScreenDrafts.Modules.Drafts.Features.Participants;
 global using ScreenDrafts.Modules.Drafts.Features.People.Create;
 global using ScreenDrafts.Modules.Drafts.Features.People.LinkUser;
 global using ScreenDrafts.Modules.Drafts.Features.People.UpdateProfile;
@@ -108,7 +109,6 @@ global using ScreenDrafts.Modules.Drafts.Features.Predictions.ScoreDraftPartPred
 global using ScreenDrafts.Modules.Drafts.Features.Predictions.SetDraftPartPredictionRules;
 global using ScreenDrafts.Modules.Drafts.Features.Predictions.SetDraftPartPredictors;
 global using ScreenDrafts.Modules.Drafts.Features.Predictions.SubmitPredictionSet;
-global using ScreenDrafts.Modules.Drafts.Features.Participants;
 global using ScreenDrafts.Modules.Drafts.Features.SeriesFeatures.Create;
 global using ScreenDrafts.Modules.Drafts.Features.WikiExport.Common;
 global using ScreenDrafts.Modules.Drafts.Features.WikiExport.ExportDrafters;

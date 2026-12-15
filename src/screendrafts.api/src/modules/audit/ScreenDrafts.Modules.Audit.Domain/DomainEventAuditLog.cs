@@ -7,5 +7,5 @@ public sealed record DomainEventAuditLog(
   string SourceModule,
   string? ActorId,
   string? EntityId,
-  string Payload);
-
+  string Payload
+);

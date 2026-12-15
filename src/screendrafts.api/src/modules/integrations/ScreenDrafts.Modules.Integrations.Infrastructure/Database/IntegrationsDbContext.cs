@@ -1,9 +1,9 @@
 ﻿namespace ScreenDrafts.Modules.Integrations.Infrastructure.Database;
 
 public sealed class IntegrationsDbContext(DbContextOptions<IntegrationsDbContext> options)
-  : DbContext(options), IUnitOfWork
+  : DbContext(options),
+    IUnitOfWork
 {
-
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {
     ArgumentNullException.ThrowIfNull(modelBuilder);

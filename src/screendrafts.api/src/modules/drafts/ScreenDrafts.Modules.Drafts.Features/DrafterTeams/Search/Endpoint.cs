@@ -1,6 +1,7 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Features.DrafterTeams.Search;
 
-internal sealed class Endpoint : ScreenDraftsEndpoint<SearchDrafterTeamsRequest, PagedResult<SearchDrafterTeamsResponse>>
+internal sealed class Endpoint
+  : ScreenDraftsEndpoint<SearchDrafterTeamsRequest, PagedResult<SearchDrafterTeamsResponse>>
 {
   public override void Configure()
   {
@@ -8,9 +9,9 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<SearchDrafterTeamsRequest,
     Description(x =>
     {
       x.WithTags(DraftsOpenApi.Tags.DrafterTeams)
-      .WithName(DraftsOpenApi.Names.DrafterTeams_SearchDrafterTeams)
-      .Produces<PagedResult<SearchDrafterTeamsResponse>>(StatusCodes.Status200OK)
-      .Produces(StatusCodes.Status400BadRequest);
+        .WithName(DraftsOpenApi.Names.DrafterTeams_SearchDrafterTeams)
+        .Produces<PagedResult<SearchDrafterTeamsResponse>>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status400BadRequest);
     });
     Policies(DraftsAuth.Permissions.DrafterTeamRead);
   }
@@ -21,7 +22,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<SearchDrafterTeamsRequest,
     {
       Page = req.Page,
       PageSize = req.PageSize,
-      Name = req.Name
+      Name = req.Name,
     };
 
     var result = await Sender.Send(query, ct);

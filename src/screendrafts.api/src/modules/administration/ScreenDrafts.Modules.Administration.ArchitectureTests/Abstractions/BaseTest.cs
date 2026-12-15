@@ -2,6 +2,10 @@
 
 public abstract class BaseTest
 {
-  protected static readonly Assembly FeaturesAssembly = Administration.Features.AssemblyReference.Assembly;
-  protected static readonly Assembly InfrastructureAssembly = typeof(AdministrationInfrastructure).Assembly;
+  protected static readonly Assembly FeaturesAssembly = Administration
+    .Features
+    .AssemblyReference
+    .Assembly;
+  protected static readonly Assembly InfrastructureAssembly =
+    typeof(AdministrationInfrastructure).Assembly;
 }

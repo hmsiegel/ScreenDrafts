@@ -16,12 +16,15 @@ public sealed class AddMovieToDraftPoolTests(DraftsIntegrationTestWebAppFactory 
     await CreateMovieInDbAsync(tmdbId);
 
     // Act
-    var result = await Sender.Send(new AddMovieToDraftPoolCommand
-    {
-      PublicId = draftPublicId,
-      TmdbId = tmdbId,
-      MediaType = MediaType.Movie
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new AddMovieToDraftPoolCommand
+      {
+        PublicId = draftPublicId,
+        TmdbId = tmdbId,
+        MediaType = MediaType.Movie,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -36,16 +39,19 @@ public sealed class AddMovieToDraftPoolTests(DraftsIntegrationTestWebAppFactory 
     await CreateMovieInDbAsync(tmdbId);
 
     // Act
-    await Sender.Send(new AddMovieToDraftPoolCommand
-    {
-      PublicId = draftPublicId,
-      TmdbId = tmdbId,
-      MediaType = MediaType.Movie
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddMovieToDraftPoolCommand
+      {
+        PublicId = draftPublicId,
+        TmdbId = tmdbId,
+        MediaType = MediaType.Movie,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
-    var pool = await DbContext.DraftPools
-      .Include(p => p.TmdbIds)
+    var pool = await DbContext
+      .DraftPools.Include(p => p.TmdbIds)
       .FirstAsync(TestContext.Current.CancellationToken);
     pool.TmdbIds.Should().Contain(i => i.TmdbId == tmdbId);
   }
@@ -58,17 +64,20 @@ public sealed class AddMovieToDraftPoolTests(DraftsIntegrationTestWebAppFactory 
     var tmdbId = Faker.Random.Int(1_000_000, 9_000_000);
 
     // Act — should succeed even without movie in DB; a fetch event is published
-    var result = await Sender.Send(new AddMovieToDraftPoolCommand
-    {
-      PublicId = draftPublicId,
-      TmdbId = tmdbId,
-      MediaType = MediaType.Movie
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new AddMovieToDraftPoolCommand
+      {
+        PublicId = draftPublicId,
+        TmdbId = tmdbId,
+        MediaType = MediaType.Movie,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
-    var pool = await DbContext.DraftPools
-      .Include(p => p.TmdbIds)
+    var pool = await DbContext
+      .DraftPools.Include(p => p.TmdbIds)
       .FirstAsync(TestContext.Current.CancellationToken);
     pool.TmdbIds.Should().Contain(i => i.TmdbId == tmdbId);
   }
@@ -81,12 +90,15 @@ public sealed class AddMovieToDraftPoolTests(DraftsIntegrationTestWebAppFactory 
   public async Task AddMovie_WithNonExistentDraft_ShouldFailAsync()
   {
     // Act
-    var result = await Sender.Send(new AddMovieToDraftPoolCommand
-    {
-      PublicId = "nonexistent",
-      TmdbId = 1,
-      MediaType = MediaType.Movie
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new AddMovieToDraftPoolCommand
+      {
+        PublicId = "nonexistent",
+        TmdbId = 1,
+        MediaType = MediaType.Movie,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsFailure.Should().BeTrue();
@@ -103,12 +115,15 @@ public sealed class AddMovieToDraftPoolTests(DraftsIntegrationTestWebAppFactory 
     var draftPublicId = await CreateDraftAsync();
 
     // Act
-    var result = await Sender.Send(new AddMovieToDraftPoolCommand
-    {
-      PublicId = draftPublicId,
-      TmdbId = 1,
-      MediaType = MediaType.Movie
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new AddMovieToDraftPoolCommand
+      {
+        PublicId = draftPublicId,
+        TmdbId = 1,
+        MediaType = MediaType.Movie,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsFailure.Should().BeTrue();
@@ -125,15 +140,26 @@ public sealed class AddMovieToDraftPoolTests(DraftsIntegrationTestWebAppFactory 
     var draftPublicId = await CreateDraftWithPoolAsync();
     var tmdbId = Faker.Random.Int(1, 1_000_000);
     await CreateMovieInDbAsync(tmdbId);
-    await Sender.Send(new AddMovieToDraftPoolCommand { PublicId = draftPublicId, TmdbId = tmdbId, MediaType = MediaType.Movie }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddMovieToDraftPoolCommand
+      {
+        PublicId = draftPublicId,
+        TmdbId = tmdbId,
+        MediaType = MediaType.Movie,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     // Act — add same movie again
-    var result = await Sender.Send(new AddMovieToDraftPoolCommand
-    {
-      PublicId = draftPublicId,
-      TmdbId = tmdbId,
-      MediaType = MediaType.Movie
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new AddMovieToDraftPoolCommand
+      {
+        PublicId = draftPublicId,
+        TmdbId = tmdbId,
+        MediaType = MediaType.Movie,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsFailure.Should().BeTrue();
@@ -145,23 +171,29 @@ public sealed class AddMovieToDraftPoolTests(DraftsIntegrationTestWebAppFactory 
 
   private async Task<string> CreateDraftAsync()
   {
-    var seriesResult = await Sender.Send(new CreateSeriesCommand
-    {
-      Name = Faker.Company.CompanyName() + Faker.Random.AlphaNumeric(6),
-      Kind = SeriesKind.Regular.Value,
-      CanonicalPolicy = CanonicalPolicy.Always.Value,
-      ContinuityScope = ContinuityScope.None.Value,
-      ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
-      AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.Standard.Value
-    }, TestContext.Current.CancellationToken);
+    var seriesResult = await Sender.Send(
+      new CreateSeriesCommand
+      {
+        Name = Faker.Company.CompanyName() + Faker.Random.AlphaNumeric(6),
+        Kind = SeriesKind.Regular.Value,
+        CanonicalPolicy = CanonicalPolicy.Always.Value,
+        ContinuityScope = ContinuityScope.None.Value,
+        ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
+        AllowedDraftTypes = (int)DraftTypeMask.All,
+        DefaultDraftType = DraftType.Standard.Value,
+      },
+      TestContext.Current.CancellationToken
+    );
 
-    var draftResult = await Sender.Send(new CreateDraftCommand
-    {
-      Title = Faker.Company.CompanyName(),
-      DraftType = DraftType.Standard.Value,
-      SeriesId = seriesResult.Value,
-    }, TestContext.Current.CancellationToken);
+    var draftResult = await Sender.Send(
+      new CreateDraftCommand
+      {
+        Title = Faker.Company.CompanyName(),
+        DraftType = DraftType.Standard.Value,
+        SeriesId = seriesResult.Value,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     return draftResult.Value;
   }
@@ -169,7 +201,10 @@ public sealed class AddMovieToDraftPoolTests(DraftsIntegrationTestWebAppFactory 
   private async Task<string> CreateDraftWithPoolAsync()
   {
     var draftPublicId = await CreateDraftAsync();
-    await Sender.Send(new CreateDraftPoolCommand { PublicId = draftPublicId }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new CreateDraftPoolCommand { PublicId = draftPublicId },
+      TestContext.Current.CancellationToken
+    );
     return draftPublicId;
   }
 }

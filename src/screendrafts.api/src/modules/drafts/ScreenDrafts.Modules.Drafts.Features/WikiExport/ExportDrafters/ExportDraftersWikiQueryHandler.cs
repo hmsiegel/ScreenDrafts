@@ -412,7 +412,9 @@ internal sealed class ExportDraftersWikiQueryHandler(
 
         foreach (var veto in data.IssuedByRow.GetValueOrDefault(participation.ParticipantRowId, []))
         {
-          entries.Add((veto.SubDraftIndex, veto.PlayOrder, VetoBullet(veto, NameOf, participation.IsPhantom)));
+          entries.Add(
+            (veto.SubDraftIndex, veto.PlayOrder, VetoBullet(veto, NameOf, participation.IsPhantom))
+          );
         }
 
         foreach (var entry in entries.OrderBy(e => e.SubDraft).ThenBy(e => e.PlayOrder))
@@ -484,7 +486,11 @@ internal sealed class ExportDraftersWikiQueryHandler(
     return chain.Length > 0 ? $"* {film} {chain}" : $"* {film}";
   }
 
-  private static string VetoBullet(IssuedVetoRow veto, Func<Guid?, string> nameOf, bool issuedAsPhantom)
+  private static string VetoBullet(
+    IssuedVetoRow veto,
+    Func<Guid?, string> nameOf,
+    bool issuedAsPhantom
+  )
   {
     var text =
       $"* Vetoed {WikiText.Link(veto.Title)} drafted by {WikiText.Link(nameOf(veto.PickedByParticipantRowId))} "

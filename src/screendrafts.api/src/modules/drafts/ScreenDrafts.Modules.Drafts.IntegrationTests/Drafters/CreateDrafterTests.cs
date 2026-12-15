@@ -3,7 +3,7 @@ using ScreenDrafts.Modules.Drafts.Features.Drafters.Get;
 
 namespace ScreenDrafts.Modules.Drafts.IntegrationTests.Drafters;
 
-public sealed class CreateDrafterTests(DraftsIntegrationTestWebAppFactory factory) 
+public sealed class CreateDrafterTests(DraftsIntegrationTestWebAppFactory factory)
   : DraftsIntegrationTest(factory)
 {
   [Fact]
@@ -23,7 +23,10 @@ public sealed class CreateDrafterTests(DraftsIntegrationTestWebAppFactory factor
     result.IsSuccess.Should().BeTrue();
     result.Value.Should().NotBeNullOrEmpty();
 
-    var createdDrafter = await Sender.Send(new GetDrafterQuery(result.Value), TestContext.Current.CancellationToken);
+    var createdDrafter = await Sender.Send(
+      new GetDrafterQuery(result.Value),
+      TestContext.Current.CancellationToken
+    );
     createdDrafter.IsSuccess.Should().BeTrue();
     createdDrafter.Value.DrafterId.Should().Be(result.Value);
   }
@@ -59,7 +62,10 @@ public sealed class CreateDrafterTests(DraftsIntegrationTestWebAppFactory factor
     result.Should().NotBeNull();
     result.IsSuccess.Should().BeTrue();
 
-    var drafter = await Sender.Send(new GetDrafterQuery(result.Value), TestContext.Current.CancellationToken);
+    var drafter = await Sender.Send(
+      new GetDrafterQuery(result.Value),
+      TestContext.Current.CancellationToken
+    );
     drafter.Value.IsRetired.Should().BeFalse();
     drafter.Value.RetiredOnUtc.Should().BeNull();
   }

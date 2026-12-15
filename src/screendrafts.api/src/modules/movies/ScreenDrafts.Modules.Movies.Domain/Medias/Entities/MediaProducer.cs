@@ -2,10 +2,7 @@
 
 public sealed class MediaProducer : Entity
 {
-  private MediaProducer(
-    Guid id,
-    MediaId mediaId,
-    PersonId actorId)
+  private MediaProducer(Guid id, MediaId mediaId, PersonId actorId)
     : base(id)
   {
     Id = id;
@@ -13,9 +10,7 @@ public sealed class MediaProducer : Entity
     ProducerId = Guard.Against.Null(actorId);
   }
 
-  private MediaProducer()
-  {
-  }
+  private MediaProducer() { }
 
   public MediaId MediaId { get; private set; } = default!;
 
@@ -25,14 +20,8 @@ public sealed class MediaProducer : Entity
 
   public Person Producer { get; private set; } = default!;
 
-  public static MediaProducer Create(
-    MediaId mediaId,
-    PersonId actorId,
-    Guid? id = null)
+  public static MediaProducer Create(MediaId mediaId, PersonId actorId, Guid? id = null)
   {
-    return new MediaProducer(
-      mediaId: mediaId,
-      actorId: actorId,
-      id: id ?? Guid.NewGuid());
+    return new MediaProducer(mediaId: mediaId, actorId: actorId, id: id ?? Guid.NewGuid());
   }
 }

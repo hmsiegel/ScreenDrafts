@@ -15,7 +15,7 @@ public sealed class SetEpisodeNumberTests(DraftsIntegrationTestWebAppFactory fac
     {
       DraftId = draftId,
       ReleaseChannel = ReleaseChannel.MainFeed,
-      EpisodeNumber = 42
+      EpisodeNumber = 42,
     };
 
     // Act
@@ -35,7 +35,7 @@ public sealed class SetEpisodeNumberTests(DraftsIntegrationTestWebAppFactory fac
     {
       DraftId = draftId,
       ReleaseChannel = ReleaseChannel.MainFeed,
-      EpisodeNumber = 100
+      EpisodeNumber = 100,
     };
 
     // Act
@@ -44,9 +44,14 @@ public sealed class SetEpisodeNumberTests(DraftsIntegrationTestWebAppFactory fac
     // Assert
     result.IsSuccess.Should().BeTrue();
 
-    var draft = await DbContext.Drafts.FirstAsync(d => d.PublicId == draftId, TestContext.Current.CancellationToken);
-    var channelRelease = await DbContext.DraftChannelReleases
-      .FirstAsync(cr => cr.DraftId == draft.Id, TestContext.Current.CancellationToken);
+    var draft = await DbContext.Drafts.FirstAsync(
+      d => d.PublicId == draftId,
+      TestContext.Current.CancellationToken
+    );
+    var channelRelease = await DbContext.DraftChannelReleases.FirstAsync(
+      cr => cr.DraftId == draft.Id,
+      TestContext.Current.CancellationToken
+    );
 
     channelRelease.EpisodeNumber.Should().Be(100);
   }
@@ -60,7 +65,7 @@ public sealed class SetEpisodeNumberTests(DraftsIntegrationTestWebAppFactory fac
     {
       DraftId = draftId,
       ReleaseChannel = ReleaseChannel.Patreon,
-      EpisodeNumber = 15
+      EpisodeNumber = 15,
     };
 
     // Act
@@ -76,18 +81,21 @@ public sealed class SetEpisodeNumberTests(DraftsIntegrationTestWebAppFactory fac
   {
     // Arrange
     var draftId = await CreateDraftAsync();
-    await Sender.Send(new SetEpisodeNumberCommand
-    {
-      DraftId = draftId,
-      ReleaseChannel = ReleaseChannel.MainFeed,
-      EpisodeNumber = 1
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new SetEpisodeNumberCommand
+      {
+        DraftId = draftId,
+        ReleaseChannel = ReleaseChannel.MainFeed,
+        EpisodeNumber = 1,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     var updateCommand = new SetEpisodeNumberCommand
     {
       DraftId = draftId,
       ReleaseChannel = ReleaseChannel.MainFeed,
-      EpisodeNumber = 2
+      EpisodeNumber = 2,
     };
 
     // Act
@@ -96,9 +104,14 @@ public sealed class SetEpisodeNumberTests(DraftsIntegrationTestWebAppFactory fac
     // Assert
     result.IsSuccess.Should().BeTrue();
 
-    var draft = await DbContext.Drafts.FirstAsync(d => d.PublicId == draftId, TestContext.Current.CancellationToken);
-    var channelRelease = await DbContext.DraftChannelReleases
-      .FirstAsync(cr => cr.DraftId == draft.Id, TestContext.Current.CancellationToken);
+    var draft = await DbContext.Drafts.FirstAsync(
+      d => d.PublicId == draftId,
+      TestContext.Current.CancellationToken
+    );
+    var channelRelease = await DbContext.DraftChannelReleases.FirstAsync(
+      cr => cr.DraftId == draft.Id,
+      TestContext.Current.CancellationToken
+    );
 
     channelRelease.EpisodeNumber.Should().Be(2);
   }
@@ -110,19 +123,25 @@ public sealed class SetEpisodeNumberTests(DraftsIntegrationTestWebAppFactory fac
     var draftId = await CreateDraftAsync();
 
     // Act
-    var mainFeedResult = await Sender.Send(new SetEpisodeNumberCommand
-    {
-      DraftId = draftId,
-      ReleaseChannel = ReleaseChannel.MainFeed,
-      EpisodeNumber = 10
-    }, TestContext.Current.CancellationToken);
+    var mainFeedResult = await Sender.Send(
+      new SetEpisodeNumberCommand
+      {
+        DraftId = draftId,
+        ReleaseChannel = ReleaseChannel.MainFeed,
+        EpisodeNumber = 10,
+      },
+      TestContext.Current.CancellationToken
+    );
 
-    var patreonResult = await Sender.Send(new SetEpisodeNumberCommand
-    {
-      DraftId = draftId,
-      ReleaseChannel = ReleaseChannel.Patreon,
-      EpisodeNumber = 5
-    }, TestContext.Current.CancellationToken);
+    var patreonResult = await Sender.Send(
+      new SetEpisodeNumberCommand
+      {
+        DraftId = draftId,
+        ReleaseChannel = ReleaseChannel.Patreon,
+        EpisodeNumber = 5,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     mainFeedResult.IsSuccess.Should().BeTrue();
@@ -137,7 +156,7 @@ public sealed class SetEpisodeNumberTests(DraftsIntegrationTestWebAppFactory fac
     {
       DraftId = Faker.Random.AlphaNumeric(10),
       ReleaseChannel = ReleaseChannel.MainFeed,
-      EpisodeNumber = 1
+      EpisodeNumber = 1,
     };
 
     // Act
@@ -157,7 +176,7 @@ public sealed class SetEpisodeNumberTests(DraftsIntegrationTestWebAppFactory fac
     {
       DraftId = string.Empty,
       ReleaseChannel = ReleaseChannel.MainFeed,
-      EpisodeNumber = 1
+      EpisodeNumber = 1,
     };
 
     // Act
@@ -178,7 +197,7 @@ public sealed class SetEpisodeNumberTests(DraftsIntegrationTestWebAppFactory fac
     {
       DraftId = draftId,
       ReleaseChannel = ReleaseChannel.MainFeed,
-      EpisodeNumber = 0
+      EpisodeNumber = 0,
     };
 
     // Act
@@ -199,7 +218,7 @@ public sealed class SetEpisodeNumberTests(DraftsIntegrationTestWebAppFactory fac
     {
       DraftId = draftId,
       ReleaseChannel = ReleaseChannel.MainFeed,
-      EpisodeNumber = -1
+      EpisodeNumber = -1,
     };
 
     // Act
@@ -218,27 +237,33 @@ public sealed class SetEpisodeNumberTests(DraftsIntegrationTestWebAppFactory fac
   private async Task<string> CreateDraftAsync()
   {
     var seriesId = await CreateSeriesAsync();
-    var result = await Sender.Send(new CreateDraftCommand
-    {
-      Title = Faker.Company.CompanyName(),
-      DraftType = DraftType.Standard.Value,
-      SeriesId = seriesId,
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateDraftCommand
+      {
+        Title = Faker.Company.CompanyName(),
+        DraftType = DraftType.Standard.Value,
+        SeriesId = seriesId,
+      },
+      TestContext.Current.CancellationToken
+    );
     return result.Value;
   }
 
   private async Task<string> CreateSeriesAsync()
   {
-    var result = await Sender.Send(new CreateSeriesCommand
-    {
-      Name = Faker.Company.CompanyName(),
-      Kind = SeriesKind.Regular.Value,
-      CanonicalPolicy = CanonicalPolicy.Always.Value,
-      ContinuityScope = ContinuityScope.None.Value,
-      ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
-      AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.Standard.Value
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateSeriesCommand
+      {
+        Name = Faker.Company.CompanyName(),
+        Kind = SeriesKind.Regular.Value,
+        CanonicalPolicy = CanonicalPolicy.Always.Value,
+        ContinuityScope = ContinuityScope.None.Value,
+        ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
+        AllowedDraftTypes = (int)DraftTypeMask.All,
+        DefaultDraftType = DraftType.Standard.Value,
+      },
+      TestContext.Current.CancellationToken
+    );
     return result.Value;
   }
 }

@@ -1,6 +1,7 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Features.People.Search;
 
-internal sealed class Endpoint : ScreenDraftsEndpoint<SearchPeopleRequest, PagedResult<SearchPeopleResponse>>
+internal sealed class Endpoint
+  : ScreenDraftsEndpoint<SearchPeopleRequest, PagedResult<SearchPeopleResponse>>
 {
   public override void Configure()
   {
@@ -8,10 +9,10 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<SearchPeopleRequest, Paged
     Description(x =>
     {
       x.WithName(DraftsOpenApi.Names.People_SearchPeople)
-      .WithTags(DraftsOpenApi.Tags.People)
-      .Produces<PagedResult<SearchPeopleResponse>>(StatusCodes.Status200OK)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden);
+        .WithTags(DraftsOpenApi.Tags.People)
+        .Produces<PagedResult<SearchPeopleResponse>>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden);
     });
     Policies(DraftsAuth.Permissions.PersonSearch);
   }
@@ -23,7 +24,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<SearchPeopleRequest, Paged
       Name = req.Name,
       Role = req.Role,
       Page = req.Page,
-      PageSize = req.PageSize
+      PageSize = req.PageSize,
     };
 
     var result = await Sender.Send(query, ct);
@@ -31,5 +32,3 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<SearchPeopleRequest, Paged
     await this.SendOkAsync(result, ct);
   }
 }
-
-

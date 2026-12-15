@@ -8,10 +8,10 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<GetSeriesRequest, SeriesRe
     Description(x =>
     {
       x.WithName(DraftsOpenApi.Names.Series_GetSeriesById)
-      .WithTags(DraftsOpenApi.Tags.Series)
-      .Produces<SeriesResponse>(StatusCodes.Status200OK)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden);
+        .WithTags(DraftsOpenApi.Tags.Series)
+        .Produces<SeriesResponse>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden);
     });
     Policies(DraftsAuth.Permissions.SeriesRead);
   }
@@ -25,5 +25,3 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<GetSeriesRequest, SeriesRe
     await this.SendOkAsync(result, ct);
   }
 }
-
-

@@ -84,7 +84,9 @@ public sealed class GuestDraftPickRevealedConsumerTests
     args[4].Should().Be(playedByParticipantId);
   }
 
-  private static GuestDraftPickRevealedIntegrationEvent BuildEvent(string guestDraftPublicId = "gd_test") =>
+  private static GuestDraftPickRevealedIntegrationEvent BuildEvent(
+    string guestDraftPublicId = "gd_test"
+  ) =>
     new(
       id: Guid.NewGuid(),
       occurredOnUtc: DateTime.UtcNow,

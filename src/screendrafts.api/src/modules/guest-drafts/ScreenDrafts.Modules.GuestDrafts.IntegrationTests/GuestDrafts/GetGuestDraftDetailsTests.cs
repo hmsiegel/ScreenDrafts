@@ -28,7 +28,9 @@ public sealed class GetGuestDraftDetailsTests(GuestDraftsIntegrationTestWebAppFa
     var slot3 = result.Value.Picks.Single(p => p.Position == 3);
     slot3.WasCommissionerOverride.Should().BeTrue();
     slot3.IsActiveOnFinalBoard.Should().BeFalse();
-    slot3.MoviePublicId.Should().NotBeNull("the pick itself still exists even though it was overridden");
+    slot3
+      .MoviePublicId.Should()
+      .NotBeNull("the pick itself still exists even though it was overridden");
 
     var slot4 = result.Value.Picks.Single(p => p.Position == 4);
     slot4.WasVetoed.Should().BeFalse();
@@ -40,7 +42,9 @@ public sealed class GetGuestDraftDetailsTests(GuestDraftsIntegrationTestWebAppFa
     var slot5 = result.Value.Picks.Single(p => p.Position == 5);
     slot5.WasVetoed.Should().BeTrue();
     slot5.IsActiveOnFinalBoard.Should().BeFalse();
-    slot5.MoviePublicId.Should().NotBeNull("a vetoed pick's movie is still exposed once a draft is done");
+    slot5
+      .MoviePublicId.Should()
+      .NotBeNull("a vetoed pick's movie is still exposed once a draft is done");
   }
 
   [Fact]
@@ -57,9 +61,13 @@ public sealed class GetGuestDraftDetailsTests(GuestDraftsIntegrationTestWebAppFa
     // Assert
     result.IsSuccess.Should().BeTrue();
     result.Value.Type.Should().Be(DraftType.Standard.Name);
-    int.TryParse(result.Value.Type, out _).Should().BeFalse("the raw int value must not leak through");
+    int.TryParse(result.Value.Type, out _)
+      .Should()
+      .BeFalse("the raw int value must not leak through");
     result.Value.Status.Should().Be(DraftStatus.InProgress.Name);
-    int.TryParse(result.Value.Status, out _).Should().BeFalse("the raw int value must not leak through");
+    int.TryParse(result.Value.Status, out _)
+      .Should()
+      .BeFalse("the raw int value must not leak through");
   }
 
   [Fact]
@@ -105,9 +113,7 @@ public sealed class GetGuestDraftDetailsTests(GuestDraftsIntegrationTestWebAppFa
 
     // Assert
     result.IsFailure.Should().BeTrue();
-    result
-      .Errors.Should()
-      .Contain(e => e.Code == DrafterErrors.NotFound(guestDraftPublicId).Code);
+    result.Errors.Should().Contain(e => e.Code == DrafterErrors.NotFound(guestDraftPublicId).Code);
   }
 
   [Fact]

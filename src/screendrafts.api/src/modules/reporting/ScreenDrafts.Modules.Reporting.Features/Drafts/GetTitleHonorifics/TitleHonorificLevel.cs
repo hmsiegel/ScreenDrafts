@@ -5,4 +5,5 @@ internal sealed record TitleHonorificLevel(
   string Code,
   string Label,
   int MinAppearances,
-  TitleHonorificKind Kind = TitleHonorificKind.Appearances);
+  TitleHonorificKind Kind = TitleHonorificKind.Appearances
+);

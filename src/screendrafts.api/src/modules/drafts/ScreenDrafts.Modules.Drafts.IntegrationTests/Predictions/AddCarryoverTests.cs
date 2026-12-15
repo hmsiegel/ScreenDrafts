@@ -16,7 +16,7 @@ public sealed class AddCarryoverTests(DraftsIntegrationTestWebAppFactory factory
       ContestantPublicId = contestantPublicId,
       Points = 5,
       Kind = CarryoverKind.Handicap.Value,
-      Reason = "Lost by 5 last season"
+      Reason = "Lost by 5 last season",
     };
 
     // Act
@@ -39,17 +39,25 @@ public sealed class AddCarryoverTests(DraftsIntegrationTestWebAppFactory factory
       ContestantPublicId = contestantPublicId,
       Points = 10,
       Kind = CarryoverKind.Bonus.Value,
-      Reason = "Participation bonus"
+      Reason = "Participation bonus",
     };
 
     // Act
     await Sender.Send(command, TestContext.Current.CancellationToken);
 
     // Assert
-    var season = await DbContext.PredictionSeasons.FirstAsync(s => s.PublicId == seasonPublicId, TestContext.Current.CancellationToken);
-    var contestant = await DbContext.PredictionContestants.FirstAsync(c => c.PublicId == contestantPublicId, TestContext.Current.CancellationToken);
-    var carryover = await DbContext.PredictionCarryovers
-      .FirstOrDefaultAsync(co => co.SeasonId == season.Id && co.ContestantId == contestant.Id, TestContext.Current.CancellationToken);
+    var season = await DbContext.PredictionSeasons.FirstAsync(
+      s => s.PublicId == seasonPublicId,
+      TestContext.Current.CancellationToken
+    );
+    var contestant = await DbContext.PredictionContestants.FirstAsync(
+      c => c.PublicId == contestantPublicId,
+      TestContext.Current.CancellationToken
+    );
+    var carryover = await DbContext.PredictionCarryovers.FirstOrDefaultAsync(
+      co => co.SeasonId == season.Id && co.ContestantId == contestant.Id,
+      TestContext.Current.CancellationToken
+    );
 
     carryover.Should().NotBeNull();
     carryover.Points.Should().Be(10);
@@ -66,7 +74,7 @@ public sealed class AddCarryoverTests(DraftsIntegrationTestWebAppFactory factory
       SeasonPublicId = "ps_nonexistent123",
       ContestantPublicId = contestantPublicId,
       Points = 5,
-      Kind = CarryoverKind.Handicap.Value
+      Kind = CarryoverKind.Handicap.Value,
     };
 
     // Act
@@ -74,8 +82,7 @@ public sealed class AddCarryoverTests(DraftsIntegrationTestWebAppFactory factory
 
     // Assert
     result.IsFailure.Should().BeTrue();
-    result.Errors.Should().ContainSingle(e =>
-      e.Code == "PredictionErrors.SeasonNotFound");
+    result.Errors.Should().ContainSingle(e => e.Code == "PredictionErrors.SeasonNotFound");
   }
 
   [Fact]
@@ -89,7 +96,7 @@ public sealed class AddCarryoverTests(DraftsIntegrationTestWebAppFactory factory
       SeasonPublicId = seasonPublicId,
       ContestantPublicId = "pc_nonexistent123",
       Points = 5,
-      Kind = CarryoverKind.Handicap.Value
+      Kind = CarryoverKind.Handicap.Value,
     };
 
     // Act
@@ -97,8 +104,7 @@ public sealed class AddCarryoverTests(DraftsIntegrationTestWebAppFactory factory
 
     // Assert
     result.IsFailure.Should().BeTrue();
-    result.Errors.Should().ContainSingle(e =>
-      e.Code == "PredictionErrors.ContestantNotFound");
+    result.Errors.Should().ContainSingle(e => e.Code == "PredictionErrors.ContestantNotFound");
   }
 
   [Fact]
@@ -113,7 +119,7 @@ public sealed class AddCarryoverTests(DraftsIntegrationTestWebAppFactory factory
       SeasonPublicId = seasonPublicId,
       ContestantPublicId = contestantPublicId,
       Points = 15,
-      Kind = CarryoverKind.Manual.Value
+      Kind = CarryoverKind.Manual.Value,
       // No reason
     };
 
@@ -132,30 +138,44 @@ public sealed class AddCarryoverTests(DraftsIntegrationTestWebAppFactory factory
     var contestantPublicId = await CreateContestantPublicIdAsync();
 
     // Act
-    var result1 = await Sender.Send(new AddCarryoverCommand
-    {
-      SeasonPublicId = seasonPublicId,
-      ContestantPublicId = contestantPublicId,
-      Points = 5,
-      Kind = CarryoverKind.Handicap.Value
-    }, TestContext.Current.CancellationToken);
-    var result2 = await Sender.Send(new AddCarryoverCommand
-    {
-      SeasonPublicId = seasonPublicId,
-      ContestantPublicId = contestantPublicId,
-      Points = 3,
-      Kind = CarryoverKind.Bonus.Value,
-      Reason = "Late bonus"
-    }, TestContext.Current.CancellationToken);
+    var result1 = await Sender.Send(
+      new AddCarryoverCommand
+      {
+        SeasonPublicId = seasonPublicId,
+        ContestantPublicId = contestantPublicId,
+        Points = 5,
+        Kind = CarryoverKind.Handicap.Value,
+      },
+      TestContext.Current.CancellationToken
+    );
+    var result2 = await Sender.Send(
+      new AddCarryoverCommand
+      {
+        SeasonPublicId = seasonPublicId,
+        ContestantPublicId = contestantPublicId,
+        Points = 3,
+        Kind = CarryoverKind.Bonus.Value,
+        Reason = "Late bonus",
+      },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result1.IsSuccess.Should().BeTrue();
     result2.IsSuccess.Should().BeTrue();
 
-    var season = await DbContext.PredictionSeasons.FirstAsync(s => s.PublicId == seasonPublicId, TestContext.Current.CancellationToken);
-    var contestant = await DbContext.PredictionContestants.FirstAsync(c => c.PublicId == contestantPublicId, TestContext.Current.CancellationToken);
-    var carryovers = await DbContext.PredictionCarryovers
-      .Where(co => co.SeasonId == season.Id && co.ContestantId == contestant.Id)
+    var season = await DbContext.PredictionSeasons.FirstAsync(
+      s => s.PublicId == seasonPublicId,
+      TestContext.Current.CancellationToken
+    );
+    var contestant = await DbContext.PredictionContestants.FirstAsync(
+      c => c.PublicId == contestantPublicId,
+      TestContext.Current.CancellationToken
+    );
+    var carryovers = await DbContext
+      .PredictionCarryovers.Where(co =>
+        co.SeasonId == season.Id && co.ContestantId == contestant.Id
+      )
       .ToListAsync(TestContext.Current.CancellationToken);
     carryovers.Should().HaveCount(2);
   }

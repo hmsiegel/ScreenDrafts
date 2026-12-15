@@ -74,13 +74,22 @@ public sealed class InvitationRepositoryTests(GuestDraftsIntegrationTestWebAppFa
 
     indexes
       .Should()
-      .Contain(i => i.Contains("UNIQUE", StringComparison.Ordinal) && i.Contains("(draft_id, email)", StringComparison.Ordinal));
+      .Contain(i =>
+        i.Contains("UNIQUE", StringComparison.Ordinal)
+        && i.Contains("(draft_id, email)", StringComparison.Ordinal)
+      );
     indexes
       .Should()
-      .Contain(i => !i.Contains("UNIQUE", StringComparison.Ordinal) && i.Contains("(email)", StringComparison.Ordinal));
+      .Contain(i =>
+        !i.Contains("UNIQUE", StringComparison.Ordinal)
+        && i.Contains("(email)", StringComparison.Ordinal)
+      );
     indexes
       .Should()
-      .Contain(i => i.Contains("UNIQUE", StringComparison.Ordinal) && i.Contains("(public_id)", StringComparison.Ordinal));
+      .Contain(i =>
+        i.Contains("UNIQUE", StringComparison.Ordinal)
+        && i.Contains("(public_id)", StringComparison.Ordinal)
+      );
   }
 
   // ── Repository ────────────────────────────────────────────────────────────
@@ -127,7 +136,9 @@ public sealed class InvitationRepositoryTests(GuestDraftsIntegrationTestWebAppFa
     await AddInvitationAsync(otherDraft, "match@example.com");
 
     var hit = await Repo(r => r.GetByDraftAndEmailAsync(draft.Id.Value, "match@example.com", Ct));
-    var wrongEmail = await Repo(r => r.GetByDraftAndEmailAsync(draft.Id.Value, "nope@example.com", Ct));
+    var wrongEmail = await Repo(r =>
+      r.GetByDraftAndEmailAsync(draft.Id.Value, "nope@example.com", Ct)
+    );
 
     hit!.Id.Should().Be(added.Id);
     wrongEmail.Should().BeNull();

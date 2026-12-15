@@ -4,4 +4,3 @@ internal sealed record ClearCampaignDraftCommand : ICommand
 {
   public string DraftId { get; init; } = default!;
 }
-

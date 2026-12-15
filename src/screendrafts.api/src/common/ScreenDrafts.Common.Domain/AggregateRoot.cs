@@ -9,7 +9,5 @@ public abstract class AggregateRoot<TId, TIdType> : Entity<TId>
     Id = id;
   }
 
-  protected AggregateRoot()
-  {
-  }
+  protected AggregateRoot() { }
 }

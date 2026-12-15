@@ -14,8 +14,8 @@ public sealed class PickSubmittedIntegrationEvent(
   int boardPosition,
   Guid participantId,
   int participantKind,
-  string? actedByPublicId)
-  : IntegrationEvent(id, occurredOnUtc)
+  string? actedByPublicId
+) : IntegrationEvent(id, occurredOnUtc)
 {
   public Guid DraftPartId { get; set; } = draftPartId;
   public string DraftPartPublicId { get; set; } = draftPartPublicId;

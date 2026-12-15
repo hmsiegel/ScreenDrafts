@@ -10,4 +10,3 @@ internal sealed class Validator : AbstractValidator<GetPersonQuery>
       .WithMessage("The provided public ID is not valid.");
   }
 }
-

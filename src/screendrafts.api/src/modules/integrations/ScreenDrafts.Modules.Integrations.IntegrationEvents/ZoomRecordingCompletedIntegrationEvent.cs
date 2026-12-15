@@ -9,10 +9,9 @@ public sealed class ZoomRecordingCompletedIntegrationEvent(
   string meetingTopic,
   DateTimeOffset meetingStartTime,
   int meetingDurationMinutes,
-  IReadOnlyList<ZoomRecordingFileModel> recordingFiles)
-  : IntegrationEvent(id, occurredOnUtc)
+  IReadOnlyList<ZoomRecordingFileModel> recordingFiles
+) : IntegrationEvent(id, occurredOnUtc)
 {
-
   /// <summary>
   /// The Zoom meeting UUID from the webhook envelope.
   /// Kept for audit/traceability but not used for DraftPart correlation.

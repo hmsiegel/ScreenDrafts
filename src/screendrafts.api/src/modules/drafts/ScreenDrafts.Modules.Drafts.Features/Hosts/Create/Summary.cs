@@ -14,4 +14,3 @@ internal sealed class Summary : Summary<Endpoint>
     Response(StatusCodes.Status403Forbidden, "Forbidden.");
   }
 }
-

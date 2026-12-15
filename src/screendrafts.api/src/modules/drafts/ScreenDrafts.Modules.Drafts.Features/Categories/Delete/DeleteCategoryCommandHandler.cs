@@ -5,9 +5,15 @@ internal sealed class DeleteCategoryCommandHandler(ICategoryRepository categorie
 {
   private readonly ICategoryRepository _categoriesRepository = categoriesRepository;
 
-  public async Task<Result> Handle(DeleteCategoryCommand DeleteCategoryRequest, CancellationToken cancellationToken)
+  public async Task<Result> Handle(
+    DeleteCategoryCommand DeleteCategoryRequest,
+    CancellationToken cancellationToken
+  )
   {
-    var category = await _categoriesRepository.GetByPublicIdAsync(DeleteCategoryRequest.PublicId, cancellationToken);
+    var category = await _categoriesRepository.GetByPublicIdAsync(
+      DeleteCategoryRequest.PublicId,
+      cancellationToken
+    );
 
     if (category is null)
     {
@@ -31,6 +37,3 @@ internal sealed class DeleteCategoryCommandHandler(ICategoryRepository categorie
     return Result.Success();
   }
 }
-
-
-

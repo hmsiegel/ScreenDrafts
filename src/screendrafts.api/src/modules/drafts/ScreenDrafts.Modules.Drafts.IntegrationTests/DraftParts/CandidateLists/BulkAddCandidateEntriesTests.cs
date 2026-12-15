@@ -17,15 +17,13 @@ public sealed class BulkAddCandidateEntriesTests(DraftsIntegrationTestWebAppFact
     var tmdbId1 = Faker.Random.Int(1, 500_000);
     var tmdbId2 = Faker.Random.Int(500_001, 1_000_000);
 
-    using var csvStream = BuildCsvStream(
-      ("Movie One", tmdbId1),
-      ("Movie Two", tmdbId2));
+    using var csvStream = BuildCsvStream(("Movie One", tmdbId1), ("Movie Two", tmdbId2));
 
     var command = new BulkAddCandidateEntriesCommand
     {
       DraftPartId = draftPartPublicId,
       CsvStream = csvStream,
-      AddedByPublicId = "u_" + Faker.Random.AlphaNumeric(17)
+      AddedByPublicId = "u_" + Faker.Random.AlphaNumeric(17),
     };
 
     // Act
@@ -43,15 +41,13 @@ public sealed class BulkAddCandidateEntriesTests(DraftsIntegrationTestWebAppFact
     var tmdbId1 = Faker.Random.Int(1, 500_000);
     var tmdbId2 = Faker.Random.Int(500_001, 1_000_000);
 
-    using var csvStream = BuildCsvStream(
-      ("Movie One", tmdbId1),
-      ("Movie Two", tmdbId2));
+    using var csvStream = BuildCsvStream(("Movie One", tmdbId1), ("Movie Two", tmdbId2));
 
     var command = new BulkAddCandidateEntriesCommand
     {
       DraftPartId = draftPartPublicId,
       CsvStream = csvStream,
-      AddedByPublicId = "u_" + Faker.Random.AlphaNumeric(17)
+      AddedByPublicId = "u_" + Faker.Random.AlphaNumeric(17),
     };
 
     // Act
@@ -72,23 +68,21 @@ public sealed class BulkAddCandidateEntriesTests(DraftsIntegrationTestWebAppFact
     var tmdbId1 = Faker.Random.Int(1, 500_000);
     var tmdbId2 = Faker.Random.Int(500_001, 1_000_000);
 
-    using var csvStream = BuildCsvStream(
-      ("Movie One", tmdbId1),
-      ("Movie Two", tmdbId2));
+    using var csvStream = BuildCsvStream(("Movie One", tmdbId1), ("Movie Two", tmdbId2));
 
     var command = new BulkAddCandidateEntriesCommand
     {
       DraftPartId = draftPartPublicId,
       CsvStream = csvStream,
-      AddedByPublicId = "u_" + Faker.Random.AlphaNumeric(17)
+      AddedByPublicId = "u_" + Faker.Random.AlphaNumeric(17),
     };
 
     // Act
     await Sender.Send(command, TestContext.Current.CancellationToken);
 
     // Assert
-    var entries = await DbContext.CandidateListEntries
-      .Where(e => e.TmdbId == tmdbId1 || e.TmdbId == tmdbId2)
+    var entries = await DbContext
+      .CandidateListEntries.Where(e => e.TmdbId == tmdbId1 || e.TmdbId == tmdbId2)
       .ToListAsync(TestContext.Current.CancellationToken);
 
     entries.Should().HaveCount(2);
@@ -109,23 +103,27 @@ public sealed class BulkAddCandidateEntriesTests(DraftsIntegrationTestWebAppFact
     var newTmdbId = Faker.Random.Int(500_001, 1_000_000);
 
     // Add one entry first
-    await Sender.Send(new AddCandidateEntryCommand
-    {
-      DraftPartId = draftPartPublicId,
-      TmdbId = existingTmdbId,
-      AddedByPublicId = "u_" + Faker.Random.AlphaNumeric(17),
-      MediaType = MediaType.Movie
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddCandidateEntryCommand
+      {
+        DraftPartId = draftPartPublicId,
+        TmdbId = existingTmdbId,
+        AddedByPublicId = "u_" + Faker.Random.AlphaNumeric(17),
+        MediaType = MediaType.Movie,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     using var csvStream = BuildCsvStream(
       ("Existing Movie", existingTmdbId),
-      ("New Movie", newTmdbId));
+      ("New Movie", newTmdbId)
+    );
 
     var command = new BulkAddCandidateEntriesCommand
     {
       DraftPartId = draftPartPublicId,
       CsvStream = csvStream,
-      AddedByPublicId = "u_" + Faker.Random.AlphaNumeric(17)
+      AddedByPublicId = "u_" + Faker.Random.AlphaNumeric(17),
     };
 
     // Act
@@ -154,7 +152,7 @@ public sealed class BulkAddCandidateEntriesTests(DraftsIntegrationTestWebAppFact
     {
       DraftPartId = draftPartPublicId,
       CsvStream = csvStream,
-      AddedByPublicId = "u_" + Faker.Random.AlphaNumeric(17)
+      AddedByPublicId = "u_" + Faker.Random.AlphaNumeric(17),
     };
 
     // Act
@@ -180,7 +178,7 @@ public sealed class BulkAddCandidateEntriesTests(DraftsIntegrationTestWebAppFact
     {
       DraftPartId = "dp_nonexistent",
       CsvStream = csvStream,
-      AddedByPublicId = "u_" + Faker.Random.AlphaNumeric(17)
+      AddedByPublicId = "u_" + Faker.Random.AlphaNumeric(17),
     };
 
     // Act
@@ -201,36 +199,44 @@ public sealed class BulkAddCandidateEntriesTests(DraftsIntegrationTestWebAppFact
     var draftPublicId = await CreateDraftAndPartAsync(seriesId);
     var draftPartInternalId = await GetFirstDraftPartIdAsync(draftPublicId);
 
-    var draftPart = await DbContext.DraftParts
-      .FirstAsync(dp => dp.Id == DraftPartId.Create(draftPartInternalId), TestContext.Current.CancellationToken);
+    var draftPart = await DbContext.DraftParts.FirstAsync(
+      dp => dp.Id == DraftPartId.Create(draftPartInternalId),
+      TestContext.Current.CancellationToken
+    );
 
     return draftPart.PublicId;
   }
 
   private async Task<string> CreateSeriesAsync()
   {
-    var result = await Sender.Send(new CreateSeriesCommand
-    {
-      Name = Faker.Company.CompanyName() + Faker.Random.AlphaNumeric(6),
-      Kind = SeriesKind.Regular.Value,
-      CanonicalPolicy = CanonicalPolicy.Always.Value,
-      ContinuityScope = ContinuityScope.None.Value,
-      ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
-      AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.Standard.Value
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateSeriesCommand
+      {
+        Name = Faker.Company.CompanyName() + Faker.Random.AlphaNumeric(6),
+        Kind = SeriesKind.Regular.Value,
+        CanonicalPolicy = CanonicalPolicy.Always.Value,
+        ContinuityScope = ContinuityScope.None.Value,
+        ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
+        AllowedDraftTypes = (int)DraftTypeMask.All,
+        DefaultDraftType = DraftType.Standard.Value,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     return result.Value;
   }
 
   private async Task<string> CreateDraftAndPartAsync(string seriesId)
   {
-    var draftResult = await Sender.Send(new CreateDraftCommand
-    {
-      Title = Faker.Company.CompanyName(),
-      DraftType = DraftType.Standard.Value,
-      SeriesId = seriesId
-    }, TestContext.Current.CancellationToken);
+    var draftResult = await Sender.Send(
+      new CreateDraftCommand
+      {
+        Title = Faker.Company.CompanyName(),
+        DraftType = DraftType.Standard.Value,
+        SeriesId = seriesId,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     // CreateDraft auto-creates part index 1 (min=1, max=7) when no Parts are supplied.
     return draftResult.Value;

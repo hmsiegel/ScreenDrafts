@@ -12,5 +12,4 @@
   <ItemGroup>
     <Folder Include="Insights\GetBotInsights\" />
   </ItemGroup>
-
 </Project>

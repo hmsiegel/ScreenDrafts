@@ -7,8 +7,8 @@ public sealed class PermissionRemovedFromRoleIntegrationEvent(
   DateTime occurredOnUtc,
   string roleName,
   string permissionCode,
-  IReadOnlySet<Guid> affectedUserIds)
-  : IntegrationEvent(id, occurredOnUtc)
+  IReadOnlySet<Guid> affectedUserIds
+) : IntegrationEvent(id, occurredOnUtc)
 {
   public string RoleName { get; set; } = roleName;
   public string PermissionCode { get; set; } = permissionCode;

@@ -7,5 +7,3 @@ internal sealed record SearchPeopleQuery : IQuery<PagedResult<SearchPeopleRespon
   public string? Name { get; init; }
   public string? Role { get; init; }
 }
-
-

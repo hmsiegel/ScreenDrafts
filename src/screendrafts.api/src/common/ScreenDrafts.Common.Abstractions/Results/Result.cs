@@ -4,8 +4,7 @@ public class Result
 {
   protected internal Result(bool isSuccess, SDError error)
   {
-    if (isSuccess && error != SDError.None ||
-        !isSuccess && error == SDError.None)
+    if (isSuccess && error != SDError.None || !isSuccess && error == SDError.None)
     {
       throw new ArgumentException("Invalid error", nameof(error));
     }
@@ -30,32 +29,30 @@ public class Result
 
   public static Result Success() => new(true, SDError.None);
 
-  public static Result<TValue> Success<TValue>(TValue value) =>
-      new(value, true, SDError.None);
+  public static Result<TValue> Success<TValue>(TValue value) => new(value, true, SDError.None);
 
   public static Result Failure(SDError error) => new(false, error);
 
   public static Result Failure(SDError[] errors) => new(false, errors);
 
-  public static Result<TValue> Failure<TValue>(SDError error) =>
-      new(default, false, error);
+  public static Result<TValue> Failure<TValue>(SDError error) => new(default, false, error);
 
-  public static Result<TValue> Failure<TValue>(SDError[] errors) =>
-      new(default, false, errors);
+  public static Result<TValue> Failure<TValue>(SDError[] errors) => new(default, false, errors);
 
   public static Result<TValue> Create<TValue>(TValue value) =>
-      value is not null ? Success(value) : Failure<TValue>(SDError.NullValue);
+    value is not null ? Success(value) : Failure<TValue>(SDError.NullValue);
 
   public static Result<T> Ensure<T>(T value, Func<T, bool> predicate, SDError error)
   {
     ArgumentNullException.ThrowIfNull(predicate);
 
-    return predicate(value)
-      ? Success(value)
-      : Failure<T>(error);
+    return predicate(value) ? Success(value) : Failure<T>(error);
   }
 
-  public static Result<T> Ensure<T>(T value, params (Func<T, bool> predicate, SDError error)[] functions)
+  public static Result<T> Ensure<T>(
+    T value,
+    params (Func<T, bool> predicate, SDError error)[] functions
+  )
   {
     ArgumentNullException.ThrowIfNull(functions);
     var results = new List<Result<T>>();
@@ -73,8 +70,7 @@ public class Result
 
     if (results.Any(r => r.IsFailure))
     {
-      return Failure<T>(
-        results.SelectMany(r => r.Errors).Distinct().ToArray());
+      return Failure<T>(results.SelectMany(r => r.Errors).Distinct().ToArray());
     }
     return Success(results[0].Value);
   }
@@ -103,21 +99,19 @@ public class Result<TValue> : Result
   private readonly TValue? _value;
 
   protected internal Result(TValue? value, bool isSuccess, SDError error)
-    : base(isSuccess, error) =>
-    _value = value;
+    : base(isSuccess, error) => _value = value;
 
   protected internal Result(TValue? value, bool isSuccess, SDError[] errors)
-    : base(isSuccess, errors) =>
-    _value = value;
+    : base(isSuccess, errors) => _value = value;
 
   [NotNull]
-  public TValue Value => IsSuccess
-    ? _value!
-    : throw new InvalidOperationException("The value of a failure result can't be accessed.");
+  public TValue Value =>
+    IsSuccess
+      ? _value!
+      : throw new InvalidOperationException("The value of a failure result can't be accessed.");
 
   public static implicit operator Result<TValue>(TValue? value) =>
     value is not null ? Success(value) : Failure<TValue>(SDError.NullValue);
 
-  public static Result<TValue> ValidationFailure(SDError error) =>
-      new(default, false, error);
+  public static Result<TValue> ValidationFailure(SDError error) => new(default, false, error);
 }

@@ -1,5 +1,4 @@
-﻿
-namespace ScreenDrafts.Modules.Drafts.Features.Drafters.List;
+﻿namespace ScreenDrafts.Modules.Drafts.Features.Drafters.List;
 
 internal sealed class Validator : AbstractValidator<ListDraftersQuery>
 {
@@ -12,30 +11,30 @@ internal sealed class Validator : AbstractValidator<ListDraftersQuery>
   {
     "all",
     "active",
-    "retired"
+    "retired",
   };
 
   private static readonly HashSet<string> _allowedDir = new(StringComparer.OrdinalIgnoreCase)
   {
     "asc",
-    "desc"
+    "desc",
   };
 
   public Validator()
   {
     RuleFor(x => x.ListDraftersRequest.Page)
-        .GreaterThan(0)
-        .When(x => x.ListDraftersRequest.Page.HasValue)
-        .WithMessage("Page must be greater than 0.");
+      .GreaterThan(0)
+      .When(x => x.ListDraftersRequest.Page.HasValue)
+      .WithMessage("Page must be greater than 0.");
 
     RuleFor(x => x.ListDraftersRequest.PageSize)
-        .InclusiveBetween(1, 100)
-        .WithMessage("Page Size must be between 1 and 100.");
+      .InclusiveBetween(1, 100)
+      .WithMessage("Page Size must be between 1 and 100.");
 
     RuleFor(x => x.ListDraftersRequest.Direction)
-        .Must(v => _allowedDir.Contains(v!))
-        .When(x => x.ListDraftersRequest.Direction is not null)
-        .WithMessage("Direction must be either 'asc' or 'desc' if specified.");
+      .Must(v => _allowedDir.Contains(v!))
+      .When(x => x.ListDraftersRequest.Direction is not null)
+      .WithMessage("Direction must be either 'asc' or 'desc' if specified.");
 
     RuleFor(x => x.ListDraftersRequest.Sort)
       .Must(v => _allowedSort.Contains(v!))
@@ -48,5 +47,3 @@ internal sealed class Validator : AbstractValidator<ListDraftersQuery>
       .WithMessage("Retired must be either 'all', 'active', or 'retired' if specified.");
   }
 }
-
-

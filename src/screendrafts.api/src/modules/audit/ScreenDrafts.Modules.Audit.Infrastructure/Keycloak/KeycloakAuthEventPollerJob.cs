@@ -196,11 +196,10 @@ internal sealed partial class KeycloakAuthEventPollerJob(
     }
 
     var json = await response.Content.ReadAsStringAsync(ct);
-    var allEvents =
-      System.Text.Json.JsonSerializer.Deserialize<List<KeycloakEventDto>>(
-        json,
-        Common.Infrastructure.Serialization.SerializerOptions.Instance
-      ) ?? [];
+    var allEvents = System.Text.Json.JsonSerializer.Deserialize<List<KeycloakEventDto>>(
+      json,
+      Common.Infrastructure.Serialization.SerializerOptions.Instance
+    ) ?? [];
 
     return since.HasValue
       ? allEvents.Where(e => e.OccurredOnUtc > since.Value).ToList()

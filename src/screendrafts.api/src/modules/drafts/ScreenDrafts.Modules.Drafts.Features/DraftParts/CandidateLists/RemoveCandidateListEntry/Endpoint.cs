@@ -8,12 +8,12 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<RemoveCandidateListEntryRe
     Description(x =>
     {
       x.WithTags(DraftsOpenApi.Tags.CandidateLists)
-      .WithName(DraftsOpenApi.Names.CandidateLists_RemoveEntry)
-      .Produces(StatusCodes.Status204NoContent)
-      .Produces(StatusCodes.Status400BadRequest)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden)
-      .Produces(StatusCodes.Status404NotFound);
+        .WithName(DraftsOpenApi.Names.CandidateLists_RemoveEntry)
+        .Produces(StatusCodes.Status204NoContent)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden)
+        .Produces(StatusCodes.Status404NotFound);
     });
     Policies(DraftsAuth.Permissions.CandidateListDelete);
   }
@@ -23,7 +23,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<RemoveCandidateListEntryRe
     var command = new RemoveCandidateListEntryCommand
     {
       DraftPartId = req.DraftPartId,
-      TmdbId = req.TmdbId
+      TmdbId = req.TmdbId,
     };
 
     var result = await Sender.Send(command, ct);

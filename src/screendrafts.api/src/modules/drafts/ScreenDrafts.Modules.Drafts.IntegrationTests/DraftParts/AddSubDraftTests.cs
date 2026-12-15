@@ -13,11 +13,7 @@ public sealed class AddSubDraftTests(DraftsIntegrationTestWebAppFactory factory)
     // Arrange
     var draftPartPublicId = await SetupSpeedDraftPartAsync();
 
-    var command = new AddSubDraftCommand
-    {
-      DraftPartPublicId = draftPartPublicId,
-      Index = 0
-    };
+    var command = new AddSubDraftCommand { DraftPartPublicId = draftPartPublicId, Index = 0 };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -33,19 +29,15 @@ public sealed class AddSubDraftTests(DraftsIntegrationTestWebAppFactory factory)
     // Arrange
     var draftPartPublicId = await SetupSpeedDraftPartAsync();
 
-    var command = new AddSubDraftCommand
-    {
-      DraftPartPublicId = draftPartPublicId,
-      Index = 0
-    };
+    var command = new AddSubDraftCommand { DraftPartPublicId = draftPartPublicId, Index = 0 };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
 
     // Assert
     var subDraftPublicId = result.Value;
-    var draftPart = await DbContext.DraftParts
-      .Include("_subDrafts")
+    var draftPart = await DbContext
+      .DraftParts.Include("_subDrafts")
       .FirstAsync(dp => dp.PublicId == draftPartPublicId, TestContext.Current.CancellationToken);
 
     draftPart.SubDrafts.Should().ContainSingle();
@@ -61,15 +53,24 @@ public sealed class AddSubDraftTests(DraftsIntegrationTestWebAppFactory factory)
     var draftPartPublicId = await SetupSpeedDraftPartAsync();
 
     // Act
-    await Sender.Send(new AddSubDraftCommand { DraftPartPublicId = draftPartPublicId, Index = 0 }, TestContext.Current.CancellationToken);
-    await Sender.Send(new AddSubDraftCommand { DraftPartPublicId = draftPartPublicId, Index = 1 }, TestContext.Current.CancellationToken);
-    var result = await Sender.Send(new AddSubDraftCommand { DraftPartPublicId = draftPartPublicId, Index = 2 }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddSubDraftCommand { DraftPartPublicId = draftPartPublicId, Index = 0 },
+      TestContext.Current.CancellationToken
+    );
+    await Sender.Send(
+      new AddSubDraftCommand { DraftPartPublicId = draftPartPublicId, Index = 1 },
+      TestContext.Current.CancellationToken
+    );
+    var result = await Sender.Send(
+      new AddSubDraftCommand { DraftPartPublicId = draftPartPublicId, Index = 2 },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
 
-    var draftPart = await DbContext.DraftParts
-      .Include("_subDrafts")
+    var draftPart = await DbContext
+      .DraftParts.Include("_subDrafts")
       .AsNoTracking()
       .FirstAsync(dp => dp.PublicId == draftPartPublicId, TestContext.Current.CancellationToken);
 
@@ -87,7 +88,7 @@ public sealed class AddSubDraftTests(DraftsIntegrationTestWebAppFactory factory)
     var command = new AddSubDraftCommand
     {
       DraftPartPublicId = Faker.Random.AlphaNumeric(10),
-      Index = 0
+      Index = 0,
     };
 
     // Act
@@ -107,11 +108,7 @@ public sealed class AddSubDraftTests(DraftsIntegrationTestWebAppFactory factory)
     // Arrange
     var draftPartPublicId = await SetupStandardDraftPartAsync();
 
-    var command = new AddSubDraftCommand
-    {
-      DraftPartPublicId = draftPartPublicId,
-      Index = 0
-    };
+    var command = new AddSubDraftCommand { DraftPartPublicId = draftPartPublicId, Index = 0 };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -129,13 +126,12 @@ public sealed class AddSubDraftTests(DraftsIntegrationTestWebAppFactory factory)
   {
     // Arrange
     var draftPartPublicId = await SetupSpeedDraftPartAsync();
-    await Sender.Send(new AddSubDraftCommand { DraftPartPublicId = draftPartPublicId, Index = 0 }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddSubDraftCommand { DraftPartPublicId = draftPartPublicId, Index = 0 },
+      TestContext.Current.CancellationToken
+    );
 
-    var command = new AddSubDraftCommand
-    {
-      DraftPartPublicId = draftPartPublicId,
-      Index = 0
-    };
+    var command = new AddSubDraftCommand { DraftPartPublicId = draftPartPublicId, Index = 0 };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -199,54 +195,69 @@ public sealed class AddSubDraftTests(DraftsIntegrationTestWebAppFactory factory)
 
   private async Task<string> CreateSeriesAsync()
   {
-    var result = await Sender.Send(new CreateSeriesCommand
-    {
-      Name = Faker.Company.CompanyName(),
-      Kind = SeriesKind.Regular.Value,
-      CanonicalPolicy = CanonicalPolicy.Always.Value,
-      ContinuityScope = ContinuityScope.None.Value,
-      ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
-      AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.SpeedDraft.Value
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateSeriesCommand
+      {
+        Name = Faker.Company.CompanyName(),
+        Kind = SeriesKind.Regular.Value,
+        CanonicalPolicy = CanonicalPolicy.Always.Value,
+        ContinuityScope = ContinuityScope.None.Value,
+        ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
+        AllowedDraftTypes = (int)DraftTypeMask.All,
+        DefaultDraftType = DraftType.SpeedDraft.Value,
+      },
+      TestContext.Current.CancellationToken
+    );
     return result.Value;
   }
 
   private async Task<string> CreateSpeedDraftAsync(string seriesId)
   {
-    var draftResult = await Sender.Send(new CreateDraftCommand
-    {
-      Title = Faker.Company.CompanyName(),
-      DraftType = DraftType.SpeedDraft.Value,
-      SeriesId = seriesId,
-    }, TestContext.Current.CancellationToken);
+    var draftResult = await Sender.Send(
+      new CreateDraftCommand
+      {
+        Title = Faker.Company.CompanyName(),
+        DraftType = DraftType.SpeedDraft.Value,
+        SeriesId = seriesId,
+      },
+      TestContext.Current.CancellationToken
+    );
     var draftPublicId = draftResult.Value;
-    await Sender.Send(new CreateDraftPartCommand
-    {
-      DraftPublicId = draftPublicId,
-      PartIndex = 1,
-      MinimumPosition = 1,
-      MaximumPosition = 7,
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new CreateDraftPartCommand
+      {
+        DraftPublicId = draftPublicId,
+        PartIndex = 1,
+        MinimumPosition = 1,
+        MaximumPosition = 7,
+      },
+      TestContext.Current.CancellationToken
+    );
     return draftPublicId;
   }
 
   private async Task<string> CreateStandardDraftAsync(string seriesId)
   {
-    var draftResult = await Sender.Send(new CreateDraftCommand
-    {
-      Title = Faker.Company.CompanyName(),
-      DraftType = DraftType.Standard.Value,
-      SeriesId = seriesId,
-    }, TestContext.Current.CancellationToken);
+    var draftResult = await Sender.Send(
+      new CreateDraftCommand
+      {
+        Title = Faker.Company.CompanyName(),
+        DraftType = DraftType.Standard.Value,
+        SeriesId = seriesId,
+      },
+      TestContext.Current.CancellationToken
+    );
     var draftPublicId = draftResult.Value;
-    await Sender.Send(new CreateDraftPartCommand
-    {
-      DraftPublicId = draftPublicId,
-      PartIndex = 1,
-      MinimumPosition = 1,
-      MaximumPosition = 7,
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new CreateDraftPartCommand
+      {
+        DraftPublicId = draftPublicId,
+        PartIndex = 1,
+        MinimumPosition = 1,
+        MaximumPosition = 7,
+      },
+      TestContext.Current.CancellationToken
+    );
     return draftPublicId;
   }
 }

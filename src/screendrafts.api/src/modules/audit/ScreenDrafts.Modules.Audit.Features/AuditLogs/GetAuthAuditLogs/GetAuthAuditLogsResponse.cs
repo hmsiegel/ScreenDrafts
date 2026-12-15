@@ -6,4 +6,3 @@ internal sealed record GetAuthAuditLogsResponse
   public Guid? NextCursor { get; init; }
   public bool HasMoreItems { get; init; }
 }
-

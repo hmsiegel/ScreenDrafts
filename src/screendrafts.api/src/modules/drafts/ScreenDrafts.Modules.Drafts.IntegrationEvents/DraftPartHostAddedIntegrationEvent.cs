@@ -5,8 +5,8 @@ public sealed class DraftPartHostAddedIntegrationEvent(
   DateTime occurredOnUtc,
   Guid recipientUserId,
   string draftName,
-  IReadOnlyList<string> coHostNames)
-  : IntegrationEvent(id, occurredOnUtc)
+  IReadOnlyList<string> coHostNames
+) : IntegrationEvent(id, occurredOnUtc)
 {
   public Guid RecipientUserId { get; set; } = recipientUserId;
   public string DraftName { get; set; } = draftName;

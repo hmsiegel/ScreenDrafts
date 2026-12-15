@@ -22,7 +22,8 @@ public abstract class ScreenDraftsEndpointWithoutRequest : EndpointWithoutReques
   protected ISender Sender => _sender ??= HttpContext.RequestServices.GetService<ISender>()!;
 }
 
-public abstract class ScreenDraftsEndpointWithoutRequest<TResponse> : EndpointWithoutRequest<TResponse>
+public abstract class ScreenDraftsEndpointWithoutRequest<TResponse>
+  : EndpointWithoutRequest<TResponse>
   where TResponse : notnull
 {
   private ISender _sender = null!;

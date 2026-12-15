@@ -16,8 +16,14 @@ public sealed class MarkDraftCompleteTests(ReportingIntegrationTestWebAppFactory
     var draftId = Guid.NewGuid();
     var draftPublicId = _faker.Random.AlphaNumeric(10);
 
-    await Sender.Send(BuildUpsertCommand(draftId, draftPublicId, _faker.Random.AlphaNumeric(10), partIndex: 1), TestContext.Current.CancellationToken);
-    await Sender.Send(BuildUpsertCommand(draftId, draftPublicId, _faker.Random.AlphaNumeric(10), partIndex: 2), TestContext.Current.CancellationToken);
+    await Sender.Send(
+      BuildUpsertCommand(draftId, draftPublicId, _faker.Random.AlphaNumeric(10), partIndex: 1),
+      TestContext.Current.CancellationToken
+    );
+    await Sender.Send(
+      BuildUpsertCommand(draftId, draftPublicId, _faker.Random.AlphaNumeric(10), partIndex: 2),
+      TestContext.Current.CancellationToken
+    );
 
     // Act
     var result = await Sender.Send(
@@ -28,8 +34,8 @@ public sealed class MarkDraftCompleteTests(ReportingIntegrationTestWebAppFactory
     // Assert
     result.IsSuccess.Should().BeTrue();
 
-    var summaries = await DbContext.DraftSummaries
-      .Where(s => s.DraftId == draftId)
+    var summaries = await DbContext
+      .DraftSummaries.Where(s => s.DraftId == draftId)
       .ToListAsync(TestContext.Current.CancellationToken);
 
     summaries.Should().HaveCount(2);
@@ -80,11 +86,10 @@ public sealed class MarkDraftCompleteTests(ReportingIntegrationTestWebAppFactory
     // Assert
     result.IsSuccess.Should().BeTrue();
 
-    var summary = await DbContext.DraftSummaries
-      .FirstOrDefaultAsync(
-        s => s.DraftId == draftId && s.DraftPartPublicId == draftPartPublicId,
-        TestContext.Current.CancellationToken
-      );
+    var summary = await DbContext.DraftSummaries.FirstOrDefaultAsync(
+      s => s.DraftId == draftId && s.DraftPartPublicId == draftPartPublicId,
+      TestContext.Current.CancellationToken
+    );
 
     summary.Should().NotBeNull();
     summary.IsComplete.Should().BeTrue();

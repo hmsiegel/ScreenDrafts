@@ -21,8 +21,8 @@ public sealed class SetDraftPositionsTests(DraftsIntegrationTestWebAppFactory fa
       Positions =
       [
         new DraftPositionRequest { Name = "Position 1", Picks = [1, 3] },
-        new DraftPositionRequest { Name = "Position 2", Picks = [2, 4] }
-      ]
+        new DraftPositionRequest { Name = "Position 2", Picks = [2, 4] },
+      ],
     };
 
     // Act
@@ -47,16 +47,18 @@ public sealed class SetDraftPositionsTests(DraftsIntegrationTestWebAppFactory fa
       Positions =
       [
         new DraftPositionRequest { Name = "Alpha", Picks = [1] },
-        new DraftPositionRequest { Name = "Beta", Picks = [2] }
-      ]
+        new DraftPositionRequest { Name = "Beta", Picks = [2] },
+      ],
     };
 
     // Act
     await Sender.Send(command, TestContext.Current.CancellationToken);
 
     // Assert
-    var positionCount = await DbContext.DraftPositions
-      .CountAsync(p => p.GameBoard.DraftPartId == DraftPartId.Create(draftPartInternalId), TestContext.Current.CancellationToken);
+    var positionCount = await DbContext.DraftPositions.CountAsync(
+      p => p.GameBoard.DraftPartId == DraftPartId.Create(draftPartInternalId),
+      TestContext.Current.CancellationToken
+    );
 
     positionCount.Should().Be(2);
   }
@@ -69,30 +71,36 @@ public sealed class SetDraftPositionsTests(DraftsIntegrationTestWebAppFactory fa
     await AddDrafterToPartAsync(draftPartInternalId);
     await AddDrafterToPartAsync(draftPartInternalId);
 
-    await Sender.Send(new SetDraftPositionsCommand
-    {
-      DraftPartId = draftPartPublicId,
-      Positions =
-      [
-        new DraftPositionRequest { Name = "Old 1", Picks = [1] },
-        new DraftPositionRequest { Name = "Old 2", Picks = [2] }
-      ]
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new SetDraftPositionsCommand
+      {
+        DraftPartId = draftPartPublicId,
+        Positions =
+        [
+          new DraftPositionRequest { Name = "Old 1", Picks = [1] },
+          new DraftPositionRequest { Name = "Old 2", Picks = [2] },
+        ],
+      },
+      TestContext.Current.CancellationToken
+    );
 
     // Act — set positions again with new names
-    await Sender.Send(new SetDraftPositionsCommand
-    {
-      DraftPartId = draftPartPublicId,
-      Positions =
-      [
-        new DraftPositionRequest { Name = "New 1", Picks = [1] },
-        new DraftPositionRequest { Name = "New 2", Picks = [2] }
-      ]
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new SetDraftPositionsCommand
+      {
+        DraftPartId = draftPartPublicId,
+        Positions =
+        [
+          new DraftPositionRequest { Name = "New 1", Picks = [1] },
+          new DraftPositionRequest { Name = "New 2", Picks = [2] },
+        ],
+      },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert — only 2 positions remain (replaced, not accumulated)
-    var positions = await DbContext.DraftPositions
-      .Where(p => p.GameBoard.DraftPartId == DraftPartId.Create(draftPartInternalId))
+    var positions = await DbContext
+      .DraftPositions.Where(p => p.GameBoard.DraftPartId == DraftPartId.Create(draftPartInternalId))
       .ToListAsync(TestContext.Current.CancellationToken);
 
     positions.Should().HaveCount(2);
@@ -110,10 +118,7 @@ public sealed class SetDraftPositionsTests(DraftsIntegrationTestWebAppFactory fa
     var command = new SetDraftPositionsCommand
     {
       DraftPartId = Faker.Random.AlphaNumeric(10),
-      Positions =
-      [
-        new DraftPositionRequest { Name = "Position 1", Picks = [1] }
-      ]
+      Positions = [new DraftPositionRequest { Name = "Position 1", Picks = [1] }],
     };
 
     // Act
@@ -138,10 +143,7 @@ public sealed class SetDraftPositionsTests(DraftsIntegrationTestWebAppFactory fa
     var command = new SetDraftPositionsCommand
     {
       DraftPartId = draftPartPublicId,
-      Positions =
-      [
-        new DraftPositionRequest { Name = "Position 1", Picks = [1] }
-      ]
+      Positions = [new DraftPositionRequest { Name = "Position 1", Picks = [1] }],
     };
 
     // Act
@@ -160,7 +162,10 @@ public sealed class SetDraftPositionsTests(DraftsIntegrationTestWebAppFactory fa
     var seriesId = await CreateSeriesAsync();
     var draftPublicId = await CreateDraftAsync(seriesId);
     var internalId = await GetFirstDraftPartIdAsync(draftPublicId);
-    var draftPart = await DbContext.DraftParts.FirstAsync(dp => dp.Id == DraftPartId.Create(internalId), TestContext.Current.CancellationToken);
+    var draftPart = await DbContext.DraftParts.FirstAsync(
+      dp => dp.Id == DraftPartId.Create(internalId),
+      TestContext.Current.CancellationToken
+    );
 
     var gameBoard = GameBoard.Create(draftPart).Value;
     DbContext.GameBoards.Add(gameBoard);
@@ -171,56 +176,73 @@ public sealed class SetDraftPositionsTests(DraftsIntegrationTestWebAppFactory fa
 
   private async Task<string> AddDrafterToPartAsync(Guid draftPartInternalId)
   {
-    var draftPart = await DbContext.DraftParts.FirstAsync(dp => dp.Id == DraftPartId.Create(draftPartInternalId), TestContext.Current.CancellationToken);
+    var draftPart = await DbContext.DraftParts.FirstAsync(
+      dp => dp.Id == DraftPartId.Create(draftPartInternalId),
+      TestContext.Current.CancellationToken
+    );
     var draftPartPublicId = draftPart.PublicId;
 
     var peopleFactory = new PeopleFactory(Sender, Faker);
     var personId = await peopleFactory.CreateAndSavePersonAsync();
-    var drafterPublicId = (await Sender.Send(new CreateDrafterCommand(personId), TestContext.Current.CancellationToken)).Value;
+    var drafterPublicId = (
+      await Sender.Send(new CreateDrafterCommand(personId), TestContext.Current.CancellationToken)
+    ).Value;
 
-    await Sender.Send(new AddParticipantToDraftPartCommand
-    {
-      DraftPartId = draftPartPublicId,
-      ParticipantPublicId = drafterPublicId,
-      ParticipantKind = ParticipantKind.Drafter
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddParticipantToDraftPartCommand
+      {
+        DraftPartId = draftPartPublicId,
+        ParticipantPublicId = drafterPublicId,
+        ParticipantKind = ParticipantKind.Drafter,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     return drafterPublicId;
   }
 
   private async Task<string> CreateSeriesAsync()
   {
-    var result = await Sender.Send(new CreateSeriesCommand
-    {
-      Name = Faker.Company.CompanyName(),
-      Kind = SeriesKind.Regular.Value,
-      CanonicalPolicy = CanonicalPolicy.Always.Value,
-      ContinuityScope = ContinuityScope.None.Value,
-      ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
-      AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.Standard.Value
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateSeriesCommand
+      {
+        Name = Faker.Company.CompanyName(),
+        Kind = SeriesKind.Regular.Value,
+        CanonicalPolicy = CanonicalPolicy.Always.Value,
+        ContinuityScope = ContinuityScope.None.Value,
+        ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
+        AllowedDraftTypes = (int)DraftTypeMask.All,
+        DefaultDraftType = DraftType.Standard.Value,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     return result.Value;
   }
 
   private async Task<string> CreateDraftAsync(string seriesId)
   {
-    var draftResult = await Sender.Send(new CreateDraftCommand
-    {
-      Title = Faker.Company.CompanyName(),
-      DraftType = DraftType.Standard.Value,
-      SeriesId = seriesId,
-    }, TestContext.Current.CancellationToken);
+    var draftResult = await Sender.Send(
+      new CreateDraftCommand
+      {
+        Title = Faker.Company.CompanyName(),
+        DraftType = DraftType.Standard.Value,
+        SeriesId = seriesId,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     var draftPublicId = draftResult.Value;
-    await Sender.Send(new CreateDraftPartCommand
-    {
-      DraftPublicId = draftPublicId,
-      PartIndex = 1,
-      MinimumPosition = 1,
-      MaximumPosition = 7,
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new CreateDraftPartCommand
+      {
+        DraftPublicId = draftPublicId,
+        PartIndex = 1,
+        MinimumPosition = 1,
+        MaximumPosition = 7,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     return draftPublicId;
   }

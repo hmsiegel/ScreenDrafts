@@ -13,8 +13,8 @@ internal sealed class AddUserRole(IUsersApi usersApi) : Endpoint<AddUserRoleRequ
     Description(x =>
     {
       x.WithTags(Presentation.Tags.Administration)
-      .WithName(nameof(AddUserRole))
-      .WithDescription("Add user role");
+        .WithName(nameof(AddUserRole))
+        .WithDescription("Add user role");
     });
   }
 
@@ -26,9 +26,7 @@ internal sealed class AddUserRole(IUsersApi usersApi) : Endpoint<AddUserRoleRequ
   }
 }
 
-public record AddUserRoleRequest(
-  string Role,
-  [FromRoute(Name = "userId")] Guid UserId);
+public record AddUserRoleRequest(string Role, [FromRoute(Name = "userId")] Guid UserId);
 
 internal sealed class AddUserRoleSummary : Summary<AddUserRole>
 {

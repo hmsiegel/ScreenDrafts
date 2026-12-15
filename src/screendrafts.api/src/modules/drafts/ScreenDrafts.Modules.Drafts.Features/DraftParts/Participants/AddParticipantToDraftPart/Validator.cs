@@ -15,4 +15,3 @@ internal sealed class Validator : AbstractValidator<AddParticipantToDraftPartCom
       .When(x => x.ParticipantKind != ParticipantKind.Community.Value);
   }
 }
-

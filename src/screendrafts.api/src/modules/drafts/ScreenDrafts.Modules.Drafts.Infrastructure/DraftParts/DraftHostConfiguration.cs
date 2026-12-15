@@ -8,32 +8,31 @@ internal sealed class DraftHostConfiguration : IEntityTypeConfiguration<DraftHos
 
     builder.HasKey(dh => new { dh.DraftPartId, dh.HostId });
 
-    builder.Property(dh => dh.DraftPartId)
+    builder
+      .Property(dh => dh.DraftPartId)
       .IsRequired()
       .HasConversion(IdConverters.DraftPartIdConverter);
 
-    builder.Property(dh => dh.HostId)
-      .IsRequired()
-      .HasConversion(IdConverters.HostIdConverter);
+    builder.Property(dh => dh.HostId).IsRequired().HasConversion(IdConverters.HostIdConverter);
 
-    builder.Property(dh => dh.Role)
+    builder
+      .Property(dh => dh.Role)
       .HasColumnName("role")
-      .HasConversion(
-        role => role.Value,
-        value => HostRole.FromValue(value))
+      .HasConversion(role => role.Value, value => HostRole.FromValue(value))
       .IsRequired();
 
-    builder.HasOne(dh => dh.Host)
+    builder
+      .HasOne(dh => dh.Host)
       .WithMany(h => h.Drafts)
       .HasForeignKey(x => x.HostId)
       .OnDelete(DeleteBehavior.Restrict);
 
-    builder.Navigation(dh => dh.Host)
-      .AutoInclude(false);
+    builder.Navigation(dh => dh.Host).AutoInclude(false);
 
     var primaryRoleValue = HostRole.Primary.Value;
 
-    builder.HasIndex(x => x.DraftPartId)
+    builder
+      .HasIndex(x => x.DraftPartId)
       .HasDatabaseName("ux_draft_hosts_one_primary_per_draft_part")
       .HasFilter($"role = {primaryRoleValue}")
       .IsUnique();

@@ -5,23 +5,26 @@ public static class DomainEventHandlersFactory
   private static readonly ConcurrentDictionary<string, Type[]> HandlersDictionary = new();
 
   public static IEnumerable<IDomainEventHandler> GetHandlers(
-      Type type,
-      IServiceProvider serviceProvider,
-      Assembly assembly)
+    Type type,
+    IServiceProvider serviceProvider,
+    Assembly assembly
+  )
   {
     ArgumentNullException.ThrowIfNull(type);
     ArgumentNullException.ThrowIfNull(assembly);
 
     Type[] domainEventHandlerTypes = HandlersDictionary.GetOrAdd(
-        $"{assembly.GetName().Name}{type.Name}",
-        _ =>
-        {
-          Type[] domainEventHandlerTypes = assembly.GetTypes()
-                  .Where(t => t.IsAssignableTo(typeof(IDomainEventHandler<>).MakeGenericType(type)))
-                  .ToArray();
+      $"{assembly.GetName().Name}{type.Name}",
+      _ =>
+      {
+        Type[] domainEventHandlerTypes = assembly
+          .GetTypes()
+          .Where(t => t.IsAssignableTo(typeof(IDomainEventHandler<>).MakeGenericType(type)))
+          .ToArray();
 
-          return domainEventHandlerTypes;
-        });
+        return domainEventHandlerTypes;
+      }
+    );
 
     List<IDomainEventHandler> handlers = [];
     foreach (Type domainEventHandlerType in domainEventHandlerTypes)

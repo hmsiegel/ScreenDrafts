@@ -9,7 +9,8 @@ public class AuditIntegrationEventDispatcher : IAuditIntegrationEventDispatcher
     var handlers = IntegrationEventHandlersFactory.GetHandlers(
       integrationEvent.GetType(),
       provider,
-      typeof(AuditIntegrationEventDispatcher).Assembly);
+      typeof(AuditIntegrationEventDispatcher).Assembly
+    );
 
     foreach (var handler in handlers)
     {

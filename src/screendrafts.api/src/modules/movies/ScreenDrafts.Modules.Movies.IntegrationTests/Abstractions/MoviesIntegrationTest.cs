@@ -24,6 +24,7 @@ public abstract class MoviesIntegrationTest(MoviesIntegrationTestWebAppFactory f
         movies.people,
         movies.production_companies
       RESTART IDENTITY CASCADE;
-      """);
+      """
+    );
   }
 }

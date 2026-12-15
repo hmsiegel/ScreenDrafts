@@ -14,19 +14,25 @@ internal sealed class GameBoardRepository(DraftsDbContext dbContext) : IGameBoar
     _dbContext.GameBoards.Update(gameBoard);
   }
 
-  public async Task<List<DraftPosition>> ListDraftPositionsByGameBoardIdAsync(GameBoardId gameBoardId, CancellationToken cancellationToken = default)
+  public async Task<List<DraftPosition>> ListDraftPositionsByGameBoardIdAsync(
+    GameBoardId gameBoardId,
+    CancellationToken cancellationToken = default
+  )
   {
-    var draftPositions = await _dbContext.DraftPositions
-      .Where(dp => dp.GameBoardId == gameBoardId)
+    var draftPositions = await _dbContext
+      .DraftPositions.Where(dp => dp.GameBoardId == gameBoardId)
       .ToListAsync(cancellationToken);
 
     return draftPositions;
   }
 
-  public async Task<GameBoard> GetByGameBoardId(GameBoardId gameBoardId, CancellationToken cancellationToken = default)
+  public async Task<GameBoard> GetByGameBoardId(
+    GameBoardId gameBoardId,
+    CancellationToken cancellationToken = default
+  )
   {
-    var gameBoard = await _dbContext.GameBoards
-      .Where(g => g.Id == gameBoardId)
+    var gameBoard = await _dbContext
+      .GameBoards.Where(g => g.Id == gameBoardId)
       .FirstOrDefaultAsync(cancellationToken);
 
     return gameBoard!;

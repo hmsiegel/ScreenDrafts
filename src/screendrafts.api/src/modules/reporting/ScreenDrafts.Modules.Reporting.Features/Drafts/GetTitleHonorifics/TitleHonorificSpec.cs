@@ -5,4 +5,5 @@ internal sealed record TitleHonorificSpec(
   string? Search,
   string Sort,
   int Page,
-  int PageSize);
+  int PageSize
+);

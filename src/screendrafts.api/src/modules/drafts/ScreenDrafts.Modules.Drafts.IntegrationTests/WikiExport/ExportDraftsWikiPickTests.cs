@@ -39,7 +39,8 @@ public sealed class ExportDraftsWikiPickTests(DraftsIntegrationTestWebAppFactory
     int position,
     int playOrder,
     SubDraftSeed? subDraft = null
-  ) => await Seed.PickAsync(s.Part, by, await Seed.MovieAsync(title), position, playOrder, subDraft);
+  ) =>
+    await Seed.PickAsync(s.Part, by, await Seed.MovieAsync(title), position, playOrder, subDraft);
 
   [Fact]
   public async Task Export_ShouldRenderALandedPickAsPositionFilmAndDrafterAsync()
@@ -88,8 +89,7 @@ public sealed class ExportDraftsWikiPickTests(DraftsIntegrationTestWebAppFactory
     (await PicksAsync(s))
       .Should()
       .Be(
-        "<s>5. [[Film B]] by [[Alice]]</s> vetoed by [[Bob]]\n\n"
-          + "5. [[Film C]] by [[Carol]]\n\n"
+        "<s>5. [[Film B]] by [[Alice]]</s> vetoed by [[Bob]]\n\n" + "5. [[Film C]] by [[Carol]]\n\n"
       );
   }
 

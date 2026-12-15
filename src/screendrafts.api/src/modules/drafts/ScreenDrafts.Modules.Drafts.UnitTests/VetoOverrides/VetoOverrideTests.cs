@@ -84,4 +84,3 @@ public class VetoOverrideTests : DraftsBaseTest
     vetoOverride.VetoId.Should().Be(veto.Id);
   }
 }
-

@@ -1,6 +1,7 @@
 ﻿namespace ScreenDrafts.Modules.Users.Domain.Users.DomainEvents;
 
-public sealed class UserProfileUpdatedDomainEvent(Guid UserId, string FirstName, string LastName) : DomainEvent
+public sealed class UserProfileUpdatedDomainEvent(Guid UserId, string FirstName, string LastName)
+  : DomainEvent
 {
   public Guid UserId { get; } = UserId;
 

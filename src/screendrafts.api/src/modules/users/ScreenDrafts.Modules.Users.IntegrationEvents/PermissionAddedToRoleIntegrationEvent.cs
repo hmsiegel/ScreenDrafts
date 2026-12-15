@@ -7,8 +7,8 @@ public sealed class PermissionAddedToRoleIntegrationEvent(
   DateTime occurredOnUtc,
   string roleName,
   string permissionCode,
-  IReadOnlyList<Guid> affectedUserIds)
-  : IntegrationEvent(id, occurredOnUtc)
+  IReadOnlyList<Guid> affectedUserIds
+) : IntegrationEvent(id, occurredOnUtc)
 {
   public string RoleName { get; set; } = roleName;
   public string PermissionCode { get; set; } = permissionCode;

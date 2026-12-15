@@ -1,7 +1,15 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.IntegrationEvents;
 
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1002:Do not expose generic lists", Justification = "Integration events require exposing generic lists for serialization purposes.")]
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "Integration events require exposing generic lists for serialization purposes.")]
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+  "Design",
+  "CA1002:Do not expose generic lists",
+  Justification = "Integration events require exposing generic lists for serialization purposes."
+)]
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+  "Usage",
+  "CA2227:Collection properties should be read only",
+  Justification = "Integration events require exposing generic lists for serialization purposes."
+)]
 public sealed class DraftPartStartedIntegrationEvent(
   Guid id,
   DateTime occurredOnUtc,
@@ -12,8 +20,8 @@ public sealed class DraftPartStartedIntegrationEvent(
   int partIndex,
   List<DraftPartParticipantModel> participants,
   int canonicalPolicyValue,
-  bool hasMainFeedRelease)
-  : IntegrationEvent(id, occurredOnUtc)
+  bool hasMainFeedRelease
+) : IntegrationEvent(id, occurredOnUtc)
 {
   public Guid DraftPartId { get; set; } = draftPartId;
   public string DraftPartPublicId { get; set; } = draftPartPublicId;

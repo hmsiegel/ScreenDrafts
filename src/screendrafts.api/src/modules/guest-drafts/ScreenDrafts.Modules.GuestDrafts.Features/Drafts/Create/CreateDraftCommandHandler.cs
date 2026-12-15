@@ -77,9 +77,8 @@ internal sealed class CreateDraftCommandHandler(
         )
         .ToList();
 
-      boardResult = guestDraft.SetCustomPositions(
-        positions,
-        _ => _publicIdGenerator.GeneratePublicId(PublicIdPrefixes.GuestDraftPosition)
+      boardResult = guestDraft.SetCustomPositions(positions, _ =>
+        _publicIdGenerator.GeneratePublicId(PublicIdPrefixes.GuestDraftPosition)
       );
     }
 
