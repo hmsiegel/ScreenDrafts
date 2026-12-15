@@ -124,6 +124,30 @@ function TrafficCards({ traffic }: { traffic: EdgeTrafficInsights }) {
         </div>
       </Card>
 
+      <Card
+        title="Probing"
+        note="Requests for files only a scanner asks for, such as .env files, database dumps and credential backups. None exist on this site. This counts the busiest paths, so the true figure is at least this high."
+      >
+        {traffic.probing.requests === 0 ? (
+          <Empty>No probing seen in this window.</Empty>
+        ) : (
+          <>
+            <p className="font-mono text-[13px] text-sd-ink mb-4">
+              {formatNumber(traffic.probing.requests)} requests ({(traffic.probing.share * 100).toFixed(1)}% of page requests)
+              across {formatNumber(traffic.probing.distinctPaths)} paths
+            </p>
+            <Table head={["Probed path", "Requests"]}>
+              {traffic.probing.topPaths.map((p) => (
+                <tr key={p.path}>
+                  <Cell first title={p.path}>{p.path}</Cell>
+                  <Cell>{formatNumber(p.requests)}</Cell>
+                </tr>
+              ))}
+            </Table>
+          </>
+        )}
+      </Card>
+
       <Card title="Top pages">
         {traffic.topPaths.length === 0 ? (
           <Empty>No page requests in this window.</Empty>

@@ -1,6 +1,7 @@
 ﻿namespace ScreenDrafts.Common.Presentation.Http.Authorization;
 
-internal sealed class PermissionAuthorizationPolicyProvider(IOptions<AuthorizationOptions> options) : DefaultAuthorizationPolicyProvider(options)
+internal sealed class PermissionAuthorizationPolicyProvider(IOptions<AuthorizationOptions> options)
+  : DefaultAuthorizationPolicyProvider(options)
 {
   private readonly AuthorizationOptions _authorizationOptions = options.Value;
 

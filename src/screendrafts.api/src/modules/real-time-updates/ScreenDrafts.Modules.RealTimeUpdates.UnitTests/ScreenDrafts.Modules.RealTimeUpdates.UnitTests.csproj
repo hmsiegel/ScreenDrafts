@@ -1,5 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
@@ -8,5 +7,4 @@
     <ProjectReference Include="..\..\..\common\ScreenDrafts.Common.UnitTests\ScreenDrafts.Common.UnitTests.csproj" />
     <ProjectReference Include="..\ScreenDrafts.Modules.RealTimeUpdates.Features\ScreenDrafts.Modules.RealTimeUpdates.Features.csproj" />
   </ItemGroup>
-
 </Project>

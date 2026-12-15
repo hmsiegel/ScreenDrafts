@@ -29,11 +29,10 @@ public sealed class CreateSpotlightTests(ReportingIntegrationTestWebAppFactory f
     result.IsSuccess.Should().BeTrue();
     result.Value.SpotlightId.Should().NotBeEmpty();
 
-    var spotlight = await DbContext.DraftSpotlights
-      .FirstOrDefaultAsync(
-        s => s.DraftPublicId == draftPublicId,
-        TestContext.Current.CancellationToken
-      );
+    var spotlight = await DbContext.DraftSpotlights.FirstOrDefaultAsync(
+      s => s.DraftPublicId == draftPublicId,
+      TestContext.Current.CancellationToken
+    );
 
     spotlight.Should().NotBeNull();
     spotlight.SpotlightDescription.Should().Be("A stellar episode");

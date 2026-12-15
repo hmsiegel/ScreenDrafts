@@ -7,7 +7,8 @@ public sealed class MovieCanonicalPick : Entity<MovieCanonicalPickId>
     string draftPartPublicId,
     int boardPosition,
     DateTime pickedAt,
-    MovieCanonicalPickId? id = null)
+    MovieCanonicalPickId? id = null
+  )
     : base(id ?? MovieCanonicalPickId.CreateUnique())
   {
     MoviePublicId = moviePublicId;
@@ -26,12 +27,14 @@ public sealed class MovieCanonicalPick : Entity<MovieCanonicalPickId>
   public static MovieCanonicalPick Create(
     string moviePublicId,
     string draftPartPublicId,
-    int boardPosition)
+    int boardPosition
+  )
   {
     return new MovieCanonicalPick(
       moviePublicId: moviePublicId,
       draftPartPublicId: draftPartPublicId,
       boardPosition: boardPosition,
-      pickedAt: DateTime.UtcNow);
+      pickedAt: DateTime.UtcNow
+    );
   }
 }

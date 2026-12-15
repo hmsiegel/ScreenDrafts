@@ -5,47 +5,51 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace ScreenDrafts.Modules.Drafts.Infrastructure.Database.Migrations
 {
+  /// <inheritdoc />
+  public partial class Add_DraftPart_PublicId_NotNull : Migration
+  {
     /// <inheritdoc />
-    public partial class Add_DraftPart_PublicId_NotNull : Migration
+    protected override void Up(MigrationBuilder migrationBuilder)
     {
-        /// <inheritdoc />
-        protected override void Up(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.AlterColumn<string>(
-                name: "public_id",
-                schema: "drafts",
-                table: "draft_parts",
-                type: "text",
-                nullable: false,
-                defaultValue: "",
-                oldClrType: typeof(string),
-                oldType: "text",
-                oldNullable: true);
+      migrationBuilder.AlterColumn<string>(
+        name: "public_id",
+        schema: "drafts",
+        table: "draft_parts",
+        type: "text",
+        nullable: false,
+        defaultValue: "",
+        oldClrType: typeof(string),
+        oldType: "text",
+        oldNullable: true
+      );
 
-            migrationBuilder.CreateIndex(
-                name: "ix_draft_parts_public_id",
-                schema: "drafts",
-                table: "draft_parts",
-                column: "public_id",
-                unique: true);
-        }
-
-        /// <inheritdoc />
-        protected override void Down(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.DropIndex(
-                name: "ix_draft_parts_public_id",
-                schema: "drafts",
-                table: "draft_parts");
-
-            migrationBuilder.AlterColumn<string>(
-                name: "public_id",
-                schema: "drafts",
-                table: "draft_parts",
-                type: "text",
-                nullable: true,
-                oldClrType: typeof(string),
-                oldType: "text");
-        }
+      migrationBuilder.CreateIndex(
+        name: "ix_draft_parts_public_id",
+        schema: "drafts",
+        table: "draft_parts",
+        column: "public_id",
+        unique: true
+      );
     }
+
+    /// <inheritdoc />
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
+      migrationBuilder.DropIndex(
+        name: "ix_draft_parts_public_id",
+        schema: "drafts",
+        table: "draft_parts"
+      );
+
+      migrationBuilder.AlterColumn<string>(
+        name: "public_id",
+        schema: "drafts",
+        table: "draft_parts",
+        type: "text",
+        nullable: true,
+        oldClrType: typeof(string),
+        oldType: "text"
+      );
+    }
+  }
 }

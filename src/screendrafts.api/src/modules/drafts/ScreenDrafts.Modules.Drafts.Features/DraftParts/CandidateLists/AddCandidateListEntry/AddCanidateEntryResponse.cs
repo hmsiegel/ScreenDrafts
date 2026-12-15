@@ -3,7 +3,7 @@
 internal sealed record AddCanidateEntryResponse
 {
   /// <summary>
-  /// The internal ID of the candidate list entry. 
+  /// The internal ID of the candidate list entry.
   /// </summary>
   public required Guid EntryId { get; init; }
 

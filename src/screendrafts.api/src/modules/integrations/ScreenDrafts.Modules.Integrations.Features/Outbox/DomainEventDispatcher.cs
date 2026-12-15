@@ -9,7 +9,8 @@ public sealed class IntegrationsDomainEventDispatcher : IIntegrationsDomainEvent
     var handlers = DomainEventHandlersFactory.GetHandlers(
       domainEvent.GetType(),
       provider,
-      typeof(IntegrationsDomainEventDispatcher).Assembly);
+      typeof(IntegrationsDomainEventDispatcher).Assembly
+    );
 
     foreach (var handler in handlers)
     {

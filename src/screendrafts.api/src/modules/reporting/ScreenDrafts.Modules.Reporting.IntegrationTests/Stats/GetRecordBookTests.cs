@@ -11,7 +11,8 @@ public sealed class GetRecordBookTests(ReportingIntegrationTestWebAppFactory fac
   {
     var result = await Sender.Send(
       new GetRecordBookQuery { IncludeAll = includeAll },
-      TestContext.Current.CancellationToken);
+      TestContext.Current.CancellationToken
+    );
 
     result.IsSuccess.Should().BeTrue();
     return result.Value;
@@ -21,19 +22,33 @@ public sealed class GetRecordBookTests(ReportingIntegrationTestWebAppFactory fac
     response.Totals.Single(t => t.Code == code).Value;
 
   private static RecordItem? Record(GetRecordBookResponse response, string code) =>
-    response.Sections.SelectMany(s => s.Groups).SelectMany(g => g.Records).FirstOrDefault(r => r.Code == code);
+    response
+      .Sections.SelectMany(s => s.Groups)
+      .SelectMany(g => g.Records)
+      .FirstOrDefault(r => r.Code == code);
 
   private static string[] Holders(RecordItem? item) => [.. item?.Holders.Select(h => h.Name) ?? []];
 
   private async Task ClearRecordBookCacheAsync()
   {
     var cache = GetService<ICacheService>();
-    await cache.RemoveAsync(ReportingCacheKeys.RecordBookCanonicalCacheKey, TestContext.Current.CancellationToken);
-    await cache.RemoveAsync(ReportingCacheKeys.RecordBookAllCacheKey, TestContext.Current.CancellationToken);
+    await cache.RemoveAsync(
+      ReportingCacheKeys.RecordBookCanonicalCacheKey,
+      TestContext.Current.CancellationToken
+    );
+    await cache.RemoveAsync(
+      ReportingCacheKeys.RecordBookAllCacheKey,
+      TestContext.Current.CancellationToken
+    );
   }
 
   /// <summary>One clean pick in a single-part draft of the given policy.</summary>
-  private static void SimpleDraft(StatsSeeder seed, string title, int policy, DateOnly? release = null)
+  private static void SimpleDraft(
+    StatsSeeder seed,
+    string title,
+    int policy,
+    DateOnly? release = null
+  )
   {
     var part = seed.Draft(title, policy: policy).Part(episode: null, mainFeed: release);
     part.Pick("Filler " + title, position: 1, playedBy: 1);
@@ -98,7 +113,9 @@ public sealed class GetRecordBookTests(ReportingIntegrationTestWebAppFactory fac
 
     Total(await RecordBookAsync(), "drafts").Should().Be(0);
 
-    DbContext.DraftPartsReleases.Add(DraftPartRelease.Create(draft.Id, part.PublicId, MainFeed, _jan1));
+    DbContext.DraftPartsReleases.Add(
+      DraftPartRelease.Create(draft.Id, part.PublicId, MainFeed, _jan1)
+    );
     await DbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
     await ClearRecordBookCacheAsync();
 
@@ -141,8 +158,7 @@ public sealed class GetRecordBookTests(ReportingIntegrationTestWebAppFactory fac
     var charlie = seed.Draft("Charlie", policy: 1).Part(episode: 3);
     charlie.Pick("Ghost", 1, playedBy: 3).Veto(DrafterKind, 1);
 
-    seed
-      .MovieHonorific("m_a", MovieHonorific.None, 1)
+    seed.MovieHonorific("m_a", MovieHonorific.None, 1)
       .MovieHonorific("m_b", MovieHonorific.MarqueeOfFame, 2)
       .MovieHonorific("m_c", MovieHonorific.HatTrick, 3)
       .MovieHonorific("m_d", MovieHonorific.GrandSlam, 4)
@@ -200,7 +216,10 @@ public sealed class GetRecordBookTests(ReportingIntegrationTestWebAppFactory fac
     var response = await RecordBookAsync();
 
     Total(response, "copacetic-drafts").Should().Be(1);
-    Record(response, "draft.most-titles-drafted-in-a-copacetic-draft")!.Holders.Single().Name.Should().Be("Clean");
+    Record(response, "draft.most-titles-drafted-in-a-copacetic-draft")!
+      .Holders.Single()
+      .Name.Should()
+      .Be("Clean");
   }
 
   [Fact]
@@ -223,7 +242,10 @@ public sealed class GetRecordBookTests(ReportingIntegrationTestWebAppFactory fac
     var seed = new StatsSeeder(DbContext);
     var draft = seed.Draft("Two parts", totalParts: 2);
     draft.Part(index: 1, episode: 1, mainFeed: _jan1).Pick("Heat", 1, 1);
-    draft.Part(index: 2, episode: 1, mainFeed: _jan1.AddDays(7)).Pick("Alien", 1, 1).Veto(DrafterKind, 2);
+    draft
+      .Part(index: 2, episode: 1, mainFeed: _jan1.AddDays(7))
+      .Pick("Alien", 1, 1)
+      .Veto(DrafterKind, 2);
     await seed.SaveAsync(TestContext.Current.CancellationToken);
 
     var response = await RecordBookAsync();
@@ -243,9 +265,15 @@ public sealed class GetRecordBookTests(ReportingIntegrationTestWebAppFactory fac
     Holders(Record(response, "guest-gm.most-vetoes-overridden")).Should().Equal("Drafter 01");
     Holders(Record(response, "guest-gm.most-veto-overrides-deployed")).Should().Equal("Drafter 02");
     Record(response, "guest-gm.most-veto-overrides-deployed")!.Value.Should().Be(2);
-    Holders(Record(response, "guest-gm.most-times-rescued-by-a-veto-override")).Should().Equal("Drafter 01", "Drafter 02");
-    Holders(Record(response, "guest-gm.most-picks-removed-by-commissioner-override")).Should().Equal("Drafter 01");
-    Holders(Record(response, "guest-gm.most-copacetic-drafts")).Should().Equal("Drafter 01", "Drafter 02");
+    Holders(Record(response, "guest-gm.most-times-rescued-by-a-veto-override"))
+      .Should()
+      .Equal("Drafter 01", "Drafter 02");
+    Holders(Record(response, "guest-gm.most-picks-removed-by-commissioner-override"))
+      .Should()
+      .Equal("Drafter 01");
+    Holders(Record(response, "guest-gm.most-copacetic-drafts"))
+      .Should()
+      .Equal("Drafter 01", "Drafter 02");
     Record(response, "guest-gm.most-appearances")!.Value.Should().Be(2);
   }
 
@@ -260,8 +288,14 @@ public sealed class GetRecordBookTests(ReportingIntegrationTestWebAppFactory fac
     vetoed!.Value.Should().Be(3); // Alien, Brazil, Elf
     vetoed.Holders.Single().Name.Should().Be("Alpha");
 
-    Record(response, "draft.most-commissioner-overrides")!.Holders.Single().Name.Should().Be("Alpha");
-    Record(response, "draft.most-titles-drafted")!.Holders.Select(h => h.Name).Should().Equal("Alpha");
+    Record(response, "draft.most-commissioner-overrides")!
+      .Holders.Single()
+      .Name.Should()
+      .Be("Alpha");
+    Record(response, "draft.most-titles-drafted")!
+      .Holders.Select(h => h.Name)
+      .Should()
+      .Equal("Alpha");
 
     var title = Record(response, "title.most-times-drafted");
     title!.Value.Should().Be(2);
@@ -282,8 +316,12 @@ public sealed class GetRecordBookTests(ReportingIntegrationTestWebAppFactory fac
     atOnePick!.Value.Should().Be(2);
     atOnePick.Holders.Single().Name.Should().Be("Drafter 02");
 
-    Record(response, "guest-gm.most-times-with-consecutive-vetoes-at-a-single-pick")!.Value.Should().Be(1);
-    Record(response, "guest-gm.most-times-vetoed-3-or-more-times-at-a-single-pick").Should().BeNull();
+    Record(response, "guest-gm.most-times-with-consecutive-vetoes-at-a-single-pick")!
+      .Value.Should()
+      .Be(1);
+    Record(response, "guest-gm.most-times-vetoed-3-or-more-times-at-a-single-pick")
+      .Should()
+      .BeNull();
   }
 
   [Fact]
@@ -300,8 +338,15 @@ public sealed class GetRecordBookTests(ReportingIntegrationTestWebAppFactory fac
     var response = await RecordBookAsync();
 
     Record(response, "guest-gm.most-times-vetoed-at-a-single-pick")!.Value.Should().Be(3);
-    Record(response, "guest-gm.most-times-vetoed-3-or-more-times-at-a-single-pick")!.Value.Should().Be(1);
-    Record(response, "guest-gm.most-times-vetoed-3-or-more-times-at-a-single-pick-in-a-single-draft")!.Value.Should().Be(1);
+    Record(response, "guest-gm.most-times-vetoed-3-or-more-times-at-a-single-pick")!
+      .Value.Should()
+      .Be(1);
+    Record(
+      response,
+      "guest-gm.most-times-vetoed-3-or-more-times-at-a-single-pick-in-a-single-draft"
+    )!
+      .Value.Should()
+      .Be(1);
   }
 
   [Fact]
@@ -323,7 +368,9 @@ public sealed class GetRecordBookTests(ReportingIntegrationTestWebAppFactory fac
 
     for (var i = 1; i <= 2; i++)
     {
-      seed.Draft($"Two {i}").Part(episode: 10 + i, mainFeed: _jan1.AddDays(20 + i)).Pick($"Two title {i}", 1, 4);
+      seed.Draft($"Two {i}")
+        .Part(episode: 10 + i, mainFeed: _jan1.AddDays(20 + i))
+        .Pick($"Two title {i}", 1, 4);
     }
 
     await seed.SaveAsync(TestContext.Current.CancellationToken);
@@ -349,7 +396,9 @@ public sealed class GetRecordBookTests(ReportingIntegrationTestWebAppFactory fac
 
     for (var index = 1; index <= 3; index++)
     {
-      draft.Part(index, episode: 1, mainFeed: _jan1.AddDays(index)).Pick($"Part {index} title", 1, 1);
+      draft
+        .Part(index, episode: 1, mainFeed: _jan1.AddDays(index))
+        .Pick($"Part {index} title", 1, 1);
     }
 
     await seed.SaveAsync(TestContext.Current.CancellationToken);
@@ -374,7 +423,10 @@ public sealed class GetRecordBookTests(ReportingIntegrationTestWebAppFactory fac
     Total(response, "picks-made").Should().Be(1);
     Total(response, "unique-guest-gms").Should().Be(2);
     Record(response, "draft.most-titles-drafted")!.Value.Should().Be(1);
-    Record(response, "guest-gm.most-titles-drafted")!.Holders.Select(h => h.Name).Should().Equal("Drafter 01", "Drafter 02");
+    Record(response, "guest-gm.most-titles-drafted")!
+      .Holders.Select(h => h.Name)
+      .Should()
+      .Equal("Drafter 01", "Drafter 02");
   }
 
   [Fact]
@@ -391,7 +443,9 @@ public sealed class GetRecordBookTests(ReportingIntegrationTestWebAppFactory fac
     var response = await RecordBookAsync();
 
     // Episode order: 1 clean, 2 overridden (break), 3 clean => longest run is 1.
-    Record(response, "guest-gm.most-appearances-without-a-commissioner-override")!.Value.Should().Be(1);
+    Record(response, "guest-gm.most-appearances-without-a-commissioner-override")!
+      .Value.Should()
+      .Be(1);
   }
 
   // -------------------------------------------------------------------------

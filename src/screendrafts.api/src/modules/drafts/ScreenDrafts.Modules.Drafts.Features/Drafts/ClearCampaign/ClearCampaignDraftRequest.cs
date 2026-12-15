@@ -4,4 +4,3 @@ internal sealed record ClearCampaignDraftRequest
 {
   public required string DraftId { get; init; }
 }
-

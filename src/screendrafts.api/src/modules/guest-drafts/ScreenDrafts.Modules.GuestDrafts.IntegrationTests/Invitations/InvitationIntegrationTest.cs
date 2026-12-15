@@ -42,7 +42,9 @@ public abstract class InvitationIntegrationTest(GuestDraftsIntegrationTestWebApp
     );
     drafter.IsSuccess.Should().BeTrue();
 
-    var drafterId = (await DbContext.Drafters.FirstAsync(d => d.PublicId == drafter.Value, Ct)).Id.Value;
+    var drafterId = (await DbContext.Drafters.FirstAsync(d => d.PublicId == drafter.Value, Ct))
+      .Id
+      .Value;
     return new TestUser(HttpUserPublicId, drafter.Value, drafterId);
   }
 
@@ -78,7 +80,8 @@ public abstract class InvitationIntegrationTest(GuestDraftsIntegrationTestWebApp
 
     var invitation = Invitation
       .Create(
-        publicId: GetService<IPublicIdGenerator>().GeneratePublicId(PublicIdPrefixes.GuestDraftInvitation),
+        publicId: GetService<IPublicIdGenerator>()
+          .GeneratePublicId(PublicIdPrefixes.GuestDraftInvitation),
         draftId: draft.Id,
         draftPublicId: draft.PublicId,
         email: email,
@@ -104,7 +107,11 @@ public abstract class InvitationIntegrationTest(GuestDraftsIntegrationTestWebApp
     );
   }
 
-  protected Task<HttpResponseMessage> PostInviteAsync(string draftPublicId, string email, string name) =>
+  protected Task<HttpResponseMessage> PostInviteAsync(
+    string draftPublicId,
+    string email,
+    string name
+  ) =>
     HttpClient.PostAsJsonAsync(
       new Uri($"/guest-drafts/{draftPublicId}/invitations", UriKind.Relative),
       new { email, name },

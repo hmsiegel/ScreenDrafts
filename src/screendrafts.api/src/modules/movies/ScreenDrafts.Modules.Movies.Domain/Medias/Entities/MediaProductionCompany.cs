@@ -2,17 +2,13 @@
 
 public sealed class MediaProductionCompany
 {
-  private MediaProductionCompany(
-    MediaId mediaId,
-    Guid productionCompanyId)
+  private MediaProductionCompany(MediaId mediaId, Guid productionCompanyId)
   {
     MediaId = mediaId;
     ProductionCompanyId = productionCompanyId;
   }
 
-  private MediaProductionCompany()
-  {
-  }
+  private MediaProductionCompany() { }
 
   public MediaId MediaId { get; private set; } = default!;
 
@@ -22,9 +18,7 @@ public sealed class MediaProductionCompany
 
   public ProductionCompany ProductionCompany { get; private set; } = default!;
 
-  public static MediaProductionCompany Create(
-    MediaId mediaId,
-    Guid productionCompanyId)
+  public static MediaProductionCompany Create(MediaId mediaId, Guid productionCompanyId)
   {
     return new MediaProductionCompany(mediaId, productionCompanyId);
   }

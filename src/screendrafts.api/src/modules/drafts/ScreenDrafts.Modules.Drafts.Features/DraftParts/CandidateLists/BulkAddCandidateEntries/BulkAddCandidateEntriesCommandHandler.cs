@@ -5,37 +5,46 @@ namespace ScreenDrafts.Modules.Drafts.Features.DraftParts.CandidateLists.BulkAdd
 internal sealed partial class BulkAddCandidateEntriesCommandHandler(
   IDraftPartRepository draftPartRepository,
   ICandidateListRepository candidateListRepository,
-  IEventBus eventBus)
-  : ICommandHandler<BulkAddCandidateEntriesCommand, BulkAddMoviesResponse>
+  IEventBus eventBus
+) : ICommandHandler<BulkAddCandidateEntriesCommand, BulkAddMoviesResponse>
 {
   private readonly IDraftPartRepository _draftPartRepository = draftPartRepository;
   private readonly ICandidateListRepository _candidateListRepository = candidateListRepository;
   private readonly IEventBus _eventBus = eventBus;
 
-  public async Task<Result<BulkAddMoviesResponse>> Handle(BulkAddCandidateEntriesCommand request, CancellationToken cancellationToken)
+  public async Task<Result<BulkAddMoviesResponse>> Handle(
+    BulkAddCandidateEntriesCommand request,
+    CancellationToken cancellationToken
+  )
   {
-    var draftPart = await _draftPartRepository.GetByPublicIdAsync(request.DraftPartId, cancellationToken);
+    var draftPart = await _draftPartRepository.GetByPublicIdAsync(
+      request.DraftPartId,
+      cancellationToken
+    );
 
     if (draftPart is null)
     {
-      return Result.Failure<BulkAddMoviesResponse>(CandidateListErrors.DraftPartNotFound(request.DraftPartId));
+      return Result.Failure<BulkAddMoviesResponse>(
+        CandidateListErrors.DraftPartNotFound(request.DraftPartId)
+      );
     }
 
     var rows = CsvParser.Parse(request.CsvStream);
 
     var existingTmdbIds = await _candidateListRepository.GetExistingTmdbIdsAsync(
       draftPart.Id,
-      cancellationToken);
+      cancellationToken
+    );
 
-    var allTmdbIds = rows
-      .Where(r => r.TmdbId.HasValue)
+    var allTmdbIds = rows.Where(r => r.TmdbId.HasValue)
       .Select(r => r.TmdbId!.Value)
       .Distinct()
       .ToList();
 
     var resolvedMovieIds = await _candidateListRepository.FindMoviesByTmdbIdsAsync(
       allTmdbIds,
-      cancellationToken);
+      cancellationToken
+    );
 
     var added = 0;
     var skipped = 0;
@@ -49,12 +58,14 @@ internal sealed partial class BulkAddCandidateEntriesCommandHandler(
       if (!row.TmdbId.HasValue)
       {
         failed++;
-        failures.Add(new BulkAddFailureDetail
-        {
-          RowNumber = row.RowNumber,
-          Title = row.Title,
-          Reason = "Missing TmdbId"
-        });
+        failures.Add(
+          new BulkAddFailureDetail
+          {
+            RowNumber = row.RowNumber,
+            Title = row.Title,
+            Reason = "Missing TmdbId",
+          }
+        );
         continue;
       }
 
@@ -71,7 +82,8 @@ internal sealed partial class BulkAddCandidateEntriesCommandHandler(
         draftPart.PublicId,
         row.TmdbId.Value,
         movieId,
-        request.AddedByPublicId);
+        request.AddedByPublicId
+      );
 
       entriesToAdd.Add(entry.Value);
 
@@ -100,9 +112,10 @@ internal sealed partial class BulkAddCandidateEntriesCommandHandler(
           episodeNumber: null,
           seasonNumber: null,
           mediaType: MediaType.Movie,
-          imdbId: null),
-        cancellationToken);
-
+          imdbId: null
+        ),
+        cancellationToken
+      );
     }
 
     var response = new BulkAddMoviesResponse
@@ -111,7 +124,7 @@ internal sealed partial class BulkAddCandidateEntriesCommandHandler(
       AddedEntries = added,
       SkipedEntries = skipped,
       FailedEntries = failed,
-      Failures = failures
+      Failures = failures,
     };
 
     return Result.Success(response);

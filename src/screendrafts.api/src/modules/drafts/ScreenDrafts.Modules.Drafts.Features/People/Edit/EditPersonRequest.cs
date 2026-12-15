@@ -9,4 +9,3 @@ internal sealed record EditPersonRequest
   public string LastName { get; init; } = default!;
   public string? DisplayName { get; init; }
 }
-

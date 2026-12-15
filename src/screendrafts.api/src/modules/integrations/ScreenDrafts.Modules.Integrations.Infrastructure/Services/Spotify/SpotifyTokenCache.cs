@@ -22,10 +22,7 @@ internal sealed class SpotifyTokenCache
   }
 
   public void Set(string value, TimeSpan lifetime) =>
-    _current = new AccessToken(
-      value,
-      TimeProvider.System.GetUtcNow() + lifetime - _expiryMargin
-    );
+    _current = new AccessToken(value, TimeProvider.System.GetUtcNow() + lifetime - _expiryMargin);
 
   public void Clear() => _current = null;
 

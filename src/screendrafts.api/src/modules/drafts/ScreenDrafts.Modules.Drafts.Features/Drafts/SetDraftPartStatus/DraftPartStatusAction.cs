@@ -3,5 +3,5 @@
 internal enum DraftPartStatusAction
 {
   Start = 1,
-  Complete = 2
+  Complete = 2,
 }

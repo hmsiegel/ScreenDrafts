@@ -5,16 +5,15 @@ internal sealed class Validator : AbstractValidator<SetDraftPartStatusCommand>
   public Validator()
   {
     RuleFor(x => x.DraftPublicId)
-        .NotEmpty().WithMessage("Draft public ID must be provided.")
-        .Must(publicId => PublicIdGuards.IsValidWithPrefix(publicId, PublicIdPrefixes.Draft))
-        .WithMessage("Draft public ID is not valid.");
+      .NotEmpty()
+      .WithMessage("Draft public ID must be provided.")
+      .Must(publicId => PublicIdGuards.IsValidWithPrefix(publicId, PublicIdPrefixes.Draft))
+      .WithMessage("Draft public ID is not valid.");
 
     RuleFor(x => x.PartIndex)
-        .GreaterThanOrEqualTo(0).WithMessage("Part index must be zero or a positive integer.");
+      .GreaterThanOrEqualTo(0)
+      .WithMessage("Part index must be zero or a positive integer.");
 
-    RuleFor(x => x.Action)
-        .IsInEnum().WithMessage("Invalid action specified.");
+    RuleFor(x => x.Action).IsInEnum().WithMessage("Invalid action specified.");
   }
 }
-
-

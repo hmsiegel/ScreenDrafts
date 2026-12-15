@@ -15,9 +15,8 @@ internal sealed class GuestDraftsDbContextFactory
   {
     var optionsBuilder = new DbContextOptionsBuilder<GuestDraftsDbContext>();
     optionsBuilder
-      .UseNpgsql(
-        ConnectionString,
-        npgsql => npgsql.MigrationsHistoryTable(HistoryRepository.DefaultTableName, "guest_drafts")
+      .UseNpgsql(ConnectionString, npgsql =>
+        npgsql.MigrationsHistoryTable(HistoryRepository.DefaultTableName, "guest_drafts")
       )
       .UseSnakeCaseNamingConvention();
     return new GuestDraftsDbContext(optionsBuilder.Options);

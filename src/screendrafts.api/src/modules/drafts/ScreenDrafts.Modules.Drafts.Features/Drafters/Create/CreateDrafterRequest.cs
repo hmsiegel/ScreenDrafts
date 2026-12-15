@@ -4,4 +4,3 @@ internal sealed record CreateDrafterRequest
 {
   public string PersonId { get; init; } = default!;
 }
-

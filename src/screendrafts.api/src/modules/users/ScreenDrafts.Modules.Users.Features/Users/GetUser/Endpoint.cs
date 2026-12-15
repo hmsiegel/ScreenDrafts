@@ -8,10 +8,10 @@ internal sealed class Endpoint : ScreenDraftsEndpointWithoutRequest<GetUserRespo
     Description(x =>
     {
       x.WithTags(UsersOpenApi.Tags.Users)
-      .WithName(UsersOpenApi.Names.Users_GetUserProfile)
-      .Produces<GetUserResponse>(StatusCodes.Status200OK)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden);
+        .WithName(UsersOpenApi.Names.Users_GetUserProfile)
+        .Produces<GetUserResponse>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden);
     });
     Policies(Features.Permissions.UserRead);
   }

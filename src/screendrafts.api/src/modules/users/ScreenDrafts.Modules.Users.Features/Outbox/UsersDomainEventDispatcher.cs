@@ -9,7 +9,8 @@ public sealed class UsersDomainEventDispatcher : IUsersDomainEventDispatcher
     var handlers = DomainEventHandlersFactory.GetHandlers(
       domainEvent.GetType(),
       provider,
-      typeof(UsersDomainEventDispatcher).Assembly);
+      typeof(UsersDomainEventDispatcher).Assembly
+    );
 
     foreach (var handler in handlers)
     {

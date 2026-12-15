@@ -3,8 +3,8 @@
 internal sealed class CommissionerOverrideSeeder(
   ILogger<CommissionerOverrideSeeder> logger,
   DraftsDbContext dbContext,
-  ICsvFileService csvFileService) :
-  DraftBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
+  ICsvFileService csvFileService
+) : DraftBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
 {
   public int Order => 15;
 
@@ -20,32 +20,29 @@ internal sealed class CommissionerOverrideSeeder(
     const string TableName = "CommissionerOverrides";
     var csv = ReadCsv<CommissionerOverrideCsvModel>(
       new SeedFile(FileNames.CommissionerOverridesSeeder, SeedFileType.Csv),
-      TableName);
+      TableName
+    );
 
     if (csv.Count == 0)
     {
       return;
     }
 
-    var existingPickIds = await _dbContext.CommissionerOverrides
-      .Select(co => co.PickId.Value)
+    var existingPickIds = await _dbContext
+      .CommissionerOverrides.Select(co => co.PickId.Value)
       .ToHashSetAsync(cancellationToken);
 
-    var resolved = csv
-      .Select(r =>
+    var resolved = csv.Select(r =>
       {
         var pickGuid = DeterministicIds.PickIdFromDraftPart(r.DraftPartId, r.PlayOrder);
         return (Record: r, ResolvedPickId: pickGuid);
       })
       .ToList();
 
-    var pickIdsToLoad = resolved
-      .Select(r => PickId.Create(r.ResolvedPickId))
-      .Distinct()
-      .ToList();
+    var pickIdsToLoad = resolved.Select(r => PickId.Create(r.ResolvedPickId)).Distinct().ToList();
 
-    var picksById = await _dbContext.Picks
-      .Where(p => pickIdsToLoad.Contains(p.Id))
+    var picksById = await _dbContext
+      .Picks.Where(p => pickIdsToLoad.Contains(p.Id))
       .ToDictionaryAsync(p => p.Id.Value, cancellationToken);
 
     var toAdd = new List<CommissionerOverride>();
@@ -63,7 +60,8 @@ internal sealed class CommissionerOverrideSeeder(
           _logger,
           nameof(Pick),
           nameof(CommissionerOverride),
-          FormatCommissionerOverrideRecord(record));
+          FormatCommissionerOverrideRecord(record)
+        );
         continue;
       }
 
@@ -77,7 +75,8 @@ internal sealed class CommissionerOverrideSeeder(
           _logger,
           nameof(CommissionerOverride),
           overrideGuid.ToString(),
-          FormatCommissionerOverrideRecord(record));
+          FormatCommissionerOverrideRecord(record)
+        );
       }
 
       var commissionerOverride = result.Value;
@@ -94,7 +93,6 @@ internal sealed class CommissionerOverrideSeeder(
 
   private static string FormatCommissionerOverrideRecord(CommissionerOverrideCsvModel record)
   {
-    return $"DraftPartId: {record.DraftPartId}," +
-      $" PlayOrder: {record.PlayOrder}";
+    return $"DraftPartId: {record.DraftPartId}," + $" PlayOrder: {record.PlayOrder}";
   }
 }

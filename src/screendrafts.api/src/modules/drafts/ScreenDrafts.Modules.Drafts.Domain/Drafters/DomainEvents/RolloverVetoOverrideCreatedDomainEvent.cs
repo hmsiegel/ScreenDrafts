@@ -4,7 +4,8 @@ public sealed class RolloverVetoOverrideCreatedDomainEvent(
   Guid rolloverVetoOverrideId,
   Guid? drafterId,
   Guid? drafterTeamId,
-  Guid fromDraftId) : DomainEvent
+  Guid fromDraftId
+) : DomainEvent
 {
   public Guid RolloverVetoOverrideId { get; init; } = rolloverVetoOverrideId;
   public Guid? DrafterId { get; init; } = drafterId;

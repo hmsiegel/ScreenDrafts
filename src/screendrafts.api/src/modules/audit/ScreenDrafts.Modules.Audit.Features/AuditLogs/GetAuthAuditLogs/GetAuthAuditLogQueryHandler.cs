@@ -5,12 +5,14 @@ internal sealed class GetAuthAuditLogQueryHandler(IDbConnectionFactory connectio
 {
   private readonly IDbConnectionFactory _connectionFactory = connectionFactory;
 
-  public async Task<Result<GetAuthAuditLogsResponse>> Handle(GetAuthAuditLogsQuery request, CancellationToken cancellationToken)
+  public async Task<Result<GetAuthAuditLogsResponse>> Handle(
+    GetAuthAuditLogsQuery request,
+    CancellationToken cancellationToken
+  )
   {
     await using var connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);
 
-    const string sql =
-      """
+    const string sql = """
       SELECT 
         id AS Id, 
         occurred_on_utc AS OccurredOnUtc,
@@ -63,10 +65,8 @@ internal sealed class GetAuthAuditLogQueryHandler(IDbConnectionFactory connectio
     parameters.Add("page_size", fetchSize);
 
     var rows = await connection.QueryAsync<AuthAuditLogRow>(
-      new CommandDefinition(
-        sb.ToString(),
-        parameters,
-        cancellationToken: cancellationToken));
+      new CommandDefinition(sb.ToString(), parameters, cancellationToken: cancellationToken)
+    );
 
     var list = rows.ToList();
 
@@ -74,16 +74,18 @@ internal sealed class GetAuthAuditLogQueryHandler(IDbConnectionFactory connectio
 
     var items = hasMore ? [.. list.Take(request.PageSize)] : list;
 
-    var mapped = items.Select(r => new AuthAuditLogResponse
-    {
-      Id = r.Id,
-      OccurredOnUtc = new DateTimeOffset(r.OccurredOnUtc, TimeSpan.Zero),
-      EventType = r.EventType,
-      UserId = r.UserId,
-      ClientId = r.ClientId,
-      IpAddress = r.IpAddress,
-      Details = r.Details
-    }).ToList();
+    var mapped = items
+      .Select(r => new AuthAuditLogResponse
+      {
+        Id = r.Id,
+        OccurredOnUtc = new DateTimeOffset(r.OccurredOnUtc, TimeSpan.Zero),
+        EventType = r.EventType,
+        UserId = r.UserId,
+        ClientId = r.ClientId,
+        IpAddress = r.IpAddress,
+        Details = r.Details,
+      })
+      .ToList();
 
     var nextCursor = hasMore ? items[^1].Id : (Guid?)null;
 
@@ -93,7 +95,6 @@ internal sealed class GetAuthAuditLogQueryHandler(IDbConnectionFactory connectio
       NextCursor = nextCursor,
       HasMoreItems = hasMore,
     };
-
   }
 
   private sealed record AuthAuditLogRow(
@@ -103,5 +104,6 @@ internal sealed class GetAuthAuditLogQueryHandler(IDbConnectionFactory connectio
     string? UserId,
     string? ClientId,
     string? IpAddress,
-    string? Details);
+    string? Details
+  );
 }

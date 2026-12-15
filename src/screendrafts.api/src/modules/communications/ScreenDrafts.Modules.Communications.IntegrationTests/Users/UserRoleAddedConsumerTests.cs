@@ -90,6 +90,7 @@ public sealed class UserRoleAddedConsumerTests
       occurredOnUtc: DateTime.UtcNow,
       userId: Guid.NewGuid(),
       roleName: roleName,
-      permissionCodesToAdd: []);
+      permissionCodesToAdd: []
+    );
   }
 }

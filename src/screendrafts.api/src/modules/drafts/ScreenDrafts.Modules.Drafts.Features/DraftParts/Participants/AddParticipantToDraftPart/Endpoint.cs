@@ -8,11 +8,11 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<AddParticipantToDraftPartR
     Description(x =>
     {
       x.WithTags(DraftsOpenApi.Tags.DraftParts)
-      .WithName(DraftsOpenApi.Names.DraftParts_AddParticipant)
-      .Produces(StatusCodes.Status204NoContent)
-      .Produces(StatusCodes.Status400BadRequest)
-      .Produces(StatusCodes.Status403Forbidden)
-      .Produces(StatusCodes.Status404NotFound);
+        .WithName(DraftsOpenApi.Names.DraftParts_AddParticipant)
+        .Produces(StatusCodes.Status204NoContent)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status403Forbidden)
+        .Produces(StatusCodes.Status404NotFound);
     });
     Policies(DraftsAuth.Permissions.DraftPartUpdate);
   }
@@ -32,7 +32,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<AddParticipantToDraftPartR
     {
       DraftPartId = req.DraftPartId,
       ParticipantPublicId = req.ParticipantPublicId,
-      ParticipantKind = participantKind
+      ParticipantKind = participantKind,
     };
 
     var result = await Sender.Send(command, ct);

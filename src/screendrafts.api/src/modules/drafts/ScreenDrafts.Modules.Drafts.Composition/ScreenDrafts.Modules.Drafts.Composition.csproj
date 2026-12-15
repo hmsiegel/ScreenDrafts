@@ -5,5 +5,4 @@
     <ProjectReference Include="..\ScreenDrafts.Modules.Drafts.Infrastructure\ScreenDrafts.Modules.Drafts.Infrastructure.csproj" />
     <ProjectReference Include="..\ScreenDrafts.Modules.Drafts.PublicApi\ScreenDrafts.Modules.Drafts.PublicApi.csproj" />
   </ItemGroup>
-
 </Project>

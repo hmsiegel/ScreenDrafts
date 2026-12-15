@@ -1,8 +1,9 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Features.People;
 
-internal abstract class PaginatedDapperQueryHandler<TQuery, TResult>
-  (IDbConnectionFactory dbConnectionFactory)
-    where TQuery : class
+internal abstract class PaginatedDapperQueryHandler<TQuery, TResult>(
+  IDbConnectionFactory dbConnectionFactory
+)
+  where TQuery : class
 {
   private readonly IDbConnectionFactory _dbConnectionFactory = dbConnectionFactory;
 
@@ -24,7 +25,11 @@ internal abstract class PaginatedDapperQueryHandler<TQuery, TResult>
   /// <returns></returns>
   protected abstract IReadOnlySet<string> GetSortableColumns();
 
-  [System.Diagnostics.CodeAnalysis.SuppressMessage("Globalization", "CA1308:Normalize strings to uppercase", Justification = "Reviewed")]
+  [System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Globalization",
+    "CA1308:Normalize strings to uppercase",
+    Justification = "Reviewed"
+  )]
   public async Task<PagedResult<TResult>> HandleAsync(
     TQuery query,
     string? search,
@@ -32,14 +37,13 @@ internal abstract class PaginatedDapperQueryHandler<TQuery, TResult>
     string sortOrder,
     int pageNumber,
     int pageSize,
-    CancellationToken cancellationToken = default)
+    CancellationToken cancellationToken = default
+  )
   {
     await using var connection = await _dbConnectionFactory.OpenConnectionAsync(cancellationToken);
 
     var sortable = GetSortableColumns();
-    var sortCol = sortable.Contains(sortColumn)
-      ? sortColumn
-      : sortable.FirstOrDefault();
+    var sortCol = sortable.Contains(sortColumn) ? sortColumn : sortable.FirstOrDefault();
     var sortDir = sortOrder?.ToLowerInvariant() == "desc" ? "DESC" : "ASC";
     var offset = (pageNumber - 1) * pageSize;
 
@@ -53,19 +57,21 @@ internal abstract class PaginatedDapperQueryHandler<TQuery, TResult>
         Items = [],
         TotalCount = 0,
         Page = pageNumber,
-        PageSize = pageSize
+        PageSize = pageSize,
       };
     }
 
     var dataSql = GetDataSql()
       .Replace(
-      "{OrderByClause}",
-      PeopleSqlQueryBuilder.BuildOrderClause(sortCol!, sortDir),
-      StringComparison.InvariantCultureIgnoreCase)
+        "{OrderByClause}",
+        PeopleSqlQueryBuilder.BuildOrderClause(sortCol!, sortDir),
+        StringComparison.InvariantCultureIgnoreCase
+      )
       .Replace(
-      "{PaginationClause}",
-      PeopleSqlQueryBuilder.BuildPaginationClause,
-      StringComparison.InvariantCultureIgnoreCase);
+        "{PaginationClause}",
+        PeopleSqlQueryBuilder.BuildPaginationClause,
+        StringComparison.InvariantCultureIgnoreCase
+      );
 
     var items = await connection.QueryAsync<TResult>(
       dataSql,
@@ -74,14 +80,15 @@ internal abstract class PaginatedDapperQueryHandler<TQuery, TResult>
         Search = search,
         PageSize = pageSize,
         Offset = offset,
-      });
+      }
+    );
 
     return new PagedResult<TResult>
     {
-      Items = [..items],
+      Items = [.. items],
       TotalCount = totalCount,
       Page = pageNumber,
-      PageSize = pageSize
+      PageSize = pageSize,
     };
   }
 }

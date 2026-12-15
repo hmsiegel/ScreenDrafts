@@ -9,7 +9,8 @@ public sealed class MoviesDomainEventDispatcher : IMoviesDomainEventDispatcher
     var handlers = DomainEventHandlersFactory.GetHandlers(
       domainEvent.GetType(),
       provider,
-      typeof(MoviesDomainEventDispatcher).Assembly);
+      typeof(MoviesDomainEventDispatcher).Assembly
+    );
 
     foreach (var handler in handlers)
     {

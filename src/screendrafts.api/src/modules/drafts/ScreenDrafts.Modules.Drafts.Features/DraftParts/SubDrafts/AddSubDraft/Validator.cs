@@ -10,8 +10,6 @@ internal sealed class Validator : AbstractValidator<AddSubDraftRequest>
       .Must(id => PublicIdGuards.IsValidWithPrefix(id, PublicIdPrefixes.DraftPart))
       .WithMessage("Draft part public ID must be a valid public ID with the correct prefix.");
 
-    RuleFor(x => x.Index)
-      .Equal(3)
-      .WithMessage("Index must be equal to 3.");
+    RuleFor(x => x.Index).Equal(3).WithMessage("Index must be equal to 3.");
   }
 }

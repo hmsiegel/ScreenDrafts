@@ -8,12 +8,12 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<ApplySubDraftVetoRequest>
     Description(x =>
     {
       x.WithTags(DraftsOpenApi.Tags.DraftParts)
-      .WithName(DraftsOpenApi.Names.SubDrafts_ApplyVeto)
-      .Produces(StatusCodes.Status204NoContent)
-      .Produces(StatusCodes.Status400BadRequest)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden)
-      .Produces(StatusCodes.Status404NotFound);
+        .WithName(DraftsOpenApi.Names.SubDrafts_ApplyVeto)
+        .Produces(StatusCodes.Status204NoContent)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden)
+        .Produces(StatusCodes.Status404NotFound);
     });
     Policies(DraftsAuth.Permissions.PickVeto);
   }
@@ -22,7 +22,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<ApplySubDraftVetoRequest>
   {
     var actedBy = User.GetUserPublicId();
 
-    if(!ParticipantKind.TryFromValue(req.IssuerKind, out var issuerKind))
+    if (!ParticipantKind.TryFromValue(req.IssuerKind, out var issuerKind))
     {
       AddError(r => r.IssuerKind, "Invalid issuer kind.");
       await Send.ErrorsAsync(StatusCodes.Status400BadRequest, ct);

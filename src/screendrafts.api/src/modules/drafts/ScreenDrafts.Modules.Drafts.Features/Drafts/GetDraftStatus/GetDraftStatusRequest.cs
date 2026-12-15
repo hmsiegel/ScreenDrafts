@@ -5,4 +5,3 @@ internal sealed record GetDraftStatusRequest
   [FromRoute(Name = "publicId")]
   public string PublicId { get; init; } = default!;
 }
-

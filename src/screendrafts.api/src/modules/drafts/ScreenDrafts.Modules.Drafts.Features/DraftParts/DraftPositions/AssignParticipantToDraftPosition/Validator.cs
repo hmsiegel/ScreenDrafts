@@ -5,12 +5,14 @@ internal sealed class Validator : AbstractValidator<AssignParticipantToDraftPosi
   public Validator()
   {
     RuleFor(x => x.DraftPartId)
-      .NotEmpty().WithMessage("Draft part ID is required.")
+      .NotEmpty()
+      .WithMessage("Draft part ID is required.")
       .Must(id => PublicIdGuards.IsValidWithPrefix(id, PublicIdPrefixes.DraftPart))
       .WithMessage("Invalid draft part ID format.");
 
     RuleFor(x => x.PositionPublicId)
-      .NotEmpty().WithMessage("Position public ID is required.")
+      .NotEmpty()
+      .WithMessage("Position public ID is required.")
       .Must(id => PublicIdGuards.IsValidWithPrefix(id, PublicIdPrefixes.DraftPosition))
       .WithMessage("Invalid position public ID format.");
 

@@ -12,4 +12,3 @@ internal sealed record GetDomainEventAuditLogsQuery : IQuery<GetDomainEventAudit
   public Guid? CursorId { get; init; }
   public int PageSize { get; init; }
 }
-

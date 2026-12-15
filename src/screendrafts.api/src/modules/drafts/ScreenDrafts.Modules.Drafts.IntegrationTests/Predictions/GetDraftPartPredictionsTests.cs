@@ -28,14 +28,7 @@ public sealed class GetDraftPartPredictionsTests(DraftsIntegrationTestWebAppFact
     var seasonPublicId = await CreateSeasonPublicIdAsync();
     var contestantPublicId = await CreateContestantPublicIdAsync();
     await SetRulesAsync(draftPartPublicId, requiredCount: 3);
-    await SubmitSetAsync(
-      draftPartPublicId,
-      seasonPublicId,
-      contestantPublicId,
-      1,
-      2,
-      3
-    );
+    await SubmitSetAsync(draftPartPublicId, seasonPublicId, contestantPublicId, 1, 2, 3);
 
     var query = new GetDraftPartPredictionsQuery { DraftPartId = draftPartPublicId };
 
@@ -148,22 +141,8 @@ public sealed class GetDraftPartPredictionsTests(DraftsIntegrationTestWebAppFact
     var contestantPublicId2 = await CreateContestantPublicIdAsync();
     await SetRulesAsync(draftPartPublicId, requiredCount: 3);
 
-    await SubmitSetAsync(
-      draftPartPublicId,
-      seasonPublicId,
-      contestantPublicId1,
-      1,
-      2,
-      3
-    );
-    await SubmitSetAsync(
-      draftPartPublicId,
-      seasonPublicId,
-      contestantPublicId2,
-      4,
-      5,
-      6
-    );
+    await SubmitSetAsync(draftPartPublicId, seasonPublicId, contestantPublicId1, 1, 2, 3);
+    await SubmitSetAsync(draftPartPublicId, seasonPublicId, contestantPublicId2, 4, 5, 6);
 
     var query = new GetDraftPartPredictionsQuery { DraftPartId = draftPartPublicId };
 

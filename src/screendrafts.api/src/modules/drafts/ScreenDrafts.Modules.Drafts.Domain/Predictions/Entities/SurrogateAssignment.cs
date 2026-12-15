@@ -6,7 +6,8 @@ public class SurrogateAssignment : Entity<SurrogateAssignmentId>
     DraftPredictionSet primarySet,
     DraftPredictionSet surrogateSet,
     MergePolicy mergePolicy,
-    SurrogateAssignmentId? id = null)
+    SurrogateAssignmentId? id = null
+  )
     : base(id ?? SurrogateAssignmentId.CreateUnique())
   {
     PrimarySet = primarySet;
@@ -16,22 +17,21 @@ public class SurrogateAssignment : Entity<SurrogateAssignmentId>
     MergePolicy = mergePolicy;
   }
 
-  private SurrogateAssignment()
-  {
-  }
+  private SurrogateAssignment() { }
 
-  public DraftPredictionSet PrimarySet { get; private set; } = default!;    // e.g., Ryan’s set
-  public DraftPredictionSetId PrimarySetId { get; private set; } = default!;        // e.g., Ryan’s set
+  public DraftPredictionSet PrimarySet { get; private set; } = default!; // e.g., Ryan’s set
+  public DraftPredictionSetId PrimarySetId { get; private set; } = default!; // e.g., Ryan’s set
 
-  public DraftPredictionSet SurrogateSet { get; private set; } = default!;  // guest’s set
-  public DraftPredictionSetId SurrogateSetId { get; private set; } = default!;      // guest’s set
+  public DraftPredictionSet SurrogateSet { get; private set; } = default!; // guest’s set
+  public DraftPredictionSetId SurrogateSetId { get; private set; } = default!; // guest’s set
 
-  public MergePolicy MergePolicy { get; private set; } = default!;  // UseHigherScore, etc.
+  public MergePolicy MergePolicy { get; private set; } = default!; // UseHigherScore, etc.
 
   public static SurrogateAssignment Create(
     DraftPredictionSet primarySet,
     DraftPredictionSet surrogateSet,
-    MergePolicy mergePolicy)
+    MergePolicy mergePolicy
+  )
   {
     ArgumentNullException.ThrowIfNull(primarySet);
     ArgumentNullException.ThrowIfNull(surrogateSet);
@@ -39,6 +39,7 @@ public class SurrogateAssignment : Entity<SurrogateAssignmentId>
     return new SurrogateAssignment(
       primarySet: primarySet,
       surrogateSet: surrogateSet,
-      mergePolicy: mergePolicy);
+      mergePolicy: mergePolicy
+    );
   }
 }

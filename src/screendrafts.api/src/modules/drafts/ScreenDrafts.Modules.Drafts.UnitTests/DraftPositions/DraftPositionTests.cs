@@ -30,7 +30,9 @@ public class DraftPositionTests : DraftsBaseTest
     var picks = new Collection<int> { 1, 2, 3 };
 
     // Act
-    var position = DraftPosition.Create(gameBoard, name, picks, Faker.Random.AlphaNumeric(15)).Value;
+    var position = DraftPosition
+      .Create(gameBoard, name, picks, Faker.Random.AlphaNumeric(15))
+      .Value;
 
     // Assert
     var domainEvent = AssertDomainEventWasPublished<DraftPositionCreatedDomainEvent>(position);
@@ -45,7 +47,12 @@ public class DraftPositionTests : DraftsBaseTest
     var picks = new Collection<int> { 1, 2, 3 };
 
     // Act
-    var result = DraftPosition.Create(gameBoard, string.Empty, picks, Faker.Random.AlphaNumeric(15));
+    var result = DraftPosition.Create(
+      gameBoard,
+      string.Empty,
+      picks,
+      Faker.Random.AlphaNumeric(15)
+    );
 
     // Assert
     result.IsFailure.Should().BeTrue();
@@ -76,7 +83,7 @@ public class DraftPositionTests : DraftsBaseTest
     var picks = new Collection<int> { 1, 2, 3 };
 
     // Act
-    Action act = () => DraftPosition.Create(null!, name, picks,Faker.Random.AlphaNumeric(15) );
+    Action act = () => DraftPosition.Create(null!, name, picks, Faker.Random.AlphaNumeric(15));
 
     // Assert
     act.Should().Throw<ArgumentNullException>();
@@ -99,7 +106,8 @@ public class DraftPositionTests : DraftsBaseTest
       picks,
       Faker.Random.AlphaNumeric(15),
       hasBonusVeto,
-      hasBonusVetoOverride);
+      hasBonusVetoOverride
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();

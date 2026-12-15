@@ -32,7 +32,13 @@ public sealed class ListMediaTests(MoviesIntegrationTestWebAppFactory factory)
       Image = movie.Image,
       ReleaseDate = movie.ReleaseDate,
       MediaType = mediaType,
-      Genres = [new GenreRequest(MovieFactory.CreateGenre().Value.TmdbId, MovieFactory.CreateGenre().Value.Name)],
+      Genres =
+      [
+        new GenreRequest(
+          MovieFactory.CreateGenre().Value.TmdbId,
+          MovieFactory.CreateGenre().Value.Name
+        ),
+      ],
       Actors = [],
       Directors = [],
       Writers = [],

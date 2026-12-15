@@ -4,8 +4,8 @@ public sealed class DraftPartStartedDomainEvent(
   Guid draftPartId,
   Guid draftId,
   string draftPublicId,
-  int index)
-  : DomainEvent
+  int index
+) : DomainEvent
 {
   public Guid DraftPartId { get; init; } = draftPartId;
   public Guid DraftId { get; init; } = draftId;

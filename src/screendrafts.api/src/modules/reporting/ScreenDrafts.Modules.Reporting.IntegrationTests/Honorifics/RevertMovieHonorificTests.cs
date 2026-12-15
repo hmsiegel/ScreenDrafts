@@ -93,7 +93,10 @@ public sealed class RevertMovieHonorificTests(ReportingIntegrationTestWebAppFact
         .SingleAsync(TestContext.Current.CancellationToken)
     )
       .Should()
-      .Be(MovieHonorific.MarqueeOfFame, "test setup must have earned the honorific this test reverts");
+      .Be(
+        MovieHonorific.MarqueeOfFame,
+        "test setup must have earned the honorific this test reverts"
+      );
 
     // Act
     var result = await Sender.Send(

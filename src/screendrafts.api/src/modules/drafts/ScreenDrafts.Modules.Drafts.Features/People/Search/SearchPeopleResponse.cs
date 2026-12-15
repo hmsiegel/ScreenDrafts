@@ -7,6 +7,5 @@ internal sealed record SearchPeopleResponse
   public required string LastName { get; init; }
   public string? DisplayName { get; init; }
   public bool IsDrafter { get; init; }
-  public bool IsHost { get; init;  }
+  public bool IsHost { get; init; }
 }
-

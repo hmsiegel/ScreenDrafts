@@ -31,13 +31,15 @@ public readonly record struct Participant(Guid Value, ParticipantKind Kind)
 
   public bool HasNoValue => Value == Guid.Empty;
 
-  public DrafterId AsDrafterId() => !IsDrafter 
-    ? throw new ScreenDraftsException("Participant is not a Drafter.") 
-    : DrafterId.Create(Value);
+  public DrafterId AsDrafterId() =>
+    !IsDrafter
+      ? throw new ScreenDraftsException("Participant is not a Drafter.")
+      : DrafterId.Create(Value);
 
-  public DrafterTeamId AsDrafterTeamId() => !IsTeam
-    ? throw new ScreenDraftsException("Participant is not a Team.")
-    : DrafterTeamId.Create(Value);
+  public DrafterTeamId AsDrafterTeamId() =>
+    !IsTeam
+      ? throw new ScreenDraftsException("Participant is not a Team.")
+      : DrafterTeamId.Create(Value);
 
   public Result Validate()
   {

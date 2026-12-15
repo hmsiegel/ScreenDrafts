@@ -15,14 +15,18 @@ public sealed class DrafterHonorificEarnedConsumerTests
     var hubContext = new TestHubContext();
     var consumer = new DrafterHonorificEarnedIntegrationEventConsumer(
       hubContext,
-      NullLogger<DrafterHonorificEarnedIntegrationEventConsumer>.Instance);
+      NullLogger<DrafterHonorificEarnedIntegrationEventConsumer>.Instance
+    );
 
     // Act
     await consumer.Handle(integrationEvent, CancellationToken.None);
 
     // Assert
-    hubContext.SentMessages.Should().ContainSingle()
-      .Which.GroupName.Should().Be(DraftHub.GroupName(draftPartPublicId));
+    hubContext
+      .SentMessages.Should()
+      .ContainSingle()
+      .Which.GroupName.Should()
+      .Be(DraftHub.GroupName(draftPartPublicId));
   }
 
   // -------------------------------------------------------------------------
@@ -37,7 +41,8 @@ public sealed class DrafterHonorificEarnedConsumerTests
     var hubContext = new TestHubContext();
     var consumer = new DrafterHonorificEarnedIntegrationEventConsumer(
       hubContext,
-      NullLogger<DrafterHonorificEarnedIntegrationEventConsumer>.Instance);
+      NullLogger<DrafterHonorificEarnedIntegrationEventConsumer>.Instance
+    );
 
     // Act
     await consumer.Handle(integrationEvent, CancellationToken.None);
@@ -63,12 +68,14 @@ public sealed class DrafterHonorificEarnedConsumerTests
       drafterId: drafterId,
       previousHonorific: previousHonorific,
       newHonorific: newHonorific,
-      appearanceCount: appearanceCount);
+      appearanceCount: appearanceCount
+    );
 
     var hubContext = new TestHubContext();
     var consumer = new DrafterHonorificEarnedIntegrationEventConsumer(
       hubContext,
-      NullLogger<DrafterHonorificEarnedIntegrationEventConsumer>.Instance);
+      NullLogger<DrafterHonorificEarnedIntegrationEventConsumer>.Instance
+    );
 
     // Act
     await consumer.Handle(integrationEvent, CancellationToken.None);
@@ -92,7 +99,8 @@ public sealed class DrafterHonorificEarnedConsumerTests
     Guid? drafterId = null,
     int previousHonorific = 1,
     int newHonorific = 2,
-    int appearanceCount = 5)
+    int appearanceCount = 5
+  )
   {
     return new DrafterHonorificEarnedIntegrationEvent(
       id: Guid.NewGuid(),
@@ -101,6 +109,7 @@ public sealed class DrafterHonorificEarnedConsumerTests
       draftPartPublicId: draftPartPublicId,
       previousHonorificValue: previousHonorific,
       newHonorificValue: newHonorific,
-      appearanceCount: appearanceCount);
+      appearanceCount: appearanceCount
+    );
   }
 }

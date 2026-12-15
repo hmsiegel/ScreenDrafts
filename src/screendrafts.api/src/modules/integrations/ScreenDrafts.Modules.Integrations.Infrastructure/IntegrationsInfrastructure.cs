@@ -4,14 +4,19 @@ public static class IntegrationsInfrastructure
 {
   private const string ModuleName = "Integrations";
 
-  public static IServiceCollection AddIntegrationsInfrastructure(this IServiceCollection services, IConfiguration configuration)
+  public static IServiceCollection AddIntegrationsInfrastructure(
+    this IServiceCollection services,
+    IConfiguration configuration
+  )
   {
     ArgumentNullException.ThrowIfNull(configuration);
 
-    services.AddDbContext<IntegrationsDbContext>((sp, options) =>
-    {
-      options.UseModuleDefaults(ModuleName, Schemas.Integrations, sp);
-    });
+    services.AddDbContext<IntegrationsDbContext>(
+      (sp, options) =>
+      {
+        options.UseModuleDefaults(ModuleName, Schemas.Integrations, sp);
+      }
+    );
 
     services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<IntegrationsDbContext>());
 
@@ -26,12 +31,13 @@ public static class IntegrationsInfrastructure
 
     services.ConfigureAllQuartzSchedulers(ConfigureProcessInboxJob.Configure);
 
-    services.AddOptions<ImdbSettings>()
+    services
+      .AddOptions<ImdbSettings>()
       .Bind(configuration.GetSection("Integrations:Imdb"))
       .ValidateDataAnnotations();
 
-
-    services.AddOptions<OmdbSettings>()
+    services
+      .AddOptions<OmdbSettings>()
       .Bind(configuration.GetSection("Integrations:Omdb"))
       .ValidateDataAnnotations();
 

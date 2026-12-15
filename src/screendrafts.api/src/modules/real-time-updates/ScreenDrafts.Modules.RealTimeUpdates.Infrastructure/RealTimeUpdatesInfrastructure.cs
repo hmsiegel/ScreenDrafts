@@ -3,14 +3,20 @@
 public static class RealTimeUpdatesInfrastructure
 {
   private const string ModuleName = "RealTimeUpdates";
-  public static IServiceCollection AddRealTimeUpdatesInfrastructure(this IServiceCollection services, IConfiguration configuration)
+
+  public static IServiceCollection AddRealTimeUpdatesInfrastructure(
+    this IServiceCollection services,
+    IConfiguration configuration
+  )
   {
     ArgumentNullException.ThrowIfNull(configuration);
 
-    services.AddDbContext<RealTimeUpdatesDbContext>((sp, options) =>
-    {
-      options.UseModuleDefaults(ModuleName, Schemas.RealTimeUpdates, sp);
-    });
+    services.AddDbContext<RealTimeUpdatesDbContext>(
+      (sp, options) =>
+      {
+        options.UseModuleDefaults(ModuleName, Schemas.RealTimeUpdates, sp);
+      }
+    );
 
     services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<RealTimeUpdatesDbContext>());
 

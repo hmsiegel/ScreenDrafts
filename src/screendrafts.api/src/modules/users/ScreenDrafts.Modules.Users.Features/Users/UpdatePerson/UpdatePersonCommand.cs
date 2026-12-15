@@ -1,5 +1,4 @@
-﻿
-namespace ScreenDrafts.Modules.Users.Features.Users.UpdatePerson;
+﻿namespace ScreenDrafts.Modules.Users.Features.Users.UpdatePerson;
 
 internal sealed record UpdatePersonCommand : ICommand
 {

@@ -74,22 +74,19 @@ internal sealed class DraftPartConfiguration : IEntityTypeConfiguration<DraftPar
 
     builder.Property(dp => dp.MovieVersionPolicyType).HasConversion<int>().IsRequired();
 
-    builder.OwnsMany<RequiredMovieVersion>(
-      "_requiredMovieVersions",
-      b =>
-      {
-        b.ToTable(Tables.DraftPartRequiredMovieVersions);
-        b.WithOwner().HasForeignKey("draft_part_id");
-        b.Property<Guid>("id");
-        b.HasKey("id");
+    builder.OwnsMany<RequiredMovieVersion>("_requiredMovieVersions", b =>
+    {
+      b.ToTable(Tables.DraftPartRequiredMovieVersions);
+      b.WithOwner().HasForeignKey("draft_part_id");
+      b.Property<Guid>("id");
+      b.HasKey("id");
 
-        b.Property(x => x.MovieId).HasColumnName("movie_id").IsRequired();
+      b.Property(x => x.MovieId).HasColumnName("movie_id").IsRequired();
 
-        b.Property(x => x.VersionName).HasColumnName("version_name").HasMaxLength(100).IsRequired();
+      b.Property(x => x.VersionName).HasColumnName("version_name").HasMaxLength(100).IsRequired();
 
-        b.HasIndex("draft_part_id", nameof(RequiredMovieVersion.MovieId)).IsUnique();
-      }
-    );
+      b.HasIndex("draft_part_id", nameof(RequiredMovieVersion.MovieId)).IsUnique();
+    });
 
     builder.Navigation("_requiredMovieVersions").UsePropertyAccessMode(PropertyAccessMode.Field);
 
@@ -144,31 +141,28 @@ internal sealed class DraftPartConfiguration : IEntityTypeConfiguration<DraftPar
 
     // ── Community Film Rules ────────────────────────────────────────────────────
 
-    builder.OwnsMany<CommunityFilmRule>(
-      "_communityFilmRules",
-      b =>
-      {
-        b.ToTable(Tables.DraftPartCommunityFilmRules);
-        b.WithOwner().HasForeignKey("draft_part_id");
+    builder.OwnsMany<CommunityFilmRule>("_communityFilmRules", b =>
+    {
+      b.ToTable(Tables.DraftPartCommunityFilmRules);
+      b.WithOwner().HasForeignKey("draft_part_id");
 
-        b.HasKey(d => d.Id);
+      b.HasKey(d => d.Id);
 
-        b.Property(d => d.Id).HasColumnName("id").IsRequired().ValueGeneratedNever();
+      b.Property(d => d.Id).HasColumnName("id").IsRequired().ValueGeneratedNever();
 
-        b.Property(x => x.PublicId).IsRequired();
+      b.Property(x => x.PublicId).IsRequired();
 
-        b.Property(x => x.TmdbId).HasColumnName("tmdb_id");
+      b.Property(x => x.TmdbId).HasColumnName("tmdb_id");
 
-        b.Property(x => x.RuleKind)
-          .HasColumnName("rule_kind")
-          .IsRequired()
-          .HasConversion(rk => rk.Value, value => CommunityFilmRuleKind.FromValue(value));
+      b.Property(x => x.RuleKind)
+        .HasColumnName("rule_kind")
+        .IsRequired()
+        .HasConversion(rk => rk.Value, value => CommunityFilmRuleKind.FromValue(value));
 
-        b.Property(x => x.TargetSlot).HasColumnName("target_slot");
+      b.Property(x => x.TargetSlot).HasColumnName("target_slot");
 
-        b.Property(x => x.WasAutoVetoFired).IsRequired();
-      }
-    );
+      b.Property(x => x.WasAutoVetoFired).IsRequired();
+    });
 
     builder.Navigation("_communityFilmRules").UsePropertyAccessMode(PropertyAccessMode.Field);
 
@@ -178,26 +172,23 @@ internal sealed class DraftPartConfiguration : IEntityTypeConfiguration<DraftPar
     // Same owned-entity pattern as Community Film Rules directly above — mirrored
     // exactly, not a separate CommunityFilmRuleConfiguration-style standalone class
     // (there is no such thing; this entity type doesn't get one either).
-    builder.OwnsMany<BoostersChampionAssignment>(
-      "_boostersChampionAssignments",
-      b =>
-      {
-        b.ToTable(Tables.DraftPartBoostersChampionAssignments);
-        b.WithOwner().HasForeignKey("draft_part_id");
+    builder.OwnsMany<BoostersChampionAssignment>("_boostersChampionAssignments", b =>
+    {
+      b.ToTable(Tables.DraftPartBoostersChampionAssignments);
+      b.WithOwner().HasForeignKey("draft_part_id");
 
-        b.HasKey(d => d.Id);
+      b.HasKey(d => d.Id);
 
-        b.Property(d => d.Id).HasColumnName("id").IsRequired().ValueGeneratedNever();
+      b.Property(d => d.Id).HasColumnName("id").IsRequired().ValueGeneratedNever();
 
-        b.Property(x => x.PublicId).IsRequired();
+      b.Property(x => x.PublicId).IsRequired();
 
-        b.Property(x => x.AssignedDrafterIdValue)
-          .HasColumnName("assigned_drafter_id_value")
-          .IsRequired();
+      b.Property(x => x.AssignedDrafterIdValue)
+        .HasColumnName("assigned_drafter_id_value")
+        .IsRequired();
 
-        b.Property(x => x.TmdbId).HasColumnName("tmdb_id");
-      }
-    );
+      b.Property(x => x.TmdbId).HasColumnName("tmdb_id");
+    });
 
     builder
       .Navigation("_boostersChampionAssignments")

@@ -10,7 +10,10 @@ public class GetUserPermissionTests(UsersIntegrationTestWebAppFactory factory)
     string identityId = Guid.NewGuid().ToString();
 
     // Act
-    Result<PermissionsResponse> permissionsResult = await Sender.Send(new Features.Users.GetUserPermissions.GetUserPermissionsQuery(identityId), TestContext.Current.CancellationToken);
+    Result<PermissionsResponse> permissionsResult = await Sender.Send(
+      new Features.Users.GetUserPermissions.GetUserPermissionsQuery(identityId),
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     permissionsResult.Errors[0].Should().Be(UserErrors.NotFound(identityId));
@@ -20,27 +23,34 @@ public class GetUserPermissionTests(UsersIntegrationTestWebAppFactory factory)
   public async Task Should_ReturnPermissions_WhenUserExistsAsync()
   {
     // Arrange
-    var userId = await Sender.Send(new Features.Users.Register.RegisterUserCommand
-    {
+    var userId = await Sender.Send(
+      new Features.Users.Register.RegisterUserCommand
+      {
         Email = Faker.Internet.Email(),
         Password = Faker.Internet.Password(),
         FirstName = Faker.Name.FirstName(),
-        LastName = Faker.Name.LastName()
-    }, TestContext.Current.CancellationToken);
+        LastName = Faker.Name.LastName(),
+      },
+      TestContext.Current.CancellationToken
+    );
 
     await DbContext.Database.ExecuteSqlRawAsync(
       """
       INSERT INTO users.user_permissions (user_id, permission_code)
       VALUES ({0}, 'users:read')
       """,
-      userId.Value);
+      userId.Value
+    );
 
     var users = await DbContext.Users.ToListAsync(TestContext.Current.CancellationToken);
 
     var identityId = users.FirstOrDefault(x => x.Id.Value == userId.Value)!.IdentityId;
 
     // Act
-    Result<PermissionsResponse> permissionsResult = await Sender.Send(new Features.Users.GetUserPermissions.GetUserPermissionsQuery(identityId), TestContext.Current.CancellationToken);
+    Result<PermissionsResponse> permissionsResult = await Sender.Send(
+      new Features.Users.GetUserPermissions.GetUserPermissionsQuery(identityId),
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     permissionsResult.IsSuccess.Should().BeTrue();

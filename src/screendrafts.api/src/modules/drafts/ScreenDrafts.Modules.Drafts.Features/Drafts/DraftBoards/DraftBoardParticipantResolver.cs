@@ -3,13 +3,17 @@
 internal sealed class DraftBoardParticipantResolver(
   IDbConnectionFactory dbConnectionFactory,
   IUsersApi usersApi,
-  ParticipantResolver participantResolver)
+  ParticipantResolver participantResolver
+)
 {
   private readonly IDbConnectionFactory _dbConnectionFactory = dbConnectionFactory;
   private readonly IUsersApi _usersApi = usersApi;
   private readonly ParticipantResolver _participantResolver = participantResolver;
 
-  public async Task<ResolvedParticipant?> ResolveAsync(string userPublicId, CancellationToken cancellationToken = default)
+  public async Task<ResolvedParticipant?> ResolveAsync(
+    string userPublicId,
+    CancellationToken cancellationToken = default
+  )
   {
     var user = await _usersApi.GetUserByPublicId(userPublicId, cancellationToken);
 
@@ -20,8 +24,7 @@ internal sealed class DraftBoardParticipantResolver(
 
     await using var connection = await _dbConnectionFactory.OpenConnectionAsync(cancellationToken);
 
-    const string sql =
-      $"""
+    const string sql = $"""
       SELECT
         COALESCE (dr.id, dt.id) AS participant_id,
         CASE WHEN dr.id IS NOT NULL THEN 0 ELSE 1 END
@@ -35,10 +38,8 @@ internal sealed class DraftBoardParticipantResolver(
       """;
 
     var row = await connection.QuerySingleOrDefaultAsync<(Guid ParticipantId, int ParticipantKind)>(
-      new CommandDefinition(
-        sql,
-        new { user.UserId },
-        cancellationToken: cancellationToken));
+      new CommandDefinition(sql, new { user.UserId }, cancellationToken: cancellationToken)
+    );
 
     if (row == default)
     {
@@ -50,7 +51,8 @@ internal sealed class DraftBoardParticipantResolver(
     var participant = await _participantResolver.ResolveByParticpantIdAsync(
       participantId: row.ParticipantId,
       participantKind: kind,
-      cancellationToken: cancellationToken);
+      cancellationToken: cancellationToken
+    );
 
     if (participant is null)
     {

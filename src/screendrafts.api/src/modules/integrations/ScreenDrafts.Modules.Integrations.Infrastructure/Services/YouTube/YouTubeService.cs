@@ -48,8 +48,7 @@ internal sealed class YouTubeService(
         VideoId = i.Id!.VideoId!,
         Title = i.Snippet?.Title ?? string.Empty,
         ChannelTitle = i.Snippet?.ChannelTitle,
-        ThumbnailUrl =
-          new Uri(i.Snippet?.Thumbnails?.Medium?.Url!)
+        ThumbnailUrl = new Uri(i.Snippet?.Thumbnails?.Medium?.Url!)
           ?? new Uri(i.Snippet?.Thumbnails?.Default?.Url!),
         PublishedAt = i.Snippet?.PublishedAt,
       })

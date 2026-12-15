@@ -10,8 +10,6 @@ internal sealed class Validator : AbstractValidator<RemoveCandidateListEntryComm
       .Must(x => PublicIdGuards.IsValidWithPrefix(x, PublicIdPrefixes.DraftPart))
       .WithMessage("DraftPartId is invalid.");
 
-    RuleFor(x => x.TmdbId)
-      .GreaterThan(0)
-      .WithMessage("TmdbId is invalid.");
+    RuleFor(x => x.TmdbId).GreaterThan(0).WithMessage("TmdbId is invalid.");
   }
 }

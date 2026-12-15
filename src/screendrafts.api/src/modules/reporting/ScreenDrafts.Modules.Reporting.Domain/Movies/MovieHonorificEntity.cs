@@ -9,7 +9,8 @@ public sealed class MovieHonorificEntity : Entity<MovieHonorificId>
     MoviePositionHonorific positionHonorific,
     int appearanceCount,
     DateTime updateAtUtc,
-    MovieHonorificId? id = null)
+    MovieHonorificId? id = null
+  )
     : base(id ?? MovieHonorificId.CreateUnique())
   {
     MoviePublicId = moviePublicId;
@@ -20,15 +21,13 @@ public sealed class MovieHonorificEntity : Entity<MovieHonorificId>
     UpdateAtUtc = updateAtUtc;
   }
 
-  private MovieHonorificEntity()
-  {
-
-  }
+  private MovieHonorificEntity() { }
 
   public string MoviePublicId { get; private set; } = default!;
   public string MovieTitle { get; private set; } = default!;
   public MovieHonorific AppearanceHonorific { get; private set; } = MovieHonorific.None;
-  public MoviePositionHonorific PositionHonorific { get; private set; } = MoviePositionHonorific.None;
+  public MoviePositionHonorific PositionHonorific { get; private set; } =
+    MoviePositionHonorific.None;
   public int AppearanceCount { get; private set; }
   public DateTime UpdateAtUtc { get; private set; }
 
@@ -37,7 +36,8 @@ public sealed class MovieHonorificEntity : Entity<MovieHonorificId>
     string movieTitle,
     MovieHonorific appearanceHonorific,
     MoviePositionHonorific positionHonorific,
-    int appearanceCount)
+    int appearanceCount
+  )
   {
     return new MovieHonorificEntity(
       moviePublicId: moviePublicId,
@@ -45,6 +45,7 @@ public sealed class MovieHonorificEntity : Entity<MovieHonorificId>
       appearanceHonorific: appearanceHonorific,
       positionHonorific: positionHonorific,
       appearanceCount: appearanceCount,
-      updateAtUtc: DateTime.UtcNow);
+      updateAtUtc: DateTime.UtcNow
+    );
   }
 }

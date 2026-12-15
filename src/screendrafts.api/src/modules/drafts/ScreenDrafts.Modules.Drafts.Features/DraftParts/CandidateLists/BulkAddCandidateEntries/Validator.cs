@@ -10,9 +10,7 @@ internal sealed class Validator : AbstractValidator<BulkAddCandidateEntriesComma
       .Must(id => PublicIdGuards.IsValidWithPrefix(id, PublicIdPrefixes.DraftPart))
       .WithMessage("DraftPartId must be a valid public ID with the correct prefix.");
 
-    RuleFor(x => x.CsvStream)
-      .NotEmpty()
-      .WithMessage("CSV file is required.");
+    RuleFor(x => x.CsvStream).NotEmpty().WithMessage("CSV file is required.");
 
     RuleFor(x => x.AddedByPublicId)
       .NotEmpty()

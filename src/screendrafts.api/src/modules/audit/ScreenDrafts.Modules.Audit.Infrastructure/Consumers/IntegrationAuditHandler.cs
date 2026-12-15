@@ -6,8 +6,8 @@
 /// </summary>
 internal sealed partial class IntegrationAuditHandler<TEvent>(
   IAuditWriteService auditWriteService,
-  ILogger<IntegrationAuditHandler<TEvent>> logger)
-  : IHandleMessages<TEvent>
+  ILogger<IntegrationAuditHandler<TEvent>> logger
+) : IHandleMessages<TEvent>
   where TEvent : IIntegrationEvent
 {
   private readonly IAuditWriteService _auditWriteService = auditWriteService;
@@ -26,13 +26,14 @@ internal sealed partial class IntegrationAuditHandler<TEvent>(
     var eventType = typeof(TEvent).FullName ?? "Unknown";
 
     var log = new DomainEventAuditLog(
-        Id: Guid.NewGuid(),
-        OccurredOnUtc: message.OccurredOnUtc,
-        EventType: eventType,
-        SourceModule: DeriveSourceModule(eventType),
-        ActorId: TryGetProperty(message, "ActorId"),
-        EntityId: TryGetProperty(message, "PublicId") ?? TryGetProperty(message, "DraftPartPublicId"),
-        Payload: payload);
+      Id: Guid.NewGuid(),
+      OccurredOnUtc: message.OccurredOnUtc,
+      EventType: eventType,
+      SourceModule: DeriveSourceModule(eventType),
+      ActorId: TryGetProperty(message, "ActorId"),
+      EntityId: TryGetProperty(message, "PublicId") ?? TryGetProperty(message, "DraftPartPublicId"),
+      Payload: payload
+    );
 
     await _auditWriteService.WriteDomainEventLogAsync(log, CancellationToken.None);
     LogDomainEventLogWritten(_logger, eventType);
@@ -57,12 +58,14 @@ internal sealed partial class IntegrationAuditHandler<TEvent>(
   [LoggerMessage(
     EventId = 1,
     Level = LogLevel.Information,
-    Message = "[Audit] Handler invoked for message {MessageId}")]
+    Message = "[Audit] Handler invoked for message {MessageId}"
+  )]
   private static partial void LogHandlerInvoked(ILogger logger, string? messageId);
 
   [LoggerMessage(
     EventId = 2,
     Level = LogLevel.Information,
-    Message = "[Audit] Successfully wrote domain event log for {EventType}")]
+    Message = "[Audit] Successfully wrote domain event log for {EventType}"
+  )]
   private static partial void LogDomainEventLogWritten(ILogger logger, string eventType);
 }

@@ -9,7 +9,8 @@ public sealed class AdministrationDomainEventDispatcher : IAdministrationDomainE
     var handlers = DomainEventHandlersFactory.GetHandlers(
       domainEvent.GetType(),
       provider,
-      typeof(AdministrationDomainEventDispatcher).Assembly);
+      typeof(AdministrationDomainEventDispatcher).Assembly
+    );
 
     foreach (var handler in handlers)
     {

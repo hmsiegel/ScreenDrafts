@@ -56,7 +56,10 @@ public sealed class UpdateSpotlightCommandHandlerTests
   public async Task Handle_ShouldReturnSpotlightNotFound_WhenPublicIdIsUnknownAsync()
   {
     var result = await CreateHandler()
-      .Handle(BuildCommand(publicId: "spl_doesnotexist0000"), TestContext.Current.CancellationToken);
+      .Handle(
+        BuildCommand(publicId: "spl_doesnotexist0000"),
+        TestContext.Current.CancellationToken
+      );
 
     result.IsFailure.Should().BeTrue();
     result
@@ -70,7 +73,10 @@ public sealed class UpdateSpotlightCommandHandlerTests
   public async Task Handle_ShouldNotTouchTheCache_WhenPublicIdIsUnknownAsync()
   {
     await CreateHandler()
-      .Handle(BuildCommand(publicId: "spl_doesnotexist0000"), TestContext.Current.CancellationToken);
+      .Handle(
+        BuildCommand(publicId: "spl_doesnotexist0000"),
+        TestContext.Current.CancellationToken
+      );
 
     _cache.Calls.Should().BeEmpty();
   }
@@ -141,7 +147,11 @@ public sealed class UpdateSpotlightCommandHandlerTests
       .Handle(BuildCommand(), TestContext.Current.CancellationToken);
 
     result.IsSuccess.Should().BeTrue();
-    _cache.RemovedKeys.Should().ContainSingle().Which.Should().Be(ReportingCacheKeys.SpotlightCacheKey);
+    _cache
+      .RemovedKeys.Should()
+      .ContainSingle()
+      .Which.Should()
+      .Be(ReportingCacheKeys.SpotlightCacheKey);
     _cache.Calls.Should().ContainSingle();
   }
 

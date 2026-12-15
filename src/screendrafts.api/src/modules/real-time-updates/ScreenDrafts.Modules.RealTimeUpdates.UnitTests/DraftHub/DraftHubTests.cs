@@ -39,8 +39,11 @@ public sealed class DraftHubTests
     await hub.JoinDraftPartAsync(draftPartId);
 
     // Assert
-    groups.AddCalls.Should().ContainSingle()
-      .Which.Should().Be((connectionId, DraftHub.GroupName(draftPartId)));
+    groups
+      .AddCalls.Should()
+      .ContainSingle()
+      .Which.Should()
+      .Be((connectionId, DraftHub.GroupName(draftPartId)));
   }
 
   [Fact]
@@ -72,8 +75,11 @@ public sealed class DraftHubTests
     await hub.LeaveDraftPartAsync(draftPartId);
 
     // Assert
-    groups.RemoveCalls.Should().ContainSingle()
-      .Which.Should().Be((connectionId, DraftHub.GroupName(draftPartId)));
+    groups
+      .RemoveCalls.Should()
+      .ContainSingle()
+      .Which.Should()
+      .Be((connectionId, DraftHub.GroupName(draftPartId)));
   }
 
   [Fact]
@@ -108,13 +114,21 @@ internal sealed class TestGroupManager : IGroupManager
   public IReadOnlyList<(string ConnectionId, string GroupName)> AddCalls => _addCalls;
   public IReadOnlyList<(string ConnectionId, string GroupName)> RemoveCalls => _removeCalls;
 
-  public Task AddToGroupAsync(string connectionId, string groupName, CancellationToken cancellationToken = default)
+  public Task AddToGroupAsync(
+    string connectionId,
+    string groupName,
+    CancellationToken cancellationToken = default
+  )
   {
     _addCalls.Add((connectionId, groupName));
     return Task.CompletedTask;
   }
 
-  public Task RemoveFromGroupAsync(string connectionId, string groupName, CancellationToken cancellationToken = default)
+  public Task RemoveFromGroupAsync(
+    string connectionId,
+    string groupName,
+    CancellationToken cancellationToken = default
+  )
   {
     _removeCalls.Add((connectionId, groupName));
     return Task.CompletedTask;
@@ -129,5 +143,6 @@ internal sealed class TestHubCallerContext(string connectionId) : HubCallerConte
   public override IDictionary<object, object?> Items { get; } = new Dictionary<object, object?>();
   public override IFeatureCollection Features { get; } = new FeatureCollection();
   public override CancellationToken ConnectionAborted => CancellationToken.None;
+
   public override void Abort() { }
 }

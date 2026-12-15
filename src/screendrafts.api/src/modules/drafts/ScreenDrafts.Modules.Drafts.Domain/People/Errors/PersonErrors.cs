@@ -1,5 +1,4 @@
 ﻿using ScreenDrafts.Common.Abstractions.Errors;
-
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace ScreenDrafts.Modules.Drafts.Domain.People.Errors;
@@ -44,7 +43,5 @@ public static class PersonErrors
     );
 
   public static SDError NotFoundForUser(string userPublicId) =>
-  SDError.NotFound(
-    "Person.NotFoundForUser",
-    $"No Person is linked to user '{userPublicId}'.");
+    SDError.NotFound("Person.NotFoundForUser", $"No Person is linked to user '{userPublicId}'.");
 }

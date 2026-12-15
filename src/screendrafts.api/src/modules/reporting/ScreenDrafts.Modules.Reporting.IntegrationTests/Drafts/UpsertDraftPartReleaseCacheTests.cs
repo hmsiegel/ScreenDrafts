@@ -8,16 +8,31 @@ public sealed class UpsertDraftPartReleaseCacheTests(ReportingIntegrationTestWeb
   private async Task PrimeCacheAsync()
   {
     var cache = GetService<IDistributedCache>();
-    await cache.SetStringAsync(ReportingCacheKeys.RecordBookCanonicalCacheKey, "stale", TestContext.Current.CancellationToken);
-    await cache.SetStringAsync(ReportingCacheKeys.RecordBookAllCacheKey, "stale", TestContext.Current.CancellationToken);
+    await cache.SetStringAsync(
+      ReportingCacheKeys.RecordBookCanonicalCacheKey,
+      "stale",
+      TestContext.Current.CancellationToken
+    );
+    await cache.SetStringAsync(
+      ReportingCacheKeys.RecordBookAllCacheKey,
+      "stale",
+      TestContext.Current.CancellationToken
+    );
   }
 
   private async Task<(string? Canonical, string? All)> ReadCacheAsync()
   {
     var cache = GetService<IDistributedCache>();
     return (
-      await cache.GetStringAsync(ReportingCacheKeys.RecordBookCanonicalCacheKey, TestContext.Current.CancellationToken),
-      await cache.GetStringAsync(ReportingCacheKeys.RecordBookAllCacheKey, TestContext.Current.CancellationToken));
+      await cache.GetStringAsync(
+        ReportingCacheKeys.RecordBookCanonicalCacheKey,
+        TestContext.Current.CancellationToken
+      ),
+      await cache.GetStringAsync(
+        ReportingCacheKeys.RecordBookAllCacheKey,
+        TestContext.Current.CancellationToken
+      )
+    );
   }
 
   private Task<Result> UpsertAsync(string channel, string part = "dp_release1") =>
@@ -29,7 +44,8 @@ public sealed class UpsertDraftPartReleaseCacheTests(ReportingIntegrationTestWeb
         ReleaseChannel = channel,
         ReleaseDate = _release,
       },
-      TestContext.Current.CancellationToken);
+      TestContext.Current.CancellationToken
+    );
 
   [Fact]
   public async Task Handle_ShouldClearBothRecordBookCacheKeys_WhenAMainFeedReleaseIsUpsertedAsync()
@@ -51,8 +67,14 @@ public sealed class UpsertDraftPartReleaseCacheTests(ReportingIntegrationTestWeb
     await UpsertAsync("MainFeed");
 
     (await ReadCacheAsync()).Should().Be((null, null));
-    (await DbContext.DraftPartsReleases.CountAsync(r => r.DraftPartPublicId == "dp_release1", TestContext.Current.CancellationToken))
-      .Should().Be(1);
+    (
+      await DbContext.DraftPartsReleases.CountAsync(
+        r => r.DraftPartPublicId == "dp_release1",
+        TestContext.Current.CancellationToken
+      )
+    )
+      .Should()
+      .Be(1);
   }
 
   [Fact]

@@ -4,4 +4,3 @@ internal sealed record CreateHostCommand : ICommand<string>
 {
   public required string PersonPublicId { get; init; }
 }
-

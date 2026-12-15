@@ -12,5 +12,5 @@ internal sealed record ApplySubDraftVetoRequest
   public int PlayOrder { get; init; } = default!;
 
   public required string IssuerPublicId { get; init; }
-  public required int IssuerKind  { get; init; }
+  public required int IssuerKind { get; init; }
 }

@@ -1,18 +1,19 @@
 ﻿namespace ScreenDrafts.Modules.Communications.Features.Email;
 
-internal sealed class UserRegisteredIntegrationEventConsumer(IDbConnectionFactory dbConnectionFactory)
-  : IntegrationEventHandler<UserRegisteredIntegrationEvent>
+internal sealed class UserRegisteredIntegrationEventConsumer(
+  IDbConnectionFactory dbConnectionFactory
+) : IntegrationEventHandler<UserRegisteredIntegrationEvent>
 {
   private readonly IDbConnectionFactory _dbConnectionFactory = dbConnectionFactory;
 
   public override async Task Handle(
     UserRegisteredIntegrationEvent integrationEvent,
-    CancellationToken cancellationToken = default)
+    CancellationToken cancellationToken = default
+  )
   {
     await using var connection = await _dbConnectionFactory.OpenConnectionAsync(cancellationToken);
 
-    const string sql =
-      """
+    const string sql = """
       INSERT INTO communications.user_emails (user_id, email_address, full_name)
       VALUES (@UserId, @Email, @FullName)
       ON CONFLICT (user_id) DO UPDATE
@@ -27,9 +28,10 @@ internal sealed class UserRegisteredIntegrationEventConsumer(IDbConnectionFactor
         {
           integrationEvent.UserId,
           integrationEvent.Email,
-          FullName = $"{integrationEvent.FirstName} {integrationEvent.LastName}"
+          FullName = $"{integrationEvent.FirstName} {integrationEvent.LastName}",
         },
-        cancellationToken: cancellationToken));
-
+        cancellationToken: cancellationToken
+      )
+    );
   }
 }

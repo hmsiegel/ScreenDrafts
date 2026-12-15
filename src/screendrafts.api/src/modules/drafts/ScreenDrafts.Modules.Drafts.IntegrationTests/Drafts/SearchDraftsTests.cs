@@ -18,7 +18,10 @@ public sealed class SearchDraftsTests(DraftsIntegrationTestWebAppFactory factory
   public async Task SearchDrafts_WithNoDrafts_ShouldReturnEmptyAsync()
   {
     // Act
-    var result = await Sender.Send(new SearchDraftsQuery { Page = 1, PageSize = 10 }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new SearchDraftsQuery { Page = 1, PageSize = 10 },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -39,7 +42,10 @@ public sealed class SearchDraftsTests(DraftsIntegrationTestWebAppFactory factory
     await CreateDraftAsync();
 
     // Act
-    var result = await Sender.Send(new SearchDraftsQuery { Page = 1, PageSize = 10 }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new SearchDraftsQuery { Page = 1, PageSize = 10 },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -60,7 +66,10 @@ public sealed class SearchDraftsTests(DraftsIntegrationTestWebAppFactory factory
     await CreateDraftAsync(title: "SomethingCompletelyDifferent");
 
     // Act
-    var result = await Sender.Send(new SearchDraftsQuery { Name = uniquePrefix }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new SearchDraftsQuery { Name = uniquePrefix },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -76,7 +85,10 @@ public sealed class SearchDraftsTests(DraftsIntegrationTestWebAppFactory factory
     await CreateDraftAsync(title: title);
 
     // Act
-    var result = await Sender.Send(new SearchDraftsQuery { Name = title.ToUpperInvariant() }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new SearchDraftsQuery { Name = title.ToUpperInvariant() },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -92,7 +104,10 @@ public sealed class SearchDraftsTests(DraftsIntegrationTestWebAppFactory factory
     await CreateDraftAsync(title: "Prefix_" + suffix);
 
     // Act
-    var result = await Sender.Send(new SearchDraftsQuery { Name = suffix }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new SearchDraftsQuery { Name = suffix },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -107,7 +122,10 @@ public sealed class SearchDraftsTests(DraftsIntegrationTestWebAppFactory factory
     await CreateDraftAsync();
 
     // Act
-    var result = await Sender.Send(new SearchDraftsQuery { Name = "zzz_no_match_" + Faker.Random.AlphaNumeric(12) }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new SearchDraftsQuery { Name = "zzz_no_match_" + Faker.Random.AlphaNumeric(12) },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -127,10 +145,16 @@ public sealed class SearchDraftsTests(DraftsIntegrationTestWebAppFactory factory
     var matchId = await CreateDraftAsync();
     await CreateDraftAsync(); // no campaign
 
-    await Sender.Send(new SetCampaignDraftCommand { DraftId = matchId, CampaignId = campaignId }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new SetCampaignDraftCommand { DraftId = matchId, CampaignId = campaignId },
+      TestContext.Current.CancellationToken
+    );
 
     // Act
-    var result = await Sender.Send(new SearchDraftsQuery { CampaignPublicId = campaignId }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new SearchDraftsQuery { CampaignPublicId = campaignId },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -147,7 +171,10 @@ public sealed class SearchDraftsTests(DraftsIntegrationTestWebAppFactory factory
     var unusedCampaignId = await CreateCampaignAsync();
 
     // Act
-    var result = await Sender.Send(new SearchDraftsQuery { CampaignPublicId = unusedCampaignId }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new SearchDraftsQuery { CampaignPublicId = unusedCampaignId },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -166,10 +193,16 @@ public sealed class SearchDraftsTests(DraftsIntegrationTestWebAppFactory factory
     var matchId = await CreateDraftAsync();
     await CreateDraftAsync(); // no category
 
-    await Sender.Send(new SetCategoriesDraftCommand { DraftId = matchId, CategoryIds = [categoryId] }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new SetCategoriesDraftCommand { DraftId = matchId, CategoryIds = [categoryId] },
+      TestContext.Current.CancellationToken
+    );
 
     // Act
-    var result = await Sender.Send(new SearchDraftsQuery { CategoryPublicId = categoryId }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new SearchDraftsQuery { CategoryPublicId = categoryId },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -185,7 +218,10 @@ public sealed class SearchDraftsTests(DraftsIntegrationTestWebAppFactory factory
     var unusedCategoryId = await CreateCategoryAsync();
 
     // Act
-    var result = await Sender.Send(new SearchDraftsQuery { CategoryPublicId = unusedCategoryId }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new SearchDraftsQuery { CategoryPublicId = unusedCategoryId },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -204,7 +240,10 @@ public sealed class SearchDraftsTests(DraftsIntegrationTestWebAppFactory factory
     await CreateDraftAsync(draftType: DraftType.MiniMega);
 
     // Act
-    var result = await Sender.Send(new SearchDraftsQuery { DraftType = DraftType.Standard.Value }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new SearchDraftsQuery { DraftType = DraftType.Standard.Value },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -226,7 +265,10 @@ public sealed class SearchDraftsTests(DraftsIntegrationTestWebAppFactory factory
     }
 
     // Act
-    var result = await Sender.Send(new SearchDraftsQuery { Page = 2, PageSize = 2 }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new SearchDraftsQuery { Page = 2, PageSize = 2 },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -245,7 +287,10 @@ public sealed class SearchDraftsTests(DraftsIntegrationTestWebAppFactory factory
     await CreateDraftAsync();
 
     // Act
-    var result = await Sender.Send(new SearchDraftsQuery { Page = 1, PageSize = 1000 }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new SearchDraftsQuery { Page = 1, PageSize = 1000 },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -263,10 +308,16 @@ public sealed class SearchDraftsTests(DraftsIntegrationTestWebAppFactory factory
     const string title = "Shape Test Draft";
     var draftId = await CreateDraftAsync(title: title);
     var campaignId = await CreateCampaignAsync();
-    await Sender.Send(new SetCampaignDraftCommand { DraftId = draftId, CampaignId = campaignId }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new SetCampaignDraftCommand { DraftId = draftId, CampaignId = campaignId },
+      TestContext.Current.CancellationToken
+    );
 
     // Act
-    var result = await Sender.Send(new SearchDraftsQuery { Name = title }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new SearchDraftsQuery { Name = title },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -288,7 +339,10 @@ public sealed class SearchDraftsTests(DraftsIntegrationTestWebAppFactory factory
     await CreateDraftAsync(title: title);
 
     // Act
-    var result = await Sender.Send(new SearchDraftsQuery { Name = title }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new SearchDraftsQuery { Name = title },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -311,7 +365,10 @@ public sealed class SearchDraftsTests(DraftsIntegrationTestWebAppFactory factory
     await CreateDraftAsync(title: prefix + "B");
 
     // Act
-    var result = await Sender.Send(new SearchDraftsQuery { Name = prefix }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new SearchDraftsQuery { Name = prefix },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -328,47 +385,59 @@ public sealed class SearchDraftsTests(DraftsIntegrationTestWebAppFactory factory
   private async Task<string> CreateDraftAsync(string? title = null, DraftType? draftType = null)
   {
     var seriesId = await CreateSeriesAsync();
-    var result = await Sender.Send(new CreateDraftCommand
-    {
-      Title = title ?? Faker.Company.CompanyName() + Faker.Random.AlphaNumeric(6),
-      DraftType = (draftType ?? DraftType.Standard).Value,
-      SeriesId = seriesId
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateDraftCommand
+      {
+        Title = title ?? Faker.Company.CompanyName() + Faker.Random.AlphaNumeric(6),
+        DraftType = (draftType ?? DraftType.Standard).Value,
+        SeriesId = seriesId,
+      },
+      TestContext.Current.CancellationToken
+    );
     return result.Value;
   }
 
   private async Task<string> CreateSeriesAsync()
   {
-    var result = await Sender.Send(new CreateSeriesCommand
-    {
-      Name = Faker.Company.CompanyName() + Faker.Random.AlphaNumeric(6),
-      Kind = SeriesKind.Regular.Value,
-      CanonicalPolicy = CanonicalPolicy.Always.Value,
-      ContinuityScope = ContinuityScope.None.Value,
-      ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
-      AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.Standard.Value
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateSeriesCommand
+      {
+        Name = Faker.Company.CompanyName() + Faker.Random.AlphaNumeric(6),
+        Kind = SeriesKind.Regular.Value,
+        CanonicalPolicy = CanonicalPolicy.Always.Value,
+        ContinuityScope = ContinuityScope.None.Value,
+        ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
+        AllowedDraftTypes = (int)DraftTypeMask.All,
+        DefaultDraftType = DraftType.Standard.Value,
+      },
+      TestContext.Current.CancellationToken
+    );
     return result.Value;
   }
 
   private async Task<string> CreateCampaignAsync()
   {
-    var result = await Sender.Send(new CreateCampaignCommand
-    {
-      Name = Faker.Commerce.Department() + Faker.Random.AlphaNumeric(6),
-      Slug = Faker.Internet.DomainWord() + Faker.Random.AlphaNumeric(6)
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateCampaignCommand
+      {
+        Name = Faker.Commerce.Department() + Faker.Random.AlphaNumeric(6),
+        Slug = Faker.Internet.DomainWord() + Faker.Random.AlphaNumeric(6),
+      },
+      TestContext.Current.CancellationToken
+    );
     return result.Value;
   }
 
   private async Task<string> CreateCategoryAsync()
   {
-    var result = await Sender.Send(new CreateCategoryCommand
-    {
-      Name = Faker.Commerce.Categories(1)[0] + Faker.Random.AlphaNumeric(8),
-      Description = Faker.Lorem.Sentence()
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateCategoryCommand
+      {
+        Name = Faker.Commerce.Categories(1)[0] + Faker.Random.AlphaNumeric(8),
+        Description = Faker.Lorem.Sentence(),
+      },
+      TestContext.Current.CancellationToken
+    );
     return result.Value;
   }
 }

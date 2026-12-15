@@ -4,14 +4,15 @@ internal sealed class Endpoint(IZoomWebhookSignatureVerifier signatureVerifier)
   : ScreenDraftsEndpointWithoutRequest
 {
   private readonly IZoomWebhookSignatureVerifier _signatureVerifier = signatureVerifier;
+
   public override void Configure()
   {
     Post(ZoomRoutes.Webhook);
     Description(x =>
     {
       x.WithTags(IntegrationsOpenApi.Tags.Zoom)
-      .WithName(IntegrationsOpenApi.Names.Zoom_Webhook)
-      .Produces(StatusCodes.Status200OK);
+        .WithName(IntegrationsOpenApi.Names.Zoom_Webhook)
+        .Produces(StatusCodes.Status200OK);
     });
     AllowAnonymous();
   }
@@ -20,15 +21,13 @@ internal sealed class Endpoint(IZoomWebhookSignatureVerifier signatureVerifier)
   {
     HttpContext.Request.EnableBuffering();
 
-    using var reader = new StreamReader(
-      HttpContext.Request.Body,
-      Encoding.UTF8,
-      leaveOpen: true);
+    using var reader = new StreamReader(HttpContext.Request.Body, Encoding.UTF8, leaveOpen: true);
 
     var rawBody = await reader.ReadToEndAsync(ct);
     HttpContext.Request.Body.Position = 0;
 
-    var timestamp = HttpContext.Request.Headers["x-zm-request-timestamp"].FirstOrDefault() ?? string.Empty;
+    var timestamp = HttpContext.Request.Headers["x-zm-request-timestamp"].FirstOrDefault()
+      ?? string.Empty;
     var signature = HttpContext.Request.Headers["x-zm-signature"].FirstOrDefault() ?? string.Empty;
 
     if (!_signatureVerifier.IsValid(timestamp, signature, rawBody))
@@ -39,7 +38,8 @@ internal sealed class Endpoint(IZoomWebhookSignatureVerifier signatureVerifier)
 
     var payload = JsonSerializer.Deserialize<ZoomWebhookPayload>(
       rawBody,
-      ZoomJsonOptions.ZoomDefault);
+      ZoomJsonOptions.ZoomDefault
+    );
 
     if (payload is null)
     {
@@ -60,7 +60,6 @@ internal sealed class Endpoint(IZoomWebhookSignatureVerifier signatureVerifier)
     }
 
     await Send.NoContentAsync(ct);
-
   }
 
   private async Task HandleRecordingCompletedAsync(ZoomWebhookPayload payload, CancellationToken ct)
@@ -82,7 +81,8 @@ internal sealed class Endpoint(IZoomWebhookSignatureVerifier signatureVerifier)
         downloadUrl: f.DownloadUrl,
         recordingStart: DateTimeOffset.Parse(f.RecordingStart, CultureInfo.InvariantCulture),
         recordingEnd: DateTimeOffset.Parse(f.RecordingEnd, CultureInfo.InvariantCulture),
-        fileSizeBytes: f.FileSize))
+        fileSizeBytes: f.FileSize
+      ))
       .ToList();
 
     var command = new ProcessZoomRecordingCommand
@@ -91,7 +91,7 @@ internal sealed class Endpoint(IZoomWebhookSignatureVerifier signatureVerifier)
       MeetingTopic = obj.Topic,
       MeetingStartTime = obj.StartTime,
       MeetingDurationMinutes = obj.Duration,
-      RecordingFiles = recordingFile
+      RecordingFiles = recordingFile,
     };
 
     var result = await Sender.Send(command, ct);
@@ -108,7 +108,8 @@ internal sealed class Endpoint(IZoomWebhookSignatureVerifier signatureVerifier)
   {
     var challengePayload = JsonSerializer.Deserialize<ZoomUrlValidationPayload>(
       rawBody,
-      ZoomJsonOptions.ZoomDefault);
+      ZoomJsonOptions.ZoomDefault
+    );
 
     if (challengePayload?.Payload?.PlainToken is null)
     {
@@ -124,16 +125,14 @@ internal sealed class Endpoint(IZoomWebhookSignatureVerifier signatureVerifier)
     var hashBytes = hmac.ComputeHash(tokenBytes);
     var encryptedToken = Convert.ToBase64String(hashBytes).ToLowerInvariant();
 
-    await Send.OkAsync(new ZoomUrlValidationResponse
-    {
-      PlainToken = plainToken,
-      EncryptedToken = encryptedToken
-    }, ct);
+    await Send.OkAsync(
+      new ZoomUrlValidationResponse { PlainToken = plainToken, EncryptedToken = encryptedToken },
+      ct
+    );
   }
 
   internal static class ZoomJsonOptions
   {
-
     public static readonly JsonSerializerOptions ZoomDefault = new()
     {
       PropertyNameCaseInsensitive = true,
@@ -144,6 +143,6 @@ internal sealed class Endpoint(IZoomWebhookSignatureVerifier signatureVerifier)
 
 internal sealed class ZoomUrlValidationResponse
 {
-  public required string PlainToken { get; set; } 
+  public required string PlainToken { get; set; }
   public required string EncryptedToken { get; set; }
 }

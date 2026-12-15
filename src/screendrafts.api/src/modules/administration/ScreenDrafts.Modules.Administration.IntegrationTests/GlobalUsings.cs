@@ -1,15 +1,10 @@
 ﻿global using System.Collections.Generic;
-
 global using Bogus;
-
 global using Dapper;
-
 global using FluentAssertions;
-
 global using Microsoft.AspNetCore.Hosting;
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.Extensions.DependencyInjection;
-
 global using ScreenDrafts.Common.Application.Data;
 global using ScreenDrafts.Common.IntegrationTests.Abstractions;
 global using ScreenDrafts.Modules.Administration.Domian;
@@ -25,7 +20,5 @@ global using ScreenDrafts.Modules.Administration.Features.Users.RemoveRoleFromUs
 global using ScreenDrafts.Modules.Administration.Features.Users.SendPasswordReset;
 global using ScreenDrafts.Modules.Administration.Infrastructure.Database;
 global using ScreenDrafts.Modules.Administration.IntegrationTests.Abstractions;
-
 global using Testcontainers.Keycloak;
-
 global using Xunit;

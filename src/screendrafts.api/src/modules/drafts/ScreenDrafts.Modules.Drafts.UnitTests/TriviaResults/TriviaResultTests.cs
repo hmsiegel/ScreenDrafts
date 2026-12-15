@@ -98,12 +98,15 @@ public class TriviaResultTests : BaseTest
     var publicId = Faker.Random.AlphaNumeric(10);
     var draftPublicId = Faker.Random.AlphaNumeric(10);
 
-    return DraftPart.Create(
-      draftId: draftId,
-      draftPublicId: draftPublicId,
-      partIndex: partIndex,
-      gameplay: gameplay,
-      publicId: publicId).Value;
+    return DraftPart
+      .Create(
+        draftId: draftId,
+        draftPublicId: draftPublicId,
+        partIndex: partIndex,
+        gameplay: gameplay,
+        publicId: publicId
+      )
+      .Value;
   }
 
   private static DraftPartGamePlaySnapshot CreateGameplaySnapshot()
@@ -113,21 +116,25 @@ public class TriviaResultTests : BaseTest
       minPosition: 1,
       maxPosition: 7,
       draftType: DraftType.Standard,
-      seriesId: series.Id);
+      seriesId: series.Id
+    );
 
     return result.Value;
   }
 
   private static Series CreateSeries()
   {
-    return Series.Create(
-      name: Faker.Lorem.Word(),
-      publicId: Faker.Random.AlphaNumeric(10),
-      canonicalPolicy: CanonicalPolicy.Always,
-      continuityScope: ContinuityScope.Global,
-      continuityDateRule: ContinuityDateRule.AnyChannelFirstRelease,
-      kind: SeriesKind.Regular,
-      defaultDraftType: DraftType.Standard,
-      allowedDraftTypes: DraftTypeMask.All).Value;
+    return Series
+      .Create(
+        name: Faker.Lorem.Word(),
+        publicId: Faker.Random.AlphaNumeric(10),
+        canonicalPolicy: CanonicalPolicy.Always,
+        continuityScope: ContinuityScope.Global,
+        continuityDateRule: ContinuityDateRule.AnyChannelFirstRelease,
+        kind: SeriesKind.Regular,
+        defaultDraftType: DraftType.Standard,
+        allowedDraftTypes: DraftTypeMask.All
+      )
+      .Value;
   }
 }

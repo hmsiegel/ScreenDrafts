@@ -102,8 +102,8 @@ internal sealed class GetActiveSpotlightQueryHandler(
       {
         Position = r.Position,
         MediaPublicId = r.MediaPublicId,
-        MediaTitle =
-          titleMap.GetValueOrDefault(r.MediaPublicId, r.MediaPublicId) ?? "Unknown Title",
+        MediaTitle = titleMap.GetValueOrDefault(r.MediaPublicId, r.MediaPublicId)
+          ?? "Unknown Title",
       })
       .ToList()
       .AsReadOnly();

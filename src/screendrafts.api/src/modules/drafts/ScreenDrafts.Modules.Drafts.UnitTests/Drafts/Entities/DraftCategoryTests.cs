@@ -112,11 +112,12 @@ public class DraftCategoryTests : DraftsBaseTest
     draftCategory1.DraftId.Should().Be(draft.Id);
     draftCategory2.DraftId.Should().Be(draft.Id);
     draftCategory3.DraftId.Should().Be(draft.Id);
-    
-    var categoryIds = new[] { 
-      draftCategory1.CategoryId, 
-      draftCategory2.CategoryId, 
-      draftCategory3.CategoryId 
+
+    var categoryIds = new[]
+    {
+      draftCategory1.CategoryId,
+      draftCategory2.CategoryId,
+      draftCategory3.CategoryId,
     };
     categoryIds.Should().OnlyHaveUniqueItems();
   }

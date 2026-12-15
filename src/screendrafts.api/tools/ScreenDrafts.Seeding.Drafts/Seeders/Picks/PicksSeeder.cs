@@ -3,15 +3,15 @@
 internal sealed class PicksSeeder(
   ILogger<PicksSeeder> logger,
   DraftsDbContext dbContext,
-  ICsvFileService csvFileService) : DraftBaseSeeder(
-    dbContext, logger, csvFileService), ICustomSeeder
+  ICsvFileService csvFileService
+) : DraftBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
 {
   public int Order => 12;
 
   public string Name => "picks";
 
-  public async Task InitializeAsync(CancellationToken cancellationToken = default)
-    => await SeedDraftPicksAsync(cancellationToken);
+  public async Task InitializeAsync(CancellationToken cancellationToken = default) =>
+    await SeedDraftPicksAsync(cancellationToken);
 
   private async Task SeedDraftPicksAsync(CancellationToken cancellationToken)
   {
@@ -19,45 +19,40 @@ internal sealed class PicksSeeder(
 
     var csvPicks = ReadCsv<DraftPickCsvModel>(
       new SeedFile(FileNames.DraftPicksSeeder, SeedFileType.Csv),
-      TableName);
+      TableName
+    );
 
     if (csvPicks.Count == 0)
     {
       return;
     }
 
-    var exisitingPickKeys = await _dbContext.Picks
-        .Select(p => new { p.DraftPartId, p.PlayOrder })
-        .ToListAsync(cancellationToken);
+    var exisitingPickKeys = await _dbContext
+      .Picks.Select(p => new { p.DraftPartId, p.PlayOrder })
+      .ToListAsync(cancellationToken);
 
-    var existingSet = exisitingPickKeys
-        .Select(p =>
-          (p.DraftPartId.Value, p.PlayOrder))
-        .ToHashSet();
+    var existingSet = exisitingPickKeys.Select(p => (p.DraftPartId.Value, p.PlayOrder)).ToHashSet();
 
-    var partIds = csvPicks.Select(r => DraftPartId.Create(r.DraftPartId))
-      .Distinct()
-      .ToList();
+    var partIds = csvPicks.Select(r => DraftPartId.Create(r.DraftPartId)).Distinct().ToList();
 
-    var movieIds = csvPicks.Select(x => x.MovieId)
-      .Distinct()
-      .ToList();
+    var movieIds = csvPicks.Select(x => x.MovieId).Distinct().ToList();
 
-    var parts = await _dbContext.DraftParts
-      .Where(dp => partIds.Contains(dp.Id))
+    var parts = await _dbContext
+      .DraftParts.Where(dp => partIds.Contains(dp.Id))
       .ToDictionaryAsync(dp => dp.Id.Value, cancellationToken);
 
-    var movies = await _dbContext.Movies
-      .Where(m => movieIds.Contains(m.Id))
+    var movies = await _dbContext
+      .Movies.Where(m => movieIds.Contains(m.Id))
       .ToDictionaryAsync(m => m.Id, cancellationToken);
 
-    var participantsForParts = await _dbContext.DraftPartParticipants
-      .Where(p => partIds.Contains(p.DraftPartId))
+    var participantsForParts = await _dbContext
+      .DraftPartParticipants.Where(p => partIds.Contains(p.DraftPartId))
       .ToListAsync(cancellationToken);
 
     var participantLookup = participantsForParts.ToDictionary(
       p => (p.DraftPartId.Value, p.ParticipantId.Value, (int)p.ParticipantId.Kind),
-      p => p);
+      p => p
+    );
 
     var newPicks = new List<Pick>();
 
@@ -72,13 +67,23 @@ internal sealed class PicksSeeder(
 
       if (!parts.TryGetValue(record.DraftPartId, out var draftPart))
       {
-        DatabaseSeedingLoggingMessages.RecordMissing(_logger, nameof(DraftPart), TableName, $"Id: {record.DraftPartId}");
+        DatabaseSeedingLoggingMessages.RecordMissing(
+          _logger,
+          nameof(DraftPart),
+          TableName,
+          $"Id: {record.DraftPartId}"
+        );
         continue;
       }
 
       if (!movies.TryGetValue(record.MovieId, out var movie))
       {
-        DatabaseSeedingLoggingMessages.RecordMissing(_logger, nameof(Movie), TableName, $"Id: {record.MovieId}");
+        DatabaseSeedingLoggingMessages.RecordMissing(
+          _logger,
+          nameof(Movie),
+          TableName,
+          $"Id: {record.MovieId}"
+        );
         continue;
       }
 
@@ -95,11 +100,15 @@ internal sealed class PicksSeeder(
           _logger,
           nameof(DraftPartParticipant),
           TableName,
-          $"DraftPartId: {record.DraftPartId}, ParticipantIdValue: {record.PlayedByParticipantIdValue}, Kind: {kindValue}");
+          $"DraftPartId: {record.DraftPartId}, ParticipantIdValue: {record.PlayedByParticipantIdValue}, Kind: {kindValue}"
+        );
         continue;
       }
 
-      var deterministicPickGuid = DeterministicIds.PickIdFromDraftPart(record.DraftPartId, record.PlayOrder);
+      var deterministicPickGuid = DeterministicIds.PickIdFromDraftPart(
+        record.DraftPartId,
+        record.PlayOrder
+      );
       var pickId = PickId.Create(deterministicPickGuid);
 
       var pickResult = Pick.SeedCreate(
@@ -109,7 +118,8 @@ internal sealed class PicksSeeder(
         playedByParticipant: playedByParticipant,
         playOrder: record.PlayOrder,
         movieVersionName: record.MovieVersionName,
-        id: pickId);
+        id: pickId
+      );
 
       if (pickResult.IsFailure)
       {
@@ -117,7 +127,8 @@ internal sealed class PicksSeeder(
           _logger,
           nameof(Pick),
           TableName,
-          $"Position: {record.Position}, MovieId: {record.MovieId}, DraftPartId: {record.DraftPartId}, PlayedByParticipantIdValue: {record.PlayedByParticipantIdValue}, PlayedByParticipantKindValue: {kindValue}, PlayOrder: {record.PlayOrder}, Error: {pickResult.Errors[0].Description}");
+          $"Position: {record.Position}, MovieId: {record.MovieId}, DraftPartId: {record.DraftPartId}, PlayedByParticipantIdValue: {record.PlayedByParticipantIdValue}, PlayedByParticipantKindValue: {kindValue}, PlayOrder: {record.PlayOrder}, Error: {pickResult.Errors[0].Description}"
+        );
         continue;
       }
 

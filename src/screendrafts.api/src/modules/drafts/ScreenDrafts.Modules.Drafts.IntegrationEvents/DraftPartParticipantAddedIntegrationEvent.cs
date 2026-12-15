@@ -7,8 +7,8 @@ public sealed class DraftPartParticipantAddedIntegrationEvent(
   string draftName,
   IReadOnlyList<string> coParticipantNames,
   ParticipantAddedNotificationKind kind,
-  string newParticipantName)
-  : IntegrationEvent(id, occurredOnUtc)
+  string newParticipantName
+) : IntegrationEvent(id, occurredOnUtc)
 {
   public Guid RecipientUserId { get; set; } = recipientUserId;
   public string DraftName { get; set; } = draftName;

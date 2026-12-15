@@ -35,8 +35,10 @@ public sealed class InMemoryInvitationRepository : IInvitationRepository
   public Task<bool> ExistsAsync(InvitationId id, CancellationToken cancellationToken) =>
     Task.FromResult(_store.Any(i => i.Id == id));
 
-  public Task<Invitation?> GetByPublicIdAsync(string publicId, CancellationToken cancellationToken) =>
-    Task.FromResult(_store.FirstOrDefault(i => i.PublicId == publicId));
+  public Task<Invitation?> GetByPublicIdAsync(
+    string publicId,
+    CancellationToken cancellationToken
+  ) => Task.FromResult(_store.FirstOrDefault(i => i.PublicId == publicId));
 
   public Task<List<Invitation>> GetAllAsync(CancellationToken cancellationToken) =>
     Task.FromResult(_store.ToList());
@@ -50,14 +52,16 @@ public sealed class InMemoryInvitationRepository : IInvitationRepository
       _store.FirstOrDefault(i => i.DraftId.Value == draftId && i.Email == normalizedEmail)
     );
 
-  public Task<int> CountForDraftAsync(Guid draftId, CancellationToken cancellationToken = default) =>
-    Task.FromResult(_store.Count(i => i.DraftId.Value == draftId));
+  public Task<int> CountForDraftAsync(
+    Guid draftId,
+    CancellationToken cancellationToken = default
+  ) => Task.FromResult(_store.Count(i => i.DraftId.Value == draftId));
 
   public Task<IReadOnlyList<Invitation>> GetPendingByEmailAsync(
     string normalizedEmail,
     CancellationToken cancellationToken = default
   ) =>
-    Task.FromResult<IReadOnlyList<Invitation>>(
-      [.. _store.Where(i => i.Email == normalizedEmail && i.IsPending)]
-    );
+    Task.FromResult<IReadOnlyList<Invitation>>([
+      .. _store.Where(i => i.Email == normalizedEmail && i.IsPending),
+    ]);
 }

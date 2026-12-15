@@ -10,9 +10,7 @@ internal static class InvitationTestData
   public static string NewUserPublicId() => $"u_{Suffix()}";
 
   public static Draft CreateDraft(Guid? ownerUserId = null, string title = "Friday Night Draft") =>
-    Draft
-      .Create($"gd_{Suffix()}", ownerUserId ?? Guid.NewGuid(), title, DraftType.Standard)
-      .Value;
+    Draft.Create($"gd_{Suffix()}", ownerUserId ?? Guid.NewGuid(), title, DraftType.Standard).Value;
 
   /// <summary>A Standard draft with two participants and a full board that has been started.</summary>
   public static Draft CreateStartedDraft(Guid? ownerUserId = null)
@@ -21,7 +19,9 @@ internal static class InvitationTestData
     var owner = draft
       .AddParticipant(Participant.From(DrafterId.CreateUnique()), isOwner: true)
       .Value;
-    var other = draft.AddParticipant(Participant.From(DrafterId.CreateUnique()), isOwner: false).Value;
+    var other = draft
+      .AddParticipant(Participant.From(DrafterId.CreateUnique()), isOwner: false)
+      .Value;
 
     draft.UseFixedBoardLayout(_ => $"p_{Suffix()}").IsSuccess.Should().BeTrue();
 

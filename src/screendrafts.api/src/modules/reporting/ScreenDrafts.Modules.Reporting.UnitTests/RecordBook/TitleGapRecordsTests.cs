@@ -27,7 +27,12 @@ public sealed class TitleGapRecordsTests
   [InlineData("first-grand-slam", 19, "Heat", 19, "Heat")]
   [InlineData("hat-trick-grand-slam", 14, "Heat", 14, "Heat")]
   public void Build_ShouldRankShortestAndLongestGap(
-    string gap, int shortest, string shortestTitle, int longest, string longestTitle)
+    string gap,
+    int shortest,
+    string shortestTitle,
+    int longest,
+    string longestTitle
+  )
   {
     var section = TitleRecordsCalculator.Build([], _rows);
 
@@ -43,7 +48,10 @@ public sealed class TitleGapRecordsTests
   [Fact]
   public void Build_ShouldOmitGapRecords_WhenNoTitleReachedTheLaterAppearance()
   {
-    var section = TitleRecordsCalculator.Build([], _rows.Where(r => r.MediaTitle == "Jaws").ToList());
+    var section = TitleRecordsCalculator.Build(
+      [],
+      _rows.Where(r => r.MediaTitle == "Jaws").ToList()
+    );
 
     Find(section, "title.gap.join-mof.shortest").Should().NotBeNull();
     Find(section, "title.gap.mof-hat-trick.shortest").Should().BeNull();
@@ -95,6 +103,9 @@ public sealed class TitleGapRecordsTests
   [Fact]
   public void Build_ShouldThrow_WhenAppearancesAreNull()
   {
-    FluentActions.Invoking(() => TitleRecordsCalculator.Build([], null!)).Should().Throw<ArgumentNullException>();
+    FluentActions
+      .Invoking(() => TitleRecordsCalculator.Build([], null!))
+      .Should()
+      .Throw<ArgumentNullException>();
   }
 }

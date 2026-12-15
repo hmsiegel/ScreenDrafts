@@ -1,19 +1,29 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Features.DrafterTeams.RemoveDrafterFromTeam;
 
-internal sealed class RemoveDrafterFromTeamCommandHandler : ICommandHandler<RemoveDrafterFromTeamCommand>
+internal sealed class RemoveDrafterFromTeamCommandHandler
+  : ICommandHandler<RemoveDrafterFromTeamCommand>
 {
   private readonly IDrafterTeamRepository _drafterTeamRepository;
   private readonly IDrafterRepository _drafterRepository;
 
-  public RemoveDrafterFromTeamCommandHandler(IDrafterTeamRepository drafterTeamRepository, IDrafterRepository drafterRepository)
+  public RemoveDrafterFromTeamCommandHandler(
+    IDrafterTeamRepository drafterTeamRepository,
+    IDrafterRepository drafterRepository
+  )
   {
     _drafterTeamRepository = drafterTeamRepository;
     _drafterRepository = drafterRepository;
   }
 
-  public async Task<Result> Handle(RemoveDrafterFromTeamCommand request, CancellationToken cancellationToken)
+  public async Task<Result> Handle(
+    RemoveDrafterFromTeamCommand request,
+    CancellationToken cancellationToken
+  )
   {
-    var team = await _drafterTeamRepository.GetByPublicIdAsync(request.DrafterTeamId, cancellationToken);
+    var team = await _drafterTeamRepository.GetByPublicIdAsync(
+      request.DrafterTeamId,
+      cancellationToken
+    );
 
     if (team is null)
     {

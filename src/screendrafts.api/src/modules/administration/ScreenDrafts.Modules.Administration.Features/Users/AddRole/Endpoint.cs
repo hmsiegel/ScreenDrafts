@@ -19,10 +19,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<AddRoleRequest>
 
   public override async Task HandleAsync(AddRoleRequest req, CancellationToken ct)
   {
-    var command = new AddRoleCommand
-    {
-      Name = req.Name
-    };
+    var command = new AddRoleCommand { Name = req.Name };
 
     var result = await Sender.Send(command, ct);
 

@@ -3,5 +3,5 @@
 public enum DraftPartMovieVersionPolicyType
 {
   None = 0,
-  PerMovieRequired = 1
+  PerMovieRequired = 1,
 }

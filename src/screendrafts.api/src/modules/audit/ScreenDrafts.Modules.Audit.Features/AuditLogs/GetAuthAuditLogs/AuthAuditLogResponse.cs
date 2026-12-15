@@ -10,4 +10,3 @@ internal sealed record AuthAuditLogResponse
   public string? IpAddress { get; init; }
   public string? Details { get; init; }
 }
-

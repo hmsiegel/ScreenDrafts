@@ -4,21 +4,20 @@ internal static class DeterministicIds
 {
   private static readonly Guid _namespaceGuid = Guid.Parse("2c1d7d0b-7c7a-4c34-8b2b-8c1d2ff0b2b1");
 
-  public static Guid GameBoardIdFromDraftPartId(Guid draftPartId, int partIndex = 1)
-    => CreateUuidV5(_namespaceGuid, $"gameboard:{draftPartId:D}:slot:{partIndex}");
+  public static Guid GameBoardIdFromDraftPartId(Guid draftPartId, int partIndex = 1) =>
+    CreateUuidV5(_namespaceGuid, $"gameboard:{draftPartId:D}:slot:{partIndex}");
 
-  public static Guid PickIdFromDraftPart(Guid draftPartId, int playOrder)
-    => CreateUuidV5(_namespaceGuid, $"pick:{draftPartId:D}:playorder:{playOrder}");
+  public static Guid PickIdFromDraftPart(Guid draftPartId, int playOrder) =>
+    CreateUuidV5(_namespaceGuid, $"pick:{draftPartId:D}:playorder:{playOrder}");
 
-  public static Guid VetoIdFrom(Guid targetPickId, Guid issuedByParticipantId)
-    => CreateUuidV5(_namespaceGuid, $"veto:pick:{targetPickId:D}:by:{issuedByParticipantId:D}");
+  public static Guid VetoIdFrom(Guid targetPickId, Guid issuedByParticipantId) =>
+    CreateUuidV5(_namespaceGuid, $"veto:pick:{targetPickId:D}:by:{issuedByParticipantId:D}");
 
-  public static Guid VetoOverridesFrom(Guid vetoId)
-    => CreateUuidV5(_namespaceGuid, $"veto_override:veto:{vetoId:D}");
+  public static Guid VetoOverridesFrom(Guid vetoId) =>
+    CreateUuidV5(_namespaceGuid, $"veto_override:veto:{vetoId:D}");
 
-  public static Guid CommissionerOverrideIdFrom(Guid pickId)
-    => CreateUuidV5(_namespaceGuid, $"commissioner_override:pick:{pickId:D}");
-
+  public static Guid CommissionerOverrideIdFrom(Guid pickId) =>
+    CreateUuidV5(_namespaceGuid, $"commissioner_override:pick:{pickId:D}");
 
   private static Guid CreateUuidV5(Guid namespaceId, string name)
   {

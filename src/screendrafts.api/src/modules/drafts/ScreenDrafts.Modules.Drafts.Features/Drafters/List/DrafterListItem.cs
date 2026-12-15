@@ -1,5 +1,4 @@
-﻿
-namespace ScreenDrafts.Modules.Drafts.Features.Drafters.List;
+﻿namespace ScreenDrafts.Modules.Drafts.Features.Drafters.List;
 
 internal sealed record DrafterListItem
 {

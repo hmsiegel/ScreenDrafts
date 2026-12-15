@@ -21,10 +21,11 @@ public sealed class EmailTemplatesGuestDraftInviteTests
   [Fact]
   public void GuestDraftInvite_ShouldPutTheRegisterLinkInTheHrefWithAmpersandsEncoded()
   {
-    var html = Render(registerLink: "https://screendrafts.test/register?name=Mary%20Jane&email=m%40x.com");
+    var html = Render(
+      registerLink: "https://screendrafts.test/register?name=Mary%20Jane&email=m%40x.com"
+    );
 
-    html
-      .Should()
+    html.Should()
       .Contain("href=\"https://screendrafts.test/register?name=Mary%20Jane&amp;email=m%40x.com\"");
     html.Should().NotContain("name=Mary%20Jane&email=");
   }

@@ -6,4 +6,3 @@ public sealed class RolloverVetoUsedDomainEvent(Guid rolloverVetoId, Guid toDraf
 
   public Guid ToDraftId { get; init; } = toDraftId;
 }
-

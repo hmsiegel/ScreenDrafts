@@ -10,4 +10,3 @@ internal sealed class Validator : AbstractValidator<DeleteCategoryCommand>
       .WithMessage("PublicId is required.");
   }
 }
-

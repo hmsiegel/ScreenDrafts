@@ -2,12 +2,17 @@
 
 public sealed class ParticipantResolver(
   IDrafterRepository repository,
-  IDrafterTeamRepository drafterTeamRepository)
+  IDrafterTeamRepository drafterTeamRepository
+)
 {
   private readonly IDrafterRepository _drafterRepository = repository;
   private readonly IDrafterTeamRepository _drafterTeamRepository = drafterTeamRepository;
 
-  public async Task<Result<Participant>> ResolveAsync(string? participantPublicId, ParticipantKind participantKind, CancellationToken ct)
+  public async Task<Result<Participant>> ResolveAsync(
+    string? participantPublicId,
+    ParticipantKind participantKind,
+    CancellationToken ct
+  )
   {
     if (participantKind == ParticipantKind.Community)
     {
@@ -29,7 +34,6 @@ public sealed class ParticipantResolver(
       }
 
       return Participant.From(drafter.Id);
-
     }
     if (participantKind == ParticipantKind.Team)
     {
@@ -40,11 +44,15 @@ public sealed class ParticipantResolver(
       }
       return Participant.From(drafterTeam.Id);
     }
-    
+
     return Result.Failure<Participant>(DraftPartErrors.InvalidParticipantKind);
   }
 
-  public async Task<Participant?> ResolveByParticpantIdAsync(Guid participantId, ParticipantKind participantKind, CancellationToken cancellationToken)
+  public async Task<Participant?> ResolveByParticpantIdAsync(
+    Guid participantId,
+    ParticipantKind participantKind,
+    CancellationToken cancellationToken
+  )
   {
     if (participantKind == ParticipantKind.Community)
     {
@@ -53,7 +61,10 @@ public sealed class ParticipantResolver(
 
     if (participantKind == ParticipantKind.Drafter)
     {
-      var drafter = await _drafterRepository.GetByIdAsync(DrafterId.Create(participantId), cancellationToken);
+      var drafter = await _drafterRepository.GetByIdAsync(
+        DrafterId.Create(participantId),
+        cancellationToken
+      );
 
       if (drafter is null)
       {
@@ -65,16 +76,19 @@ public sealed class ParticipantResolver(
 
     if (participantKind == ParticipantKind.Team)
     {
-      var team = await _drafterTeamRepository.GetByIdAsync(DrafterTeamId.Create(participantId), cancellationToken);
+      var team = await _drafterTeamRepository.GetByIdAsync(
+        DrafterTeamId.Create(participantId),
+        cancellationToken
+      );
 
       if (team is null)
       {
-        return null; 
+        return null;
       }
 
       return Participant.From(team.Id);
     }
-    
+
     return null;
   }
 }

@@ -1,5 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-
 using ScreenDrafts.Modules.RealTimeUpdates.Features.Inbox;
 
 namespace ScreenDrafts.Modules.RealTimeUpdates.IntegrationTests.Inbox;
@@ -58,7 +57,9 @@ public sealed class IntegrationEventDispatcherTests
     // completed without throwing.
     hubContext
       .SentMessages.Should()
-      .ContainSingle(m => m.GroupName == DraftHub.GroupName("dp_dispatcher123") && m.Method == "PickAdded");
+      .ContainSingle(m =>
+        m.GroupName == DraftHub.GroupName("dp_dispatcher123") && m.Method == "PickAdded"
+      );
   }
 
   [Fact]

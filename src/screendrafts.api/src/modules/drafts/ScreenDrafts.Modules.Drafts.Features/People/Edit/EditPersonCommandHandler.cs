@@ -1,12 +1,19 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Features.People.Edit;
 
-internal sealed class EditPersonCommandHandler(IPersonRepository personRepository) : ICommandHandler<EditPersonCommand>
+internal sealed class EditPersonCommandHandler(IPersonRepository personRepository)
+  : ICommandHandler<EditPersonCommand>
 {
   private readonly IPersonRepository _personRepository = personRepository;
 
-  public async Task<Result> Handle(EditPersonCommand EditPersonRequest, CancellationToken cancellationToken)
+  public async Task<Result> Handle(
+    EditPersonCommand EditPersonRequest,
+    CancellationToken cancellationToken
+  )
   {
-    var person = await _personRepository.GetByPublicIdAsync(EditPersonRequest.PublicId, cancellationToken);
+    var person = await _personRepository.GetByPublicIdAsync(
+      EditPersonRequest.PublicId,
+      cancellationToken
+    );
 
     if (person is null)
     {
@@ -16,7 +23,8 @@ internal sealed class EditPersonCommandHandler(IPersonRepository personRepositor
     var updateResult = person.Update(
       EditPersonRequest.FirstName,
       EditPersonRequest.LastName,
-      EditPersonRequest.DisplayName);
+      EditPersonRequest.DisplayName
+    );
 
     if (updateResult.IsFailure)
     {
@@ -28,6 +36,3 @@ internal sealed class EditPersonCommandHandler(IPersonRepository personRepositor
     return Result.Success();
   }
 }
-
-
-

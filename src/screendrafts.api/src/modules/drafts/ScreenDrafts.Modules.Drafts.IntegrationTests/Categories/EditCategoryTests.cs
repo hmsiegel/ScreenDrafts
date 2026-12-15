@@ -4,7 +4,8 @@ using ScreenDrafts.Modules.Drafts.Features.Categories.Get;
 
 namespace ScreenDrafts.Modules.Drafts.IntegrationTests.Categories;
 
-public sealed class EditCategoryTests(DraftsIntegrationTestWebAppFactory factory) : DraftsIntegrationTest(factory)
+public sealed class EditCategoryTests(DraftsIntegrationTestWebAppFactory factory)
+  : DraftsIntegrationTest(factory)
 {
   [Fact]
   public async Task EditCategoryAsync_Name_ShouldSucceed()
@@ -15,7 +16,7 @@ public sealed class EditCategoryTests(DraftsIntegrationTestWebAppFactory factory
     var createCommand = new CreateCategoryCommand
     {
       Name = originalName,
-      Description = originalDescription
+      Description = originalDescription,
     };
 
     var createResult = await Sender.Send(createCommand, TestContext.Current.CancellationToken);
@@ -26,7 +27,7 @@ public sealed class EditCategoryTests(DraftsIntegrationTestWebAppFactory factory
     {
       PublicId = publicId,
       Name = newName,
-      Description = null
+      Description = null,
     };
 
     // Act
@@ -51,7 +52,7 @@ public sealed class EditCategoryTests(DraftsIntegrationTestWebAppFactory factory
     var createCommand = new CreateCategoryCommand
     {
       Name = originalName,
-      Description = originalDescription
+      Description = originalDescription,
     };
 
     var createResult = await Sender.Send(createCommand, TestContext.Current.CancellationToken);
@@ -62,7 +63,7 @@ public sealed class EditCategoryTests(DraftsIntegrationTestWebAppFactory factory
     {
       PublicId = publicId,
       Name = null,
-      Description = newDescription
+      Description = newDescription,
     };
 
     // Act
@@ -87,7 +88,7 @@ public sealed class EditCategoryTests(DraftsIntegrationTestWebAppFactory factory
     var createCommand = new CreateCategoryCommand
     {
       Name = originalName,
-      Description = originalDescription
+      Description = originalDescription,
     };
 
     var createResult = await Sender.Send(createCommand, TestContext.Current.CancellationToken);
@@ -99,7 +100,7 @@ public sealed class EditCategoryTests(DraftsIntegrationTestWebAppFactory factory
     {
       PublicId = publicId,
       Name = newName,
-      Description = newDescription
+      Description = newDescription,
     };
 
     // Act
@@ -124,7 +125,7 @@ public sealed class EditCategoryTests(DraftsIntegrationTestWebAppFactory factory
     {
       PublicId = nonExistentPublicId,
       Name = Faker.Commerce.Categories(1)[0],
-      Description = null
+      Description = null,
     };
 
     // Act
@@ -144,7 +145,7 @@ public sealed class EditCategoryTests(DraftsIntegrationTestWebAppFactory factory
     var createCommand = new CreateCategoryCommand
     {
       Name = originalName,
-      Description = originalDescription
+      Description = originalDescription,
     };
 
     var createResult = await Sender.Send(createCommand, TestContext.Current.CancellationToken);
@@ -154,7 +155,7 @@ public sealed class EditCategoryTests(DraftsIntegrationTestWebAppFactory factory
     {
       PublicId = publicId,
       Name = string.Empty,
-      Description = null
+      Description = null,
     };
 
     // Act
@@ -174,7 +175,7 @@ public sealed class EditCategoryTests(DraftsIntegrationTestWebAppFactory factory
     var createCommand = new CreateCategoryCommand
     {
       Name = originalName,
-      Description = originalDescription
+      Description = originalDescription,
     };
 
     var createResult = await Sender.Send(createCommand, TestContext.Current.CancellationToken);
@@ -184,7 +185,7 @@ public sealed class EditCategoryTests(DraftsIntegrationTestWebAppFactory factory
     {
       PublicId = publicId,
       Name = null,
-      Description = string.Empty
+      Description = string.Empty,
     };
 
     // Act
@@ -204,7 +205,7 @@ public sealed class EditCategoryTests(DraftsIntegrationTestWebAppFactory factory
     var createCommand = new CreateCategoryCommand
     {
       Name = originalName,
-      Description = originalDescription
+      Description = originalDescription,
     };
 
     var createResult = await Sender.Send(createCommand, TestContext.Current.CancellationToken);
@@ -214,7 +215,7 @@ public sealed class EditCategoryTests(DraftsIntegrationTestWebAppFactory factory
     {
       PublicId = publicId,
       Name = null,
-      Description = null
+      Description = null,
     };
 
     // Act
@@ -239,7 +240,7 @@ public sealed class EditCategoryTests(DraftsIntegrationTestWebAppFactory factory
     var createCommand = new CreateCategoryCommand
     {
       Name = originalName,
-      Description = originalDescription
+      Description = originalDescription,
     };
 
     var createResult = await Sender.Send(createCommand, TestContext.Current.CancellationToken);
@@ -254,7 +255,7 @@ public sealed class EditCategoryTests(DraftsIntegrationTestWebAppFactory factory
     {
       PublicId = publicId,
       Name = newName,
-      Description = null
+      Description = null,
     };
 
     // Act
@@ -265,7 +266,8 @@ public sealed class EditCategoryTests(DraftsIntegrationTestWebAppFactory factory
     result.Should().NotBeNull();
     result.IsSuccess.Should().BeTrue();
 
-    var editedCategory = await DbContext.Set<Domain.Categories.Category>()
+    var editedCategory = await DbContext
+      .Set<Domain.Categories.Category>()
       .FirstOrDefaultAsync(c => c.PublicId == publicId, TestContext.Current.CancellationToken);
     editedCategory.Should().NotBeNull();
     editedCategory.ModifiedOnUtc.Should().NotBeNull();

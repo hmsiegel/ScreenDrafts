@@ -3,8 +3,8 @@
 internal sealed class StartZoomRecordingCommandHandler(
   IDraftPartRepository draftPartRepository,
   IEventBus eventBus,
-  IDateTimeProvider dateTimeProvider)
-  : ICommandHandler<StartZoomRecordingCommand>
+  IDateTimeProvider dateTimeProvider
+) : ICommandHandler<StartZoomRecordingCommand>
 {
   private readonly IDraftPartRepository _draftPartRepository = draftPartRepository;
   private readonly IEventBus _eventBus = eventBus;
@@ -12,11 +12,13 @@ internal sealed class StartZoomRecordingCommandHandler(
 
   public async Task<Result> Handle(
     StartZoomRecordingCommand request,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken
+  )
   {
     var draftPart = await _draftPartRepository.GetByPublicIdAsync(
       request.DraftPartPublicId,
-      cancellationToken);
+      cancellationToken
+    );
 
     if (draftPart is null)
     {
@@ -33,8 +35,10 @@ internal sealed class StartZoomRecordingCommandHandler(
         Guid.NewGuid(),
         _dateTimeProvider.UtcNow,
         draftPart.ZoomSessionName,
-        draftPart.PublicId),
-      cancellationToken);
+        draftPart.PublicId
+      ),
+      cancellationToken
+    );
 
     return Result.Success();
   }

@@ -78,7 +78,7 @@ public sealed class CreateDraftTests(DraftsIntegrationTestWebAppFactory factory)
       ContinuityScope = ContinuityScope.None.Value,
       ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
       AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.Standard.Value
+      DefaultDraftType = DraftType.Standard.Value,
     };
 
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);

@@ -2,7 +2,7 @@
 
 /// <summary>
 /// Generates Zoom Video SDK JWT tokens for participants joining a session.
-/// 
+///
 /// The Video SDK JWT structure differs from standard JWTs:
 ///   - app_key:    Video SDK key (not the OAuth client ID)
 ///   - version:    must be 1
@@ -17,16 +17,14 @@
 /// </summary>
 internal sealed class ZoomSessionTokenService(
   IOptions<ZoomSettings> settings,
-  IDateTimeProvider timeProvider)
-  : IZoomSessionTokenService
+  IDateTimeProvider timeProvider
+) : IZoomSessionTokenService
 {
   private const int TokenLifetimeSeconds = 7200; // 2 hours
   private readonly ZoomSettings _settings = settings.Value;
   private readonly IDateTimeProvider _timeProvider = timeProvider;
-  public string GenerateToken(
-    string userIdentity,
-    string sessionName,
-    ZoomSessionRole role)
+
+  public string GenerateToken(string userIdentity, string sessionName, ZoomSessionRole role)
   {
     var now = _timeProvider.UtcTimeZoneNow;
     var iat = now.ToUnixTimeSeconds();
@@ -47,11 +45,10 @@ internal sealed class ZoomSessionTokenService(
     var keyBytes = Encoding.UTF8.GetBytes(_settings.VideoSdkSecret);
     var signingCredentials = new SigningCredentials(
       new SymmetricSecurityKey(keyBytes),
-      SecurityAlgorithms.HmacSha256);
+      SecurityAlgorithms.HmacSha256
+    );
 
-    var token = new JwtSecurityToken(
-      claims: claims,
-      signingCredentials: signingCredentials);
+    var token = new JwtSecurityToken(claims: claims, signingCredentials: signingCredentials);
 
     return new JwtSecurityTokenHandler().WriteToken(token);
   }

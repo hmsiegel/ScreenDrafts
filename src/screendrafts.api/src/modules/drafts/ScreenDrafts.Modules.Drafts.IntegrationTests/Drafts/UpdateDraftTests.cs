@@ -14,11 +14,7 @@ public sealed class UpdateDraftTests(DraftsIntegrationTestWebAppFactory factory)
     // Arrange
     var draftId = await CreateDraftAsync();
     var newTitle = Faker.Company.CompanyName();
-    var command = new UpdateDraftCommand
-    {
-      PublicId = draftId,
-      Title = newTitle
-    };
+    var command = new UpdateDraftCommand { PublicId = draftId, Title = newTitle };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -34,11 +30,7 @@ public sealed class UpdateDraftTests(DraftsIntegrationTestWebAppFactory factory)
     // Arrange
     var draftId = await CreateDraftAsync();
     var newDescription = Faker.Lorem.Paragraph();
-    var command = new UpdateDraftCommand
-    {
-      PublicId = draftId,
-      Description = newDescription
-    };
+    var command = new UpdateDraftCommand { PublicId = draftId, Description = newDescription };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -54,11 +46,7 @@ public sealed class UpdateDraftTests(DraftsIntegrationTestWebAppFactory factory)
     // Arrange
     var draftId = await CreateDraftAsync();
     var newSeriesPublicId = await CreateSeriesAsync();
-    var command = new UpdateDraftCommand
-    {
-      PublicId = draftId,
-      SeriesPublicId = newSeriesPublicId
-    };
+    var command = new UpdateDraftCommand { PublicId = draftId, SeriesPublicId = newSeriesPublicId };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -74,11 +62,7 @@ public sealed class UpdateDraftTests(DraftsIntegrationTestWebAppFactory factory)
     // Arrange
     var draftId = await CreateDraftAsync();
     var campaignId = await CreateCampaignAsync();
-    var command = new UpdateDraftCommand
-    {
-      PublicId = draftId,
-      CampaignPublicId = campaignId
-    };
+    var command = new UpdateDraftCommand { PublicId = draftId, CampaignPublicId = campaignId };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -95,7 +79,7 @@ public sealed class UpdateDraftTests(DraftsIntegrationTestWebAppFactory factory)
     var command = new UpdateDraftCommand
     {
       PublicId = Faker.Random.AlphaNumeric(10),
-      Title = Faker.Company.CompanyName()
+      Title = Faker.Company.CompanyName(),
     };
 
     // Act
@@ -112,11 +96,7 @@ public sealed class UpdateDraftTests(DraftsIntegrationTestWebAppFactory factory)
   {
     // Arrange
     var draftId = await CreateDraftAsync();
-    var command = new UpdateDraftCommand
-    {
-      PublicId = draftId,
-      Title = string.Empty
-    };
+    var command = new UpdateDraftCommand { PublicId = draftId, Title = string.Empty };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -138,7 +118,7 @@ public sealed class UpdateDraftTests(DraftsIntegrationTestWebAppFactory factory)
     {
       PublicId = draftId,
       Title = newTitle,
-      Description = newDescription
+      Description = newDescription,
     };
 
     // Act
@@ -160,7 +140,9 @@ public sealed class UpdateDraftTests(DraftsIntegrationTestWebAppFactory factory)
     };
 
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
-    result.IsSuccess.Should().BeTrue($"CreateDraft should succeed, but got errors: {string.Join(", ", result.Errors)}");
+    result
+      .IsSuccess.Should()
+      .BeTrue($"CreateDraft should succeed, but got errors: {string.Join(", ", result.Errors)}");
     return result.Value;
   }
 
@@ -174,11 +156,13 @@ public sealed class UpdateDraftTests(DraftsIntegrationTestWebAppFactory factory)
       ContinuityScope = ContinuityScope.None.Value,
       ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
       AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.Standard.Value
+      DefaultDraftType = DraftType.Standard.Value,
     };
 
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
-    result.IsSuccess.Should().BeTrue($"CreateSeries should succeed, but got errors: {string.Join(", ", result.Errors)}");
+    result
+      .IsSuccess.Should()
+      .BeTrue($"CreateSeries should succeed, but got errors: {string.Join(", ", result.Errors)}");
     return result.Value;
   }
 
@@ -187,11 +171,13 @@ public sealed class UpdateDraftTests(DraftsIntegrationTestWebAppFactory factory)
     var command = new CreateCampaignCommand
     {
       Name = Faker.Company.CompanyName(),
-      Slug = Faker.Internet.DomainWord()
+      Slug = Faker.Internet.DomainWord(),
     };
 
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
-    result.IsSuccess.Should().BeTrue($"CreateCampaign should succeed, but got errors: {string.Join(", ", result.Errors)}");
+    result
+      .IsSuccess.Should()
+      .BeTrue($"CreateCampaign should succeed, but got errors: {string.Join(", ", result.Errors)}");
     return result.Value;
   }
 }

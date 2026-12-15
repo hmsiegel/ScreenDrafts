@@ -1,10 +1,17 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.IntegrationTests.Abstractions;
 
 [Collection(nameof(DraftsIntegrationTestCollection))]
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1051:Do not declare visible instance fields", Justification = "Reviewed")]
-public abstract class DraftsIntegrationTest(DraftsIntegrationTestWebAppFactory factory) : BaseIntegrationTest<DraftsDbContext>(factory)
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+  "Design",
+  "CA1051:Do not declare visible instance fields",
+  Justification = "Reviewed"
+)]
+public abstract class DraftsIntegrationTest(DraftsIntegrationTestWebAppFactory factory)
+  : BaseIntegrationTest<DraftsDbContext>(factory)
 {
-  protected FakeUsersApi FakeUsersApi { get; } = factory.Services.GetRequiredService<FakeUsersApi>();
+  protected FakeUsersApi FakeUsersApi { get; } =
+    factory.Services.GetRequiredService<FakeUsersApi>();
+
   protected override async Task ClearDatabaseAsync()
   {
     await DbContext.Database.ExecuteSqlRawAsync(
@@ -50,7 +57,8 @@ public abstract class DraftsIntegrationTest(DraftsIntegrationTestWebAppFactory f
         drafts.prediction_seasons,
         drafts.draft_part_recordings
       RESTART IDENTITY CASCADE;
-      """);
+      """
+    );
   }
 
   /// <summary>
@@ -60,28 +68,34 @@ public abstract class DraftsIntegrationTest(DraftsIntegrationTestWebAppFactory f
   protected async Task ProcessOutboxAsync()
   {
     var connectionFactory = ServiceScope.ServiceProvider.GetRequiredService<IDbConnectionFactory>();
-    var dispatcher = ServiceScope.ServiceProvider.GetRequiredService<IDraftsDomainEventDispatcher>();
+    var dispatcher =
+      ServiceScope.ServiceProvider.GetRequiredService<IDraftsDomainEventDispatcher>();
     var scopeFactory = ServiceScope.ServiceProvider.GetRequiredService<IServiceScopeFactory>();
 
-    await using var connection = await connectionFactory.OpenConnectionAsync(TestContext.Current.CancellationToken);
+    await using var connection = await connectionFactory.OpenConnectionAsync(
+      TestContext.Current.CancellationToken
+    );
     await using var transaction = await connection.BeginTransactionAsync();
 
-    var outboxMessages = (await connection.QueryAsync<OutboxRow>(
-      """
-      SELECT id AS Id, content AS Content
-      FROM drafts.outbox_messages
-      WHERE processed_on_utc IS NULL
-      ORDER BY occurred_on_utc
-      FOR UPDATE
-      """,
-      transaction: transaction))
-      .ToList();
+    var outboxMessages = (
+      await connection.QueryAsync<OutboxRow>(
+        """
+        SELECT id AS Id, content AS Content
+        FROM drafts.outbox_messages
+        WHERE processed_on_utc IS NULL
+        ORDER BY occurred_on_utc
+        FOR UPDATE
+        """,
+        transaction: transaction
+      )
+    ).ToList();
 
     foreach (var row in outboxMessages)
     {
       var domainEvent = JsonConvert.DeserializeObject<IDomainEvent>(
         row.Content,
-        SerializerSettings.Instance)!;
+        SerializerSettings.Instance
+      )!;
 
       using var scope = scopeFactory.CreateScope();
       await dispatcher.DispatchAsync(domainEvent, scope.ServiceProvider);
@@ -89,7 +103,8 @@ public abstract class DraftsIntegrationTest(DraftsIntegrationTestWebAppFactory f
       await connection.ExecuteAsync(
         "UPDATE drafts.outbox_messages SET processed_on_utc = @Now WHERE id = @Id",
         new { Now = DateTime.UtcNow, row.Id },
-        transaction: transaction);
+        transaction: transaction
+      );
     }
 
     await transaction.CommitAsync();
@@ -99,8 +114,8 @@ public abstract class DraftsIntegrationTest(DraftsIntegrationTestWebAppFactory f
 
   protected async Task<Guid> GetFirstDraftPartIdAsync(string draftPublicId)
   {
-    return await DbContext.Drafts
-      .Where(d => d.PublicId == draftPublicId)
+    return await DbContext
+      .Drafts.Where(d => d.PublicId == draftPublicId)
       .SelectMany(d => d.Parts)
       .OrderBy(p => p.PartIndex)
       .Select(p => p.Id.Value)
@@ -109,8 +124,8 @@ public abstract class DraftsIntegrationTest(DraftsIntegrationTestWebAppFactory f
 
   protected async Task<string> GetFirstDraftPartPublicIdAsync(string draftPublicId)
   {
-    return await DbContext.Drafts
-      .Where(d => d.PublicId == draftPublicId)
+    return await DbContext
+      .Drafts.Where(d => d.PublicId == draftPublicId)
       .SelectMany(d => d.Parts)
       .OrderBy(p => p.PartIndex)
       .Select(p => p.PublicId)
@@ -119,27 +134,32 @@ public abstract class DraftsIntegrationTest(DraftsIntegrationTestWebAppFactory f
 
   protected async Task CreateMovieInDbAsync(int tmdbId)
   {
-    var movie = Movie.Create(
-      movieTitle: "Test Movie",
-      publicId: $"m_{Guid.NewGuid():N}",
-      mediaType: MediaType.Movie,
-      id: Guid.NewGuid(),
-      imdbId: $"tt{tmdbId:D7}",
-      tmdbId: tmdbId).Value;
+    var movie = Movie
+      .Create(
+        movieTitle: "Test Movie",
+        publicId: $"m_{Guid.NewGuid():N}",
+        mediaType: MediaType.Movie,
+        id: Guid.NewGuid(),
+        imdbId: $"tt{tmdbId:D7}",
+        tmdbId: tmdbId
+      )
+      .Value;
     DbContext.Add(movie);
     await DbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
   }
 
   protected async Task<string?> GetFirstParticipantPublicIdAsync(Guid draftPartId)
   {
-    var participantIdValues = await DbContext.DraftPartParticipants
-      .Where(p => p.DraftPartId == DraftPartId.Create(draftPartId)
-               && p.ParticipantKindValue == ParticipantKind.Drafter)
+    var participantIdValues = await DbContext
+      .DraftPartParticipants.Where(p =>
+        p.DraftPartId == DraftPartId.Create(draftPartId)
+        && p.ParticipantKindValue == ParticipantKind.Drafter
+      )
       .Select(p => p.ParticipantIdValue)
       .ToListAsync(TestContext.Current.CancellationToken);
 
-    return await DbContext.Drafters
-      .AsAsyncEnumerable()
+    return await DbContext
+      .Drafters.AsAsyncEnumerable()
       .Where(d => participantIdValues.Contains(d.Id.Value))
       .Select(d => d.PublicId)
       .FirstAsync(TestContext.Current.CancellationToken);

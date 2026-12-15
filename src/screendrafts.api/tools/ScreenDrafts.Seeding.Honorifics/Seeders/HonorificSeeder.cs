@@ -5,8 +5,8 @@ namespace ScreenDrafts.Seeding.Honorifics.Seeders;
 internal sealed partial class HonorificSeeder(
   IDbConnectionFactory dbConnectionFactory,
   ILogger<HonorificSeeder> logger,
-  IDateTimeProvider dateTimeProvider)
-  : ICustomSeeder
+  IDateTimeProvider dateTimeProvider
+) : ICustomSeeder
 {
   private readonly IDbConnectionFactory _dbConnectionFactory = dbConnectionFactory;
   private readonly ILogger<HonorificSeeder> _logger = logger;
@@ -15,8 +15,8 @@ internal sealed partial class HonorificSeeder(
   public int Order => 0;
   public string Name => "honorifics";
 
-  public async Task InitializeAsync(CancellationToken cancellationToken = default)
-    => await SeedHonorificsAsync(cancellationToken);
+  public async Task InitializeAsync(CancellationToken cancellationToken = default) =>
+    await SeedHonorificsAsync(cancellationToken);
 
   private async Task SeedHonorificsAsync(CancellationToken cancellationToken)
   {
@@ -35,7 +35,12 @@ internal sealed partial class HonorificSeeder(
 
     var eligiblePartIds = eligibleParts.Select(p => p.DraftPartPublicId).ToArray();
 
-    await BackfillDrafterAppearancesAsync(connection, eligibleParts, eligiblePartIds, cancellationToken);
+    await BackfillDrafterAppearancesAsync(
+      connection,
+      eligibleParts,
+      eligiblePartIds,
+      cancellationToken
+    );
     await BackfillMoviePicksAsync(connection, eligiblePartIds, cancellationToken);
 
     Log_Complete(_logger);
@@ -46,8 +51,7 @@ internal sealed partial class HonorificSeeder(
   // ---------------------------------------------------------------------------
   private static async Task<List<EligiblePart>> LoadEligiblePartsAsync(DbConnection connection)
   {
-    const string sql =
-      """
+    const string sql = """
       SELECT
         dp.public_id AS DraftPartPublicId,
         s.canonical_policy AS CanonicalPolicyValue,
@@ -65,10 +69,12 @@ internal sealed partial class HonorificSeeder(
 
     var rows = await connection.QueryAsync<EligiblePart>(sql);
 
-    return [.. rows
-      .Where(r =>
-        r.CanonicalPolicyValue == 0 ||
-        (r.CanonicalPolicyValue == 2 && r.HasMainFeedRelease))];
+    return
+    [
+      .. rows.Where(r =>
+        r.CanonicalPolicyValue == 0 || (r.CanonicalPolicyValue == 2 && r.HasMainFeedRelease)
+      ),
+    ];
   }
 
   // ---------------------------------------------------------------------------
@@ -78,10 +84,10 @@ internal sealed partial class HonorificSeeder(
     DbConnection connection,
     List<EligiblePart> eligibleParts,
     string[] eligiblePartIds,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken
+  )
   {
-    const string participantSql =
-      """
+    const string participantSql = """
       SELECT
         dpp.participant_id_value  AS DrafterIdValue,
         dp.public_id              AS DraftPartPublicId,
@@ -92,19 +98,21 @@ internal sealed partial class HonorificSeeder(
         AND dp.public_id = ANY(@EligiblePartIds);
       """;
 
-    var appearances = (await connection.QueryAsync<DrafterAppearanceRow>(
-      new CommandDefinition(
-        participantSql,
-        new { eligiblePartIds },
-        cancellationToken: cancellationToken)))
-        .ToList();
+    var appearances = (
+      await connection.QueryAsync<DrafterAppearanceRow>(
+        new CommandDefinition(
+          participantSql,
+          new { eligiblePartIds },
+          cancellationToken: cancellationToken
+        )
+      )
+    ).ToList();
 
     Log_DrafterAppearances(_logger, appearances.Count);
 
     var partLookup = eligibleParts.ToDictionary(p => p.DraftPartPublicId);
 
-    const string appearanceUpsertSql =
-      """
+    const string appearanceUpsertSql = """
       INSERT INTO reporting.drafter_canonical_appearances
         (id, drafter_id_value, draft_part_public_id, has_main_feed_release, appeared_at)
       VALUES (@Id, @DrafterIdValue, @DraftPartPublicId, @HasMainFeedRelease, @AppearedAt)
@@ -114,8 +122,8 @@ internal sealed partial class HonorificSeeder(
 
     foreach (var row in appearances)
     {
-      var hasMainFeedRelease = partLookup.TryGetValue(row.DraftPartPublicId, out var part)
-        && part.HasMainFeedRelease;
+      var hasMainFeedRelease =
+        partLookup.TryGetValue(row.DraftPartPublicId, out var part) && part.HasMainFeedRelease;
 
       await connection.ExecuteAsync(
         new CommandDefinition(
@@ -126,9 +134,11 @@ internal sealed partial class HonorificSeeder(
             row.DrafterIdValue,
             row.DraftPartPublicId,
             HasMainFeedRelease = hasMainFeedRelease,
-            row.AppearedAt
+            row.AppearedAt,
           },
-          cancellationToken: cancellationToken));
+          cancellationToken: cancellationToken
+        )
+      );
     }
 
     var drafterGroups = appearances.GroupBy(r => r.DrafterIdValue).ToList();
@@ -140,29 +150,29 @@ internal sealed partial class HonorificSeeder(
       var appearancesCount = group.Count();
       var newHonorific = DrafterHonorificsFromCount(appearancesCount);
 
-      const string currentSql =
-        """
-          SELECT honorific
-          FROM reporting.drafter_honorifics
-          WHERE drafter_id_value = @DrafterIdValue;
-          """;
+      const string currentSql = """
+        SELECT honorific
+        FROM reporting.drafter_honorifics
+        WHERE drafter_id_value = @DrafterIdValue;
+        """;
 
       var currentHonorific = await connection.ExecuteScalarAsync<int?>(
         new CommandDefinition(
-        currentSql,
-        new { DrafterIdValue = drafterIdValue },
-        cancellationToken: cancellationToken));
+          currentSql,
+          new { DrafterIdValue = drafterIdValue },
+          cancellationToken: cancellationToken
+        )
+      );
 
-      const string upsertSql =
-        """
-          INSERT INTO reporting.drafter_honorifics
-            (id, drafter_id_value, honorific, appearance_count, update_at_utc)
-          VALUES (@Id, @DrafterIdValue, @HonorificsValue, @AppearanceCount, @UpdateAt)
-          ON CONFLICT (drafter_id_value) DO UPDATE
-            SET honorific = EXCLUDED.honorific,
-                appearance_count = EXCLUDED.appearance_count,
-                update_at_utc = EXCLUDED.update_at_utc
-          """;
+      const string upsertSql = """
+        INSERT INTO reporting.drafter_honorifics
+          (id, drafter_id_value, honorific, appearance_count, update_at_utc)
+        VALUES (@Id, @DrafterIdValue, @HonorificsValue, @AppearanceCount, @UpdateAt)
+        ON CONFLICT (drafter_id_value) DO UPDATE
+          SET honorific = EXCLUDED.honorific,
+              appearance_count = EXCLUDED.appearance_count,
+              update_at_utc = EXCLUDED.update_at_utc
+        """;
 
       await connection.ExecuteAsync(
         new CommandDefinition(
@@ -173,14 +183,15 @@ internal sealed partial class HonorificSeeder(
             DrafterIdValue = drafterIdValue,
             HonorificsValue = newHonorific,
             AppearanceCount = appearancesCount,
-            UpdateAt = _dateTimeProvider.UtcNow
+            UpdateAt = _dateTimeProvider.UtcNow,
           },
-          cancellationToken: cancellationToken));
+          cancellationToken: cancellationToken
+        )
+      );
 
       if (newHonorific != (currentHonorific ?? 0) && newHonorific != 0)
       {
-        const string historySql =
-          """
+        const string historySql = """
             INSERT INTO reporting.drafters_honorifics_history
               (id, drafter_id_value, honorific, appearance_count, achieved_at)
             VALUES (@Id, @DrafterIdValue, @HonorificsValue, @AppearanceCount, @CreatedAt)
@@ -196,9 +207,11 @@ internal sealed partial class HonorificSeeder(
               DrafterIdValue = drafterIdValue,
               HonorificsValue = newHonorific,
               AppearanceCount = appearancesCount,
-              CreatedAt = _dateTimeProvider.UtcNow
+              CreatedAt = _dateTimeProvider.UtcNow,
             },
-            cancellationToken: cancellationToken));
+            cancellationToken: cancellationToken
+          )
+        );
 
         honorificsWritten++;
       }
@@ -213,10 +226,10 @@ internal sealed partial class HonorificSeeder(
   private async Task BackfillMoviePicksAsync(
     DbConnection connection,
     string[] eligiblePartIds,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken
+  )
   {
-    const string picksSql =
-      """
+    const string picksSql = """
       SELECT
         m.public_id             AS MoviePublicId,
         m.movie_title           AS MovieTitle,
@@ -238,16 +251,19 @@ internal sealed partial class HonorificSeeder(
         );
       """;
 
-    var picks = (await connection.QueryAsync<MoviePickRow>(
-      new CommandDefinition(
-        picksSql,
-        new { EligiblePartIds = eligiblePartIds },
-        cancellationToken: cancellationToken)));
+    var picks = (
+      await connection.QueryAsync<MoviePickRow>(
+        new CommandDefinition(
+          picksSql,
+          new { EligiblePartIds = eligiblePartIds },
+          cancellationToken: cancellationToken
+        )
+      )
+    );
 
     Log_MoviePicks(_logger, picks.Count());
 
-    const string pickUpsertSql =
-      """
+    const string pickUpsertSql = """
       INSERT INTO reporting.movie_canonical_picks
         (id, movie_public_id, draft_part_public_id, board_position, picked_at)
       VALUES (@Id, @MoviePublicId, @DraftPartPublicId, @BoardPosition, NOW())
@@ -267,7 +283,9 @@ internal sealed partial class HonorificSeeder(
             pick.DraftPartPublicId,
             pick.BoardPosition,
           },
-          cancellationToken: cancellationToken));
+          cancellationToken: cancellationToken
+        )
+      );
     }
 
     var movieGroups = picks.GroupBy(p => p.MoviePublicId).ToList();
@@ -283,19 +301,18 @@ internal sealed partial class HonorificSeeder(
       var newAppearanceHonorific = MovieAppearanceHonorificsFromCount(appearanceCount);
       var newPositionFlags = ComputePositionFlags(positions);
 
-      const string currentSql =
-        """
+      const string currentSql = """
         SELECT appearance_honorific, position_honorific
         FROM reporting.movie_honorifics
         WHERE movie_public_id = @MoviePublicId;
         """;
 
-      var current = await connection.QuerySingleOrDefaultAsync<(int AppearanceValue, int PositionFlags)?>(
-        currentSql,
-        new { MoviePublicId = moviePublicId });
+      var current = await connection.QuerySingleOrDefaultAsync<(
+        int AppearanceValue,
+        int PositionFlags
+      )?>(currentSql, new { MoviePublicId = moviePublicId });
 
-      const string upsertSql =
-        """
+      const string upsertSql = """
         INSERT INTO reporting.movie_honorifics
           (id, movie_public_id, movie_title, appearance_honorific, position_honorific, appearance_count, update_at_utc)
         VALUES (@Id, @MoviePublicId, @MovieTitle, @AppearanceHonorificsValue, @PositionHonorifics, @AppearanceCount, @UpdatedAt)
@@ -307,39 +324,44 @@ internal sealed partial class HonorificSeeder(
               update_at_utc              = EXCLUDED.update_at_utc;
         """;
 
-      await connection.ExecuteAsync(upsertSql, new
-      {
-        Id = Guid.NewGuid(),
-        MoviePublicId = moviePublicId,
-        MovieTitle = movieTitle,
-        AppearanceHonorificsValue = newAppearanceHonorific,
-        PositionHonorifics = newPositionFlags,
-        AppearanceCount = appearanceCount,
-        UpdatedAt = _dateTimeProvider.UtcNow,
-      });
+      await connection.ExecuteAsync(
+        upsertSql,
+        new
+        {
+          Id = Guid.NewGuid(),
+          MoviePublicId = moviePublicId,
+          MovieTitle = movieTitle,
+          AppearanceHonorificsValue = newAppearanceHonorific,
+          PositionHonorifics = newPositionFlags,
+          AppearanceCount = appearanceCount,
+          UpdatedAt = _dateTimeProvider.UtcNow,
+        }
+      );
 
       var previousAppearance = current?.AppearanceValue ?? 0;
       var previousPosition = current?.PositionFlags ?? 0;
 
       if (newAppearanceHonorific != previousAppearance || newPositionFlags != previousPosition)
       {
-        const string historySql =
-          """
+        const string historySql = """
           INSERT INTO reporting.movies_honorifics_history
             (id, movie_public_id, appearance_honorific, position_honorific, appearance_count, achieved_at)
           VALUES (@Id, @MoviePublicId, @AppearanceHonorificsValue, @PositionHonorifics, @AppearanceCount, @AchievedAt)
           ON CONFLICT DO NOTHING;
           """;
 
-        await connection.ExecuteAsync(historySql, new
-        {
-          Id = Guid.NewGuid(),
-          MoviePublicId = moviePublicId,
-          AppearanceHonorificsValue = newAppearanceHonorific,
-          PositionHonorifics = newPositionFlags,
-          AppearanceCount = appearanceCount,
-          AchievedAt = _dateTimeProvider.UtcNow,
-        });
+        await connection.ExecuteAsync(
+          historySql,
+          new
+          {
+            Id = Guid.NewGuid(),
+            MoviePublicId = moviePublicId,
+            AppearanceHonorificsValue = newAppearanceHonorific,
+            PositionHonorifics = newPositionFlags,
+            AppearanceCount = appearanceCount,
+            AchievedAt = _dateTimeProvider.UtcNow,
+          }
+        );
 
         honorificsWritten++;
       }
@@ -352,23 +374,25 @@ internal sealed partial class HonorificSeeder(
   // Honorific computation — mirrors SmartEnums without a Reporting dependency
   // ---------------------------------------------------------------------------
 
-  private static int DrafterHonorificsFromCount(int count) => count switch
-  {
-    >= 20 => 4, // Legend
-    >= 15 => 3, // Mvp
-    >= 10 => 2, // HallOfFame
-    >= 5 => 1, // AllStar
-    _ => 0  // None
-  };
+  private static int DrafterHonorificsFromCount(int count) =>
+    count switch
+    {
+      >= 20 => 4, // Legend
+      >= 15 => 3, // Mvp
+      >= 10 => 2, // HallOfFame
+      >= 5 => 1, // AllStar
+      _ => 0, // None
+    };
 
-  private static int MovieAppearanceHonorificsFromCount(int count) => count switch
-  {
-    >= 5 => 4, // HighFive
-    4 => 3, // GrandSlam
-    3 => 2, // HatTrick
-    2 => 1, // MarqueeOfFame
-    _ => 0  // None
-  };
+  private static int MovieAppearanceHonorificsFromCount(int count) =>
+    count switch
+    {
+      >= 5 => 4, // HighFive
+      4 => 3, // GrandSlam
+      3 => 2, // HatTrick
+      2 => 1, // MarqueeOfFame
+      _ => 0, // None
+    };
 
   private static int ComputePositionFlags(List<int> positions)
   {
@@ -380,8 +404,12 @@ internal sealed partial class HonorificSeeder(
     }
 
     var distinct = positions.ToHashSet();
-    if (distinct.Contains(1) && distinct.Contains(2) &&
-        distinct.Contains(3) && distinct.Contains(4))
+    if (
+      distinct.Contains(1)
+      && distinct.Contains(2)
+      && distinct.Contains(3)
+      && distinct.Contains(4)
+    )
     {
       flags |= 2; // TheCycle
     }
@@ -396,18 +424,21 @@ internal sealed partial class HonorificSeeder(
   private sealed record EligiblePart(
     string DraftPartPublicId,
     int CanonicalPolicyValue,
-    bool HasMainFeedRelease);
+    bool HasMainFeedRelease
+  );
 
   private sealed record DrafterAppearanceRow(
     Guid DrafterIdValue,
     string DraftPartPublicId,
-    DateTime AppearedAt);
+    DateTime AppearedAt
+  );
 
   private sealed record MoviePickRow(
     string MoviePublicId,
     string MovieTitle,
     string DraftPartPublicId,
-    int BoardPosition);
+    int BoardPosition
+  );
 
   // ---------------------------------------------------------------------------
   // Logging
@@ -416,19 +447,39 @@ internal sealed partial class HonorificSeeder(
   [LoggerMessage(0, LogLevel.Information, "Honorifics seeder: starting.")]
   private static partial void Log_Starting(ILogger logger);
 
-  [LoggerMessage(1, LogLevel.Information, "Honorifics seeder: {Count} eligible canonical parts found.")]
+  [LoggerMessage(
+    1,
+    LogLevel.Information,
+    "Honorifics seeder: {Count} eligible canonical parts found."
+  )]
   private static partial void Log_EligibleParts(ILogger logger, int count);
 
-  [LoggerMessage(2, LogLevel.Information, "Honorifics seeder: {Count} drafter appearances to process.")]
+  [LoggerMessage(
+    2,
+    LogLevel.Information,
+    "Honorifics seeder: {Count} drafter appearances to process."
+  )]
   private static partial void Log_DrafterAppearances(ILogger logger, int count);
 
-  [LoggerMessage(3, LogLevel.Information, "Honorifics seeder: {Count} drafter honorific rows written.")]
+  [LoggerMessage(
+    3,
+    LogLevel.Information,
+    "Honorifics seeder: {Count} drafter honorific rows written."
+  )]
   private static partial void Log_DrafterHonorificsWritten(ILogger logger, int count);
 
-  [LoggerMessage(4, LogLevel.Information, "Honorifics seeder: {Count} canonical movie picks to process.")]
+  [LoggerMessage(
+    4,
+    LogLevel.Information,
+    "Honorifics seeder: {Count} canonical movie picks to process."
+  )]
   private static partial void Log_MoviePicks(ILogger logger, int count);
 
-  [LoggerMessage(5, LogLevel.Information, "Honorifics seeder: {Count} movie honorific rows written.")]
+  [LoggerMessage(
+    5,
+    LogLevel.Information,
+    "Honorifics seeder: {Count} movie honorific rows written."
+  )]
   private static partial void Log_MovieHonorificsWritten(ILogger logger, int count);
 
   [LoggerMessage(6, LogLevel.Information, "Honorifics seeder: complete.")]

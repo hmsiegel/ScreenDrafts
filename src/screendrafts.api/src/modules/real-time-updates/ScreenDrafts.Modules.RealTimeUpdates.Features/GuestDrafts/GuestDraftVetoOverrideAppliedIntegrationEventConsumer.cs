@@ -36,5 +36,9 @@ internal sealed partial class GuestDraftVetoOverrideAppliedIntegrationEventConsu
     Level = LogLevel.Information,
     Message = "Guest draft veto override applied for {GuestDraftId} at play order {PlayOrder}."
   )]
-  private static partial void LogVetoOverrideApplied(ILogger logger, Guid guestDraftId, int playOrder);
+  private static partial void LogVetoOverrideApplied(
+    ILogger logger,
+    Guid guestDraftId,
+    int playOrder
+  );
 }

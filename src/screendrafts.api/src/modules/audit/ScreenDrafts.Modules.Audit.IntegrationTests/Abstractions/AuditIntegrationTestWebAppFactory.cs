@@ -4,11 +4,16 @@ public sealed class AuditIntegrationTestWebAppFactory : IntegrationTestWebAppFac
 {
   protected override IEnumerable<Type> GetDbContextTypes()
   {
-    const string contextTypeName = "ScreenDrafts.Modules.Audit.Infrastructure.Database.AuditDbContext";
+    const string contextTypeName =
+      "ScreenDrafts.Modules.Audit.Infrastructure.Database.AuditDbContext";
 
-    return [.. AppDomain.CurrentDomain.GetAssemblies()
-      .SelectMany(a => a.GetTypes())
-      .Where(t => string.Equals(t.FullName, contextTypeName, StringComparison.Ordinal))];
+    return
+    [
+      .. AppDomain
+        .CurrentDomain.GetAssemblies()
+        .SelectMany(a => a.GetTypes())
+        .Where(t => string.Equals(t.FullName, contextTypeName, StringComparison.Ordinal)),
+    ];
   }
 
   protected override async Task ApplyMigrationsAsync()
@@ -19,10 +24,12 @@ public sealed class AuditIntegrationTestWebAppFactory : IntegrationTestWebAppFac
     // DbMigrator SQL scripts in production. Run the DDL directly here so that
     // AuditWriteService and query handlers can read/write during tests.
     using var scope = Services.CreateScope();
-    var connectionFactory = scope.ServiceProvider
-      .GetRequiredService<ScreenDrafts.Common.Application.Data.IDbConnectionFactory>();
+    var connectionFactory =
+      scope.ServiceProvider.GetRequiredService<ScreenDrafts.Common.Application.Data.IDbConnectionFactory>();
 
-    await using var connection = await connectionFactory.OpenConnectionAsync(TestContext.Current.CancellationToken);
+    await using var connection = await connectionFactory.OpenConnectionAsync(
+      TestContext.Current.CancellationToken
+    );
 
     await connection.ExecuteAsync(
       """
@@ -66,6 +73,7 @@ public sealed class AuditIntegrationTestWebAppFactory : IntegrationTestWebAppFac
           details          jsonb,
           CONSTRAINT pk_auth_audit_logs PRIMARY KEY (id)
       );
-      """);
+      """
+    );
   }
 }

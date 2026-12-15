@@ -10,7 +10,7 @@ public sealed class CreatePredictionSeasonTests(DraftsIntegrationTestWebAppFacto
     var command = new CreatePredictionSeasonCommand
     {
       Number = 1,
-      StartsOn = DateOnly.FromDateTime(DateTime.UtcNow)
+      StartsOn = DateOnly.FromDateTime(DateTime.UtcNow),
     };
 
     // Act
@@ -29,7 +29,7 @@ public sealed class CreatePredictionSeasonTests(DraftsIntegrationTestWebAppFacto
     var command = new CreatePredictionSeasonCommand
     {
       Number = 2,
-      StartsOn = DateOnly.FromDateTime(DateTime.UtcNow)
+      StartsOn = DateOnly.FromDateTime(DateTime.UtcNow),
     };
 
     // Act
@@ -37,8 +37,10 @@ public sealed class CreatePredictionSeasonTests(DraftsIntegrationTestWebAppFacto
 
     // Assert
     result.IsSuccess.Should().BeTrue();
-    var exists = await DbContext.PredictionSeasons
-      .AnyAsync(s => s.PublicId == result.Value, TestContext.Current.CancellationToken);
+    var exists = await DbContext.PredictionSeasons.AnyAsync(
+      s => s.PublicId == result.Value,
+      TestContext.Current.CancellationToken
+    );
     exists.Should().BeTrue();
   }
 
@@ -49,7 +51,7 @@ public sealed class CreatePredictionSeasonTests(DraftsIntegrationTestWebAppFacto
     var command = new CreatePredictionSeasonCommand
     {
       Number = 3,
-      StartsOn = DateOnly.FromDateTime(DateTime.UtcNow)
+      StartsOn = DateOnly.FromDateTime(DateTime.UtcNow),
     };
 
     // Act
@@ -57,8 +59,10 @@ public sealed class CreatePredictionSeasonTests(DraftsIntegrationTestWebAppFacto
 
     // Assert
     result.IsSuccess.Should().BeTrue();
-    var season = await DbContext.PredictionSeasons
-      .FirstAsync(s => s.PublicId == result.Value, TestContext.Current.CancellationToken);
+    var season = await DbContext.PredictionSeasons.FirstAsync(
+      s => s.PublicId == result.Value,
+      TestContext.Current.CancellationToken
+    );
     season.IsClosed.Should().BeFalse();
     season.EndsOn.Should().BeNull();
   }
@@ -70,7 +74,7 @@ public sealed class CreatePredictionSeasonTests(DraftsIntegrationTestWebAppFacto
     var command = new CreatePredictionSeasonCommand
     {
       Number = 4,
-      StartsOn = DateOnly.FromDateTime(DateTime.UtcNow)
+      StartsOn = DateOnly.FromDateTime(DateTime.UtcNow),
     };
 
     // Act
@@ -78,7 +82,10 @@ public sealed class CreatePredictionSeasonTests(DraftsIntegrationTestWebAppFacto
 
     // Assert
     result.IsSuccess.Should().BeTrue();
-    var season = await DbContext.PredictionSeasons.FirstAsync(s => s.PublicId == result.Value, TestContext.Current.CancellationToken);
+    var season = await DbContext.PredictionSeasons.FirstAsync(
+      s => s.PublicId == result.Value,
+      TestContext.Current.CancellationToken
+    );
     season.TargetPoints.Should().Be(100);
   }
 
@@ -86,8 +93,22 @@ public sealed class CreatePredictionSeasonTests(DraftsIntegrationTestWebAppFacto
   public async Task CreateMultiplePredictionSeasons_ShouldAllSucceedAsync()
   {
     // Arrange & Act
-    var result1 = await Sender.Send(new CreatePredictionSeasonCommand { Number = 1, StartsOn = DateOnly.FromDateTime(DateTime.UtcNow) }, TestContext.Current.CancellationToken);
-    var result2 = await Sender.Send(new CreatePredictionSeasonCommand { Number = 2, StartsOn = DateOnly.FromDateTime(DateTime.UtcNow) }, TestContext.Current.CancellationToken);
+    var result1 = await Sender.Send(
+      new CreatePredictionSeasonCommand
+      {
+        Number = 1,
+        StartsOn = DateOnly.FromDateTime(DateTime.UtcNow),
+      },
+      TestContext.Current.CancellationToken
+    );
+    var result2 = await Sender.Send(
+      new CreatePredictionSeasonCommand
+      {
+        Number = 2,
+        StartsOn = DateOnly.FromDateTime(DateTime.UtcNow),
+      },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result1.IsSuccess.Should().BeTrue();

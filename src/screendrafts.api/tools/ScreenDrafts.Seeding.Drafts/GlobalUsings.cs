@@ -5,13 +5,11 @@ global using System.Reflection;
 global using System.Security.Cryptography;
 global using System.Text;
 global using System.Text.Json.Serialization;
-
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.Extensions.Configuration;
 global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.Extensions.DependencyInjection.Extensions;
 global using Microsoft.Extensions.Logging;
-
 global using ScreenDrafts.Common.Abstractions.Exceptions;
 global using ScreenDrafts.Common.Application.CsvFiles;
 global using ScreenDrafts.Common.Application.Logging;
@@ -42,5 +40,4 @@ global using ScreenDrafts.Modules.Drafts.Infrastructure.Database;
 global using ScreenDrafts.Seeding.Drafts.Common;
 global using ScreenDrafts.Seeding.Drafts.Seeders.Drafts;
 global using ScreenDrafts.Seeding.Drafts.Seeders.Models;
-
 global using Serilog;

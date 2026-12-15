@@ -1,6 +1,6 @@
 ﻿using FastEndpoints;
-using ScreenDrafts.Modules.Drafts.Features.SeriesFeatures.Edit;
 using ScreenDrafts.Modules.Drafts.Domain.SeriesAggregate.Enums;
+using ScreenDrafts.Modules.Drafts.Features.SeriesFeatures.Edit;
 
 namespace ScreenDrafts.Modules.Drafts.Features.SeriesFeatures.Edit;
 
@@ -18,7 +18,7 @@ internal sealed class Summary : Summary<Endpoint>
       ContinuityScope = ContinuityScope.Series.Value,
       ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
       AllowedDraftTypes = DraftTypeMask.Standard | DraftTypeMask.MiniMega,
-      DefaultDraftType = DraftType.Standard.Value
+      DefaultDraftType = DraftType.Standard.Value,
     };
     Response(StatusCodes.Status204NoContent, "Series edited successfully.");
     Response(StatusCodes.Status400BadRequest, "Invalid EditSeriesFeatureRequest.");
@@ -27,4 +27,3 @@ internal sealed class Summary : Summary<Endpoint>
     Response(StatusCodes.Status404NotFound, "Series not found.");
   }
 }
-

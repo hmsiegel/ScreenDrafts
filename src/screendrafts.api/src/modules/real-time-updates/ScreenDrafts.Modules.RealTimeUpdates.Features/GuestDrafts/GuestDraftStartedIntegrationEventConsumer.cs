@@ -19,10 +19,7 @@ internal sealed partial class GuestDraftStartedIntegrationEventConsumer(
       .Clients.Group(DraftHub.GuestDraftGroupName(integrationEvent.GuestDraftPublicId))
       .SendCoreAsync(
         "DraftStarted",
-        [
-          integrationEvent.GuestDraftPublicId,
-          integrationEvent.ParticipantCount,
-        ],
+        [integrationEvent.GuestDraftPublicId, integrationEvent.ParticipantCount],
         cancellationToken
       );
   }

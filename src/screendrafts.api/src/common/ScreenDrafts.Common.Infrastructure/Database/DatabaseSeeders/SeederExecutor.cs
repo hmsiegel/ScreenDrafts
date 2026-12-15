@@ -1,12 +1,17 @@
 ﻿namespace ScreenDrafts.Common.Infrastructure.Database.DatabaseSeeders;
+
 public sealed class SeederExecutor(
   IEnumerable<ICustomSeeder> seeders,
-  ILogger<SeederExecutor> logger)
+  ILogger<SeederExecutor> logger
+)
 {
   private readonly IEnumerable<ICustomSeeder> _seeders = [.. seeders];
   private readonly ILogger<SeederExecutor> _logger = logger;
 
-  public async Task ExecuteAsync(HashSet<string>? selectedModules = null, CancellationToken cancellationToken = default)
+  public async Task ExecuteAsync(
+    HashSet<string>? selectedModules = null,
+    CancellationToken cancellationToken = default
+  )
   {
     var orderedSeeders = SeedingHelper.FilterAndOrderSeeders(_seeders, selectedModules ?? []);
 

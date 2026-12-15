@@ -2,6 +2,4 @@
 
 namespace ScreenDrafts.Modules.RealTimeUpdates.ArchitectureTests.Domain;
 
-public class DomainTests : BaseTest
-{
-}
+public class DomainTests : BaseTest { }

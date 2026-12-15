@@ -8,13 +8,13 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<EditCategoryRequest>
     Description(x =>
     {
       x.WithDescription("Edits an existing category.")
-      .WithTags(DraftsOpenApi.Tags.Categories)
-      .WithName(DraftsOpenApi.Names.Categories_EditCategory)
-      .Produces(StatusCodes.Status204NoContent)
-      .Produces(StatusCodes.Status400BadRequest)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden)
-      .Produces(StatusCodes.Status404NotFound);
+        .WithTags(DraftsOpenApi.Tags.Categories)
+        .WithName(DraftsOpenApi.Names.Categories_EditCategory)
+        .Produces(StatusCodes.Status204NoContent)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden)
+        .Produces(StatusCodes.Status404NotFound);
     });
     Policies(DraftsAuth.Permissions.CategoryUpdate);
   }
@@ -25,7 +25,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<EditCategoryRequest>
     {
       PublicId = req.PublicId,
       Name = req.Name,
-      Description = req.Description
+      Description = req.Description,
     };
 
     var result = await Sender.Send(EditCategoryCommand, ct);
@@ -33,5 +33,3 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<EditCategoryRequest>
     await this.SendNoContentAsync(result, ct);
   }
 }
-
-

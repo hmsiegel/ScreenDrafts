@@ -15,11 +15,7 @@ public sealed class RemoveCategoryFromDraftTests(DraftsIntegrationTestWebAppFact
     var categoryId = await CreateCategoryAsync();
     await AddCategoryToDraftAsync(draftId, categoryId);
 
-    var command = new RemoveCategoryFromDraftCommand
-    {
-      DraftId = draftId,
-      CategoryId = categoryId
-    };
+    var command = new RemoveCategoryFromDraftCommand { DraftId = draftId, CategoryId = categoryId };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -38,18 +34,16 @@ public sealed class RemoveCategoryFromDraftTests(DraftsIntegrationTestWebAppFact
     await AddCategoryToDraftAsync(draftId, categoryId);
 
     // Act
-    await Sender.Send(new RemoveCategoryFromDraftCommand
-    {
-      DraftId = draftId,
-      CategoryId = categoryId
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new RemoveCategoryFromDraftCommand { DraftId = draftId, CategoryId = categoryId },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert — removing it a second time should fail with "not added" error
-    var secondResult = await Sender.Send(new RemoveCategoryFromDraftCommand
-    {
-      DraftId = draftId,
-      CategoryId = categoryId
-    }, TestContext.Current.CancellationToken);
+    var secondResult = await Sender.Send(
+      new RemoveCategoryFromDraftCommand { DraftId = draftId, CategoryId = categoryId },
+      TestContext.Current.CancellationToken
+    );
 
     secondResult.IsFailure.Should().BeTrue();
   }
@@ -62,7 +56,7 @@ public sealed class RemoveCategoryFromDraftTests(DraftsIntegrationTestWebAppFact
     var command = new RemoveCategoryFromDraftCommand
     {
       DraftId = $"d_{Faker.Random.AlphaNumeric(10)}",
-      CategoryId = categoryId
+      CategoryId = categoryId,
     };
 
     // Act
@@ -82,7 +76,7 @@ public sealed class RemoveCategoryFromDraftTests(DraftsIntegrationTestWebAppFact
     var command = new RemoveCategoryFromDraftCommand
     {
       DraftId = draftId,
-      CategoryId = $"cat_{Faker.Random.AlphaNumeric(10)}"
+      CategoryId = $"cat_{Faker.Random.AlphaNumeric(10)}",
     };
 
     // Act
@@ -101,11 +95,7 @@ public sealed class RemoveCategoryFromDraftTests(DraftsIntegrationTestWebAppFact
     var draftId = await CreateDraftAsync();
     var categoryId = await CreateCategoryAsync();
 
-    var command = new RemoveCategoryFromDraftCommand
-    {
-      DraftId = draftId,
-      CategoryId = categoryId
-    };
+    var command = new RemoveCategoryFromDraftCommand { DraftId = draftId, CategoryId = categoryId };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -124,7 +114,7 @@ public sealed class RemoveCategoryFromDraftTests(DraftsIntegrationTestWebAppFact
     var command = new RemoveCategoryFromDraftCommand
     {
       DraftId = string.Empty,
-      CategoryId = categoryId
+      CategoryId = categoryId,
     };
 
     // Act
@@ -143,7 +133,7 @@ public sealed class RemoveCategoryFromDraftTests(DraftsIntegrationTestWebAppFact
     var command = new RemoveCategoryFromDraftCommand
     {
       DraftId = draftId,
-      CategoryId = string.Empty
+      CategoryId = string.Empty,
     };
 
     // Act
@@ -162,11 +152,10 @@ public sealed class RemoveCategoryFromDraftTests(DraftsIntegrationTestWebAppFact
     var categoryId = await CreateCategoryAsync();
     await AddCategoryToDraftAsync(draftId, categoryId);
 
-    await Sender.Send(new RemoveCategoryFromDraftCommand
-    {
-      DraftId = draftId,
-      CategoryId = categoryId
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new RemoveCategoryFromDraftCommand { DraftId = draftId, CategoryId = categoryId },
+      TestContext.Current.CancellationToken
+    );
 
     // Act — add the same category again after removal
     var addResult = await AddCategoryToDraftAsync(draftId, categoryId);
@@ -186,29 +175,26 @@ public sealed class RemoveCategoryFromDraftTests(DraftsIntegrationTestWebAppFact
     await AddCategoryToDraftAsync(draftId, categoryId2);
 
     // Act — remove only the first category
-    var result = await Sender.Send(new RemoveCategoryFromDraftCommand
-    {
-      DraftId = draftId,
-      CategoryId = categoryId1
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new RemoveCategoryFromDraftCommand { DraftId = draftId, CategoryId = categoryId1 },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert — removal succeeded
     result.IsSuccess.Should().BeTrue();
 
     // Removing the second category should also succeed (it's still in the draft)
-    var result2 = await Sender.Send(new RemoveCategoryFromDraftCommand
-    {
-      DraftId = draftId,
-      CategoryId = categoryId2
-    }, TestContext.Current.CancellationToken);
+    var result2 = await Sender.Send(
+      new RemoveCategoryFromDraftCommand { DraftId = draftId, CategoryId = categoryId2 },
+      TestContext.Current.CancellationToken
+    );
     result2.IsSuccess.Should().BeTrue();
 
     // Removing the first category again should now fail
-    var result3 = await Sender.Send(new RemoveCategoryFromDraftCommand
-    {
-      DraftId = draftId,
-      CategoryId = categoryId1
-    }, TestContext.Current.CancellationToken);
+    var result3 = await Sender.Send(
+      new RemoveCategoryFromDraftCommand { DraftId = draftId, CategoryId = categoryId1 },
+      TestContext.Current.CancellationToken
+    );
     result3.IsFailure.Should().BeTrue();
   }
 
@@ -219,46 +205,54 @@ public sealed class RemoveCategoryFromDraftTests(DraftsIntegrationTestWebAppFact
   private async Task<string> CreateDraftAsync()
   {
     var seriesId = await CreateSeriesAsync();
-    var result = await Sender.Send(new CreateDraftCommand
-    {
-      Title = Faker.Company.CompanyName(),
-      DraftType = DraftType.Standard.Value,
-      SeriesId = seriesId,
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateDraftCommand
+      {
+        Title = Faker.Company.CompanyName(),
+        DraftType = DraftType.Standard.Value,
+        SeriesId = seriesId,
+      },
+      TestContext.Current.CancellationToken
+    );
     return result.Value;
   }
 
   private async Task<string> CreateSeriesAsync()
   {
-    var result = await Sender.Send(new CreateSeriesCommand
-    {
-      Name = Faker.Company.CompanyName(),
-      Kind = SeriesKind.Regular.Value,
-      CanonicalPolicy = CanonicalPolicy.Always.Value,
-      ContinuityScope = ContinuityScope.None.Value,
-      ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
-      AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.Standard.Value
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateSeriesCommand
+      {
+        Name = Faker.Company.CompanyName(),
+        Kind = SeriesKind.Regular.Value,
+        CanonicalPolicy = CanonicalPolicy.Always.Value,
+        ContinuityScope = ContinuityScope.None.Value,
+        ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
+        AllowedDraftTypes = (int)DraftTypeMask.All,
+        DefaultDraftType = DraftType.Standard.Value,
+      },
+      TestContext.Current.CancellationToken
+    );
     return result.Value;
   }
 
   private async Task<string> CreateCategoryAsync()
   {
-    var result = await Sender.Send(new CreateCategoryCommand
-    {
-      Name = Faker.Commerce.Categories(1)[0] + Faker.Random.AlphaNumeric(8),
-      Description = Faker.Lorem.Sentence()
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateCategoryCommand
+      {
+        Name = Faker.Commerce.Categories(1)[0] + Faker.Random.AlphaNumeric(8),
+        Description = Faker.Lorem.Sentence(),
+      },
+      TestContext.Current.CancellationToken
+    );
     return result.Value;
   }
 
   private async Task<Result> AddCategoryToDraftAsync(string draftId, string categoryId)
   {
-    return await Sender.Send(new SetCategoryDraftCommand
-    {
-      DraftId = draftId,
-      CategoryId = categoryId
-    }, TestContext.Current.CancellationToken);
+    return await Sender.Send(
+      new SetCategoryDraftCommand { DraftId = draftId, CategoryId = categoryId },
+      TestContext.Current.CancellationToken
+    );
   }
 }

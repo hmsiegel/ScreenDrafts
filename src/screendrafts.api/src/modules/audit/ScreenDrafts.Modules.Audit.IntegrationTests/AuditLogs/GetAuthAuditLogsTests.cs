@@ -149,7 +149,8 @@ public sealed class GetAuthAuditLogsTests(AuditIntegrationTestWebAppFactory fact
       UserId: "user-abc",
       ClientId: "screendrafts-public-client",
       IpAddress: "10.0.0.1",
-      Details: """{"session":"abc123"}""");
+      Details: """{"session":"abc123"}"""
+    );
 
     await WriteAuthLogAsync(log);
 
@@ -172,7 +173,8 @@ public sealed class GetAuthAuditLogsTests(AuditIntegrationTestWebAppFactory fact
   private static AuthAuditLog BuildAuthLog(
     string? userId = null,
     string? eventType = null,
-    DateTimeOffset? occurredOnUtc = null) =>
+    DateTimeOffset? occurredOnUtc = null
+  ) =>
     new(
       Id: Guid.NewGuid(),
       OccurredOnUtc: occurredOnUtc ?? DateTimeOffset.UtcNow,
@@ -180,5 +182,6 @@ public sealed class GetAuthAuditLogsTests(AuditIntegrationTestWebAppFactory fact
       UserId: userId,
       ClientId: "screendrafts-public-client",
       IpAddress: null,
-      Details: null);
+      Details: null
+    );
 }

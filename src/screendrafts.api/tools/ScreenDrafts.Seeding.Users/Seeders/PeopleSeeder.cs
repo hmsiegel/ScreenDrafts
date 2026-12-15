@@ -8,11 +8,8 @@ internal sealed class PeopleSeeder(
   ICsvFileService csvFileService,
   UsersDbContext dbContext,
   DraftsDbContext draftsDbContext,
-  IPublicIdGenerator publicIdGenerator)
-  : UserBaseSeeder(
-    logger,
-    csvFileService,
-    dbContext), ICustomSeeder
+  IPublicIdGenerator publicIdGenerator
+) : UserBaseSeeder(logger, csvFileService, dbContext), ICustomSeeder
 {
   private readonly DraftsDbContext _draftsDbContext = draftsDbContext;
   private readonly IPublicIdGenerator _publicIdGenerator = publicIdGenerator;
@@ -20,17 +17,23 @@ internal sealed class PeopleSeeder(
   public int Order => 2;
   public string Name => "people";
 
-  public Task InitializeAsync(CancellationToken cancellationToken = default)
-    => SeedPeopleFromUsersAsync(cancellationToken);
+  public Task InitializeAsync(CancellationToken cancellationToken = default) =>
+    SeedPeopleFromUsersAsync(cancellationToken);
 
   private async Task SeedPeopleFromUsersAsync(CancellationToken cancellationToken)
   {
     const string TableName = "People";
 
-    var users = await _dbContext.Users
-      .AsNoTracking()
+    var users = await _dbContext
+      .Users.AsNoTracking()
       .Where(u => u.PersonId != null)
-      .Select(u => new { UserId = u.Id, u.PersonId, FirstName = u.FirstName.Value, LastName = u.LastName.Value })
+      .Select(u => new
+      {
+        UserId = u.Id,
+        u.PersonId,
+        FirstName = u.FirstName.Value,
+        LastName = u.LastName.Value,
+      })
       .ToListAsync(cancellationToken);
 
     if (users.Count == 0)
@@ -40,8 +43,8 @@ internal sealed class PeopleSeeder(
 
     var personIds = users.Select(u => PersonId.Create(u.PersonId!.Value)).ToHashSet();
 
-    var existingPeople = await _draftsDbContext.People
-      .Where(p => personIds.Contains(p.Id))
+    var existingPeople = await _draftsDbContext
+      .People.Where(p => personIds.Contains(p.Id))
       .ToDictionaryAsync(p => p.Id, cancellationToken);
 
     foreach (var u in users)
@@ -64,18 +67,21 @@ internal sealed class PeopleSeeder(
           lastName: u.LastName!,
           userId: u.UserId.Value,
           id: u.PersonId.Value,
-          displayName: displayName);
+          displayName: displayName
+        );
 
         if (personResult.IsFailure)
         {
-          DatabaseSeedingLoggingMessages.UnableToResolve(_logger, $"User with ID {u.UserId} to Person: {personResult.Error}");
+          DatabaseSeedingLoggingMessages.UnableToResolve(
+            _logger,
+            $"User with ID {u.UserId} to Person: {personResult.Error}"
+          );
           continue;
         }
 
         var newPerson = personResult.Value;
 
         _draftsDbContext.People.Add(newPerson);
-
       }
     }
     await _draftsDbContext.SaveChangesAsync(cancellationToken);

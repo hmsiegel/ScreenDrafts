@@ -3,8 +3,8 @@
 internal sealed class MoviesSeeder(
   DraftsDbContext dbContext,
   ILogger<MoviesSeeder> logger,
-  ICsvFileService csvFileService)
-  : DraftBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
+  ICsvFileService csvFileService
+) : DraftBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
 {
   public int Order => 11;
 
@@ -21,7 +21,8 @@ internal sealed class MoviesSeeder(
 
     var csvMovies = ReadCsv<MoviesCsvModel>(
       new SeedFile(FileNames.MoviesSeeder, SeedFileType.Csv),
-      TableName);
+      TableName
+    );
 
     if (csvMovies.Count == 0)
     {
@@ -29,8 +30,8 @@ internal sealed class MoviesSeeder(
     }
 
     var movieIds = csvMovies.Select(movie => movie.Id).ToList();
-    var existingMovieIds = await _dbContext.Movies
-      .Where(movie => movieIds.Contains(movie.Id))
+    var existingMovieIds = await _dbContext
+      .Movies.Where(movie => movieIds.Contains(movie.Id))
       .Select(movie => movie.Id)
       .ToHashSetAsync(cancellationToken);
 
@@ -44,19 +45,20 @@ internal sealed class MoviesSeeder(
 
     foreach (var movie in newMovies)
     {
-      var newMovie = Movie.Create(
-        publicId: movie.PublicId,
-        movieTitle: movie.Title,
-        mediaType: MediaType.Movie,
-        imdbId: movie.ImdbId,
-        id: movie.Id).Value;
+      var newMovie = Movie
+        .Create(
+          publicId: movie.PublicId,
+          movieTitle: movie.Title,
+          mediaType: MediaType.Movie,
+          imdbId: movie.ImdbId,
+          id: movie.Id
+        )
+        .Value;
 
       _dbContext.Movies.Add(newMovie);
       DatabaseSeedingLoggingMessages.ItemAddedToDatabase(_logger, newMovie.MovieTitle);
     }
 
-    await SaveAndLogAsync(
-      tableName: TableName,
-      count: newMovies.Count);
+    await SaveAndLogAsync(tableName: TableName, count: newMovies.Count);
   }
 }

@@ -9,11 +9,13 @@ public static class PersonFactory
       publicId: _faker.Random.AlphaNumeric(10),
       firstName: _faker.Name.FirstName(),
       lastName: _faker.Name.LastName(),
-      userId: Guid.NewGuid());
+      userId: Guid.NewGuid()
+    );
 
   public static Result<Domain.People.Person> CreatePerson() =>
     Domain.People.Person.Create(
       publicId: _faker.Random.AlphaNumeric(10),
       firstName: _faker.Name.FirstName(),
-      lastName: _faker.Name.LastName());
+      lastName: _faker.Name.LastName()
+    );
 }

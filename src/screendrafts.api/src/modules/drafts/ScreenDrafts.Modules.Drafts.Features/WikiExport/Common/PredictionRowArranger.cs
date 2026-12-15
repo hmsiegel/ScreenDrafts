@@ -104,20 +104,22 @@ internal static partial class PredictionRowArranger
 
     var solos = films.Values.Where(f => f.ByContestant.Count == 1).OrderBy(f => f.Order).ToList();
 
-    var soloCorrect = sets
-      .Select(
+    var soloCorrect = sets.Select(
         (_, c) =>
           new Queue<ArrangeEntry>(
-            solos.Where(f => f.Correct && f.ByContestant.ContainsKey(c)).Select(f => f.ByContestant[c])
+            solos
+              .Where(f => f.Correct && f.ByContestant.ContainsKey(c))
+              .Select(f => f.ByContestant[c])
           )
       )
       .ToArray();
 
-    var soloWrong = sets
-      .Select(
+    var soloWrong = sets.Select(
         (_, c) =>
           new Queue<ArrangeEntry>(
-            solos.Where(f => !f.Correct && f.ByContestant.ContainsKey(c)).Select(f => f.ByContestant[c])
+            solos
+              .Where(f => !f.Correct && f.ByContestant.ContainsKey(c))
+              .Select(f => f.ByContestant[c])
           )
       )
       .ToArray();

@@ -6,7 +6,10 @@ public class ListPermissionsTests(AdministrationIntegrationTestWebAppFactory fac
   [Fact]
   public async Task ListPermissions_ShouldReturnEmpty_WhenNoPermissionsExistAsync()
   {
-    var result = await Sender.Send(new ListPermissionsQuery(), TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new ListPermissionsQuery(),
+      TestContext.Current.CancellationToken
+    );
 
     result.IsSuccess.Should().BeTrue();
     result.Value.Permissions.Should().BeEmpty();
@@ -18,7 +21,10 @@ public class ListPermissionsTests(AdministrationIntegrationTestWebAppFactory fac
     await InsertPermissionAsync("drafts:read");
     await InsertPermissionAsync("drafts:write");
 
-    var result = await Sender.Send(new ListPermissionsQuery(), TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new ListPermissionsQuery(),
+      TestContext.Current.CancellationToken
+    );
 
     result.IsSuccess.Should().BeTrue();
     result.Value.Permissions.Should().Contain(["drafts:read", "drafts:write"]);

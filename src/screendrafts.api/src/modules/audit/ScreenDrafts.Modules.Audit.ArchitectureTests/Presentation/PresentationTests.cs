@@ -1,5 +1,3 @@
 ﻿namespace ScreenDrafts.Modules.Audit.ArchitectureTests.Presentation;
-public class PresentationTests
-{
 
-}
+public class PresentationTests { }

@@ -1,5 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
-
   <PropertyGroup>
     <UserSecretsId>806a6747-2f7d-4a53-83ab-2c3376174ba0</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
@@ -58,7 +57,10 @@
   </PropertyGroup>
 
   <Target Name="NSwag" AfterTargets="PostBuildEvent" Condition=" '${Configuration}' == 'Debug' ">
-    <Exec WorkingDirectory="..\..\.." EnvironmentVariables="ASPNETCORE_ENVIRONMENT=Development" Command="${NSwagExe_Net90} run nswag.json /variables:Configuration=${Configuration}" />
+    <Exec
+      WorkingDirectory="..\..\.."
+      EnvironmentVariables="ASPNETCORE_ENVIRONMENT=Development"
+      Command="${NSwagExe_Net90} run nswag.json /variables:Configuration=${Configuration}"
+    />
   </Target>
-
 </Project>

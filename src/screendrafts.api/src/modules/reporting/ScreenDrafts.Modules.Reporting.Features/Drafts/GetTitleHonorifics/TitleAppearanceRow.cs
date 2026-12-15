@@ -1,7 +1,11 @@
 namespace ScreenDrafts.Modules.Reporting.Features.Drafts.GetTitleHonorifics;
 
 /// <summary>One canonical appearance of a title: the landed pick of that title in one draft part.</summary>
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "Instantiated by Dapper.")]
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+  "Performance",
+  "CA1812:Avoid uninstantiated internal classes",
+  Justification = "Instantiated by Dapper."
+)]
 internal sealed class TitleAppearanceRow
 {
   public string MediaPublicId { get; set; } = string.Empty;

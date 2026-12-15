@@ -9,7 +9,8 @@ public sealed class CommunicationsDomainEventDispatcher : ICommunicationsDomainE
     var handlers = DomainEventHandlersFactory.GetHandlers(
       domainEvent.GetType(),
       provider,
-      typeof(CommunicationsDomainEventDispatcher).Assembly);
+      typeof(CommunicationsDomainEventDispatcher).Assembly
+    );
 
     foreach (var handler in handlers)
     {

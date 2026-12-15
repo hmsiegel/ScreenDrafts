@@ -1,5 +1,4 @@
 using System.Net.Mail;
-
 using ScreenDrafts.Modules.GuestDrafts.Domain.Drafts.ValueObjects;
 using ScreenDrafts.Modules.GuestDrafts.Domain.Invitations.DomainEvents;
 
@@ -52,7 +51,8 @@ public sealed class Invitation : AggregateRoot<InvitationId, Guid>
 
   public DateTime ResendAvailableOnUtc => LastSentOnUtc + ResendCooldown;
 
-  public static string NormalizeEmail(string email) => (email ?? string.Empty).Trim().ToLowerInvariant();
+  public static string NormalizeEmail(string email) =>
+    (email ?? string.Empty).Trim().ToLowerInvariant();
 
   public static Result<Invitation> Create(
     string publicId,

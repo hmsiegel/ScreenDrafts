@@ -21,7 +21,7 @@ public sealed class SubmitPredictionSetTests(DraftsIntegrationTestWebAppFactory 
       ContestantPublicId = contestantPublicId,
       SourceKind = PredictionSourceKind.UI.Value,
       Entries = entries,
-      ActorUserPublicId = GetActorUserPublicIdForContestant(contestantPublicId)
+      ActorUserPublicId = GetActorUserPublicIdForContestant(contestantPublicId),
     };
 
     // Act
@@ -48,18 +48,27 @@ public sealed class SubmitPredictionSetTests(DraftsIntegrationTestWebAppFactory 
       ContestantPublicId = contestantPublicId,
       SourceKind = PredictionSourceKind.UI.Value,
       Entries = MakeEntries(1, 2, 3),
-      ActorUserPublicId = GetActorUserPublicIdForContestant(contestantPublicId)
+      ActorUserPublicId = GetActorUserPublicIdForContestant(contestantPublicId),
     };
 
     // Act
     await Sender.Send(command, TestContext.Current.CancellationToken);
 
     // Assert
-    var draftPart = await DbContext.DraftParts.FirstAsync(dp => dp.PublicId == draftPartPublicId, TestContext.Current.CancellationToken);
-    var contestant = await DbContext.PredictionContestants.FirstAsync(c => c.PublicId == contestantPublicId, TestContext.Current.CancellationToken);
-    var set = await DbContext.DraftPredictionSets
-      .Include(s => s.Entries)
-      .FirstOrDefaultAsync(s => s.DraftPartId == draftPart.Id && s.ContestantId == contestant.Id, TestContext.Current.CancellationToken);
+    var draftPart = await DbContext.DraftParts.FirstAsync(
+      dp => dp.PublicId == draftPartPublicId,
+      TestContext.Current.CancellationToken
+    );
+    var contestant = await DbContext.PredictionContestants.FirstAsync(
+      c => c.PublicId == contestantPublicId,
+      TestContext.Current.CancellationToken
+    );
+    var set = await DbContext
+      .DraftPredictionSets.Include(s => s.Entries)
+      .FirstOrDefaultAsync(
+        s => s.DraftPartId == draftPart.Id && s.ContestantId == contestant.Id,
+        TestContext.Current.CancellationToken
+      );
 
     set.Should().NotBeNull();
     set.Entries.Should().HaveCount(3);
@@ -82,7 +91,7 @@ public sealed class SubmitPredictionSetTests(DraftsIntegrationTestWebAppFactory 
       ContestantPublicId = contestantPublicId,
       SourceKind = PredictionSourceKind.UI.Value,
       Entries = MakeEntries(1, 2, 3),
-      ActorUserPublicId = GetActorUserPublicIdForContestant(contestantPublicId)
+      ActorUserPublicId = GetActorUserPublicIdForContestant(contestantPublicId),
     };
 
     await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -94,11 +103,20 @@ public sealed class SubmitPredictionSetTests(DraftsIntegrationTestWebAppFactory 
     // Assert — resubmission replaces the entries instead of failing
     result.IsSuccess.Should().BeTrue();
 
-    var draftPart = await DbContext.DraftParts.FirstAsync(dp => dp.PublicId == draftPartPublicId, TestContext.Current.CancellationToken);
-    var contestant = await DbContext.PredictionContestants.FirstAsync(c => c.PublicId == contestantPublicId, TestContext.Current.CancellationToken);
-    var set = await DbContext.DraftPredictionSets
-      .Include(s => s.Entries)
-      .FirstAsync(s => s.DraftPartId == draftPart.Id && s.ContestantId == contestant.Id, TestContext.Current.CancellationToken);
+    var draftPart = await DbContext.DraftParts.FirstAsync(
+      dp => dp.PublicId == draftPartPublicId,
+      TestContext.Current.CancellationToken
+    );
+    var contestant = await DbContext.PredictionContestants.FirstAsync(
+      c => c.PublicId == contestantPublicId,
+      TestContext.Current.CancellationToken
+    );
+    var set = await DbContext
+      .DraftPredictionSets.Include(s => s.Entries)
+      .FirstAsync(
+        s => s.DraftPartId == draftPart.Id && s.ContestantId == contestant.Id,
+        TestContext.Current.CancellationToken
+      );
 
     set.Entries.Select(e => e.TmdbId).Should().BeEquivalentTo([4, 5, 6]);
   }
@@ -120,7 +138,7 @@ public sealed class SubmitPredictionSetTests(DraftsIntegrationTestWebAppFactory 
       ContestantPublicId = contestantPublicId,
       SourceKind = PredictionSourceKind.UI.Value,
       Entries = MakeEntries(1, 2, 3, 4), // 4, but only 3 allowed
-      ActorUserPublicId = GetActorUserPublicIdForContestant(contestantPublicId)
+      ActorUserPublicId = GetActorUserPublicIdForContestant(contestantPublicId),
     };
 
     // Act
@@ -128,8 +146,7 @@ public sealed class SubmitPredictionSetTests(DraftsIntegrationTestWebAppFactory 
 
     // Assert
     result.IsFailure.Should().BeTrue();
-    result.Errors.Should().ContainSingle(e =>
-      e.Code == "PredictionErrors.InvalidEntryCount");
+    result.Errors.Should().ContainSingle(e => e.Code == "PredictionErrors.InvalidEntryCount");
   }
 
   [Fact]
@@ -149,7 +166,7 @@ public sealed class SubmitPredictionSetTests(DraftsIntegrationTestWebAppFactory 
       ContestantPublicId = contestantPublicId,
       SourceKind = PredictionSourceKind.UI.Value,
       Entries = MakeEntries(1, 2), // only 2, but 3 allowed — partial saves are valid
-      ActorUserPublicId = GetActorUserPublicIdForContestant(contestantPublicId)
+      ActorUserPublicId = GetActorUserPublicIdForContestant(contestantPublicId),
     };
 
     // Act
@@ -173,7 +190,7 @@ public sealed class SubmitPredictionSetTests(DraftsIntegrationTestWebAppFactory 
       ContestantPublicId = contestantPublicId,
       SourceKind = PredictionSourceKind.UI.Value,
       Entries = MakeEntries(1, 2, 3),
-      ActorUserPublicId = GetActorUserPublicIdForContestant(contestantPublicId)
+      ActorUserPublicId = GetActorUserPublicIdForContestant(contestantPublicId),
     };
 
     // Act
@@ -199,7 +216,7 @@ public sealed class SubmitPredictionSetTests(DraftsIntegrationTestWebAppFactory 
       ContestantPublicId = contestantPublicId,
       SourceKind = PredictionSourceKind.UI.Value,
       Entries = MakeEntries(1, 2, 3),
-      ActorUserPublicId = GetActorUserPublicIdForContestant(contestantPublicId)
+      ActorUserPublicId = GetActorUserPublicIdForContestant(contestantPublicId),
     };
 
     // Act
@@ -224,7 +241,7 @@ public sealed class SubmitPredictionSetTests(DraftsIntegrationTestWebAppFactory 
       ContestantPublicId = "pc_nonexistent123",
       SourceKind = PredictionSourceKind.UI.Value,
       Entries = MakeEntries(1, 2, 3),
-      ActorUserPublicId = $"u_{Faker.Random.AlphaNumeric(16)}"
+      ActorUserPublicId = $"u_{Faker.Random.AlphaNumeric(16)}",
     };
 
     // Act
@@ -251,7 +268,7 @@ public sealed class SubmitPredictionSetTests(DraftsIntegrationTestWebAppFactory 
       ContestantPublicId = contestantPublicId,
       SourceKind = PredictionSourceKind.UI.Value,
       Entries = MakeEntries(1, 2, 3),
-      ActorUserPublicId = GetActorUserPublicIdForContestant(contestantPublicId)
+      ActorUserPublicId = GetActorUserPublicIdForContestant(contestantPublicId),
     };
 
     // Act
@@ -259,8 +276,7 @@ public sealed class SubmitPredictionSetTests(DraftsIntegrationTestWebAppFactory 
 
     // Assert
     result.IsFailure.Should().BeTrue();
-    result.Errors.Should().ContainSingle(e =>
-      e.Code == "PredictionErrors.RulesNotFound");
+    result.Errors.Should().ContainSingle(e => e.Code == "PredictionErrors.RulesNotFound");
   }
 
   [Fact]
@@ -272,13 +288,16 @@ public sealed class SubmitPredictionSetTests(DraftsIntegrationTestWebAppFactory 
     var contestantPublicId = await CreateContestantPublicIdAsync();
 
     // Set rules with a past deadline
-    await Sender.Send(new SetDraftPartPredictionRulesCommand
-    {
-      DraftPartPublicId = draftPartPublicId,
-      PredictionMode = PredictionMode.UnorderedAll.Value,
-      RequiredCount = 3,
-      DeadlineUtc = DateTime.UtcNow.AddDays(-1)
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new SetDraftPartPredictionRulesCommand
+      {
+        DraftPartPublicId = draftPartPublicId,
+        PredictionMode = PredictionMode.UnorderedAll.Value,
+        RequiredCount = 3,
+        DeadlineUtc = DateTime.UtcNow.AddDays(-1),
+      },
+      TestContext.Current.CancellationToken
+    );
     await EnsurePredictorConfiguredAsync(draftPartPublicId, contestantPublicId);
 
     var command = new SubmitPredictionSetCommand
@@ -288,7 +307,7 @@ public sealed class SubmitPredictionSetTests(DraftsIntegrationTestWebAppFactory 
       ContestantPublicId = contestantPublicId,
       SourceKind = PredictionSourceKind.UI.Value,
       Entries = MakeEntries(1, 2, 3),
-      ActorUserPublicId = GetActorUserPublicIdForContestant(contestantPublicId)
+      ActorUserPublicId = GetActorUserPublicIdForContestant(contestantPublicId),
     };
 
     // Act
@@ -304,5 +323,9 @@ public sealed class SubmitPredictionSetTests(DraftsIntegrationTestWebAppFactory 
   // ──────────────────────────────────────────────────────────────────────
 
   private static IReadOnlyList<PredictionEntryDto> MakeEntries(params int[] tmdbIds) =>
-    [.. tmdbIds.Select((id, i) => new PredictionEntryDto { TmdbId = id, MediaTitle = $"Movie {i + 1}" })];
+    [
+      .. tmdbIds.Select(
+        (id, i) => new PredictionEntryDto { TmdbId = id, MediaTitle = $"Movie {i + 1}" }
+      ),
+    ];
 }

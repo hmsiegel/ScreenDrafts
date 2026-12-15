@@ -9,7 +9,8 @@ public class MoviesIntegrationEventDispatcher : IMoviesIntegrationEventDispatche
     var handlers = IntegrationEventHandlersFactory.GetHandlers(
       integrationEvent.GetType(),
       provider,
-      typeof(MoviesIntegrationEventDispatcher).Assembly);
+      typeof(MoviesIntegrationEventDispatcher).Assembly
+    );
 
     foreach (var handler in handlers)
     {

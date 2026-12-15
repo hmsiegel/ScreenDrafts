@@ -6,17 +6,14 @@ namespace ScreenDrafts.Seeding.Drafts.Seeders.DraftReleases;
 internal sealed partial class DraftReleaseSeeder(
   DraftsDbContext dbContext,
   ILogger<DraftReleaseSeeder> logger,
-  ICsvFileService csvFileService)
-  : DraftBaseSeeder(
-    dbContext,
-    logger,
-    csvFileService), ICustomSeeder
+  ICsvFileService csvFileService
+) : DraftBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
 {
   public int Order => 6;
   public string Name => "draft_releases";
 
-  public Task InitializeAsync(CancellationToken cancellationToken = default)
-    => SeedDraftReleasesAsync(cancellationToken);
+  public Task InitializeAsync(CancellationToken cancellationToken = default) =>
+    SeedDraftReleasesAsync(cancellationToken);
 
   private async Task SeedDraftReleasesAsync(CancellationToken cancellationToken)
   {
@@ -24,26 +21,20 @@ internal sealed partial class DraftReleaseSeeder(
 
     var rows = ReadCsv<DraftReleaseCsvModel>(
       new SeedFile(FileNames.DraftReleasesSeeder, SeedFileType.Csv),
-      TableName);
+      TableName
+    );
 
     if (rows is null || rows.Count == 0)
     {
       return;
     }
 
-    var partIds = rows
-      .Select(r => DraftPartId.Create(r.PartId))
-      .Distinct()
-      .ToList();
+    var partIds = rows.Select(r => DraftPartId.Create(r.PartId)).Distinct().ToList();
 
-    var partToDraftRows = await _dbContext.DraftParts
-      .AsNoTracking()
+    var partToDraftRows = await _dbContext
+      .DraftParts.AsNoTracking()
       .Where(p => partIds.Contains(p.Id))
-      .Select(p => new
-      {
-        PartId = p.Id,
-        p.DraftId
-      })
+      .Select(p => new { PartId = p.Id, p.DraftId })
       .ToListAsync(cancellationToken);
 
     var draftIdByPartId = partToDraftRows.ToDictionary(x => x.PartId.Value, x => x.DraftId);
@@ -53,27 +44,28 @@ internal sealed partial class DraftReleaseSeeder(
       Log_DraftPartNotFound(Format(r));
     }
 
-    var resolved = rows
-      .Where(r => draftIdByPartId.ContainsKey(r.PartId))
+    var resolved = rows.Where(r => draftIdByPartId.ContainsKey(r.PartId))
       .Select(r => new ResolvedRow(
         DraftPartId: DraftPartId.Create(r.PartId),
         DraftId: draftIdByPartId[r.PartId],
         ReleaseChannel: ReleaseChannel.FromValue(r.ReleaseChannelId),
         EpisodeNumber: r.EpisodeNumber,
         ReleaseDate: DateOnly.Parse(r.ReleaseDate, CultureInfo.InvariantCulture),
-        SeriesId: SeriesId.Create(r.SeriesId)))
+        SeriesId: SeriesId.Create(r.SeriesId)
+      ))
       .ToList();
 
-
-    var existingPartReleases = await _dbContext.DraftReleases
-      .Where(dr => partIds.Contains(dr.PartId))
+    var existingPartReleases = await _dbContext
+      .DraftReleases.Where(dr => partIds.Contains(dr.PartId))
       .ToListAsync(cancellationToken);
 
     var existingByKey = existingPartReleases.ToDictionary(
       x => (x.PartId.Value, x.ReleaseChannel.Value),
-      x => x);
+      x => x
+    );
 
-    int inserts = 0, updates = 0;
+    int inserts = 0,
+      updates = 0;
 
     foreach (var r in resolved)
     {
@@ -84,11 +76,16 @@ internal sealed partial class DraftReleaseSeeder(
         var create = DraftRelease.Create(
           partId: r.DraftPartId,
           releaseChannel: r.ReleaseChannel,
-          releaseDate: r.ReleaseDate);
+          releaseDate: r.ReleaseDate
+        );
 
         if (create.IsFailure)
         {
-          Log_CreateDraftReleaseFailed(r.DraftPartId.Value, r.ReleaseChannel.Value, string.Join("; ", create.Errors.Select(e => e.Code)));
+          Log_CreateDraftReleaseFailed(
+            r.DraftPartId.Value,
+            r.ReleaseChannel.Value,
+            string.Join("; ", create.Errors.Select(e => e.Code))
+          );
           continue;
         }
 
@@ -103,7 +100,11 @@ internal sealed partial class DraftReleaseSeeder(
 
           if (set.IsFailure)
           {
-            Log_UpdateReleaseDateFailed(entity.PartId.Value, entity.ReleaseChannel.Value, string.Join("; ", set.Errors.Select(e => e.Code)));
+            Log_UpdateReleaseDateFailed(
+              entity.PartId.Value,
+              entity.ReleaseChannel.Value,
+              string.Join("; ", set.Errors.Select(e => e.Code))
+            );
             continue;
           }
 
@@ -112,11 +113,18 @@ internal sealed partial class DraftReleaseSeeder(
       }
     }
 
-    var episodeByDraftChannel = new Dictionary<(Guid DraftId, int ReleaseChannel, Guid SeriesId), int?>();
+    var episodeByDraftChannel =
+      new Dictionary<(Guid DraftId, int ReleaseChannel, Guid SeriesId), int?>();
 
-    foreach (var g in resolved.GroupBy(x => (x.DraftId.Value, x.ReleaseChannel.Value, x.SeriesId.Value)))
+    foreach (
+      var g in resolved.GroupBy(x => (x.DraftId.Value, x.ReleaseChannel.Value, x.SeriesId.Value))
+    )
     {
-      var nonNull = g.Select(x => x.EpisodeNumber).Where(en => en.HasValue).Select(en => en!.Value).Distinct().ToList();
+      var nonNull = g.Select(x => x.EpisodeNumber)
+        .Where(en => en.HasValue)
+        .Select(en => en!.Value)
+        .Distinct()
+        .ToList();
 
       if (nonNull.Count == 0)
       {
@@ -142,7 +150,7 @@ internal sealed partial class DraftReleaseSeeder(
         kv.Key.DraftId,
         kv.Key.ReleaseChannel,
         EpisodeNumber = kv.Value!.Value,
-        kv.Key.SeriesId
+        kv.Key.SeriesId,
       })
       .ToList();
 
@@ -153,7 +161,11 @@ internal sealed partial class DraftReleaseSeeder(
 
     foreach (var c in collisions)
     {
-      Log_EpisodeNumberCollision(c.Key.ReleaseChannel, c.Key.EpisodeNumber, string.Join(", ", c.Select(x => x.DraftId)));
+      Log_EpisodeNumberCollision(
+        c.Key.ReleaseChannel,
+        c.Key.EpisodeNumber,
+        string.Join(", ", c.Select(x => x.DraftId))
+      );
     }
 
     var collisionKeys = collisions.Select(c => c.Key).ToHashSet();
@@ -164,15 +176,17 @@ internal sealed partial class DraftReleaseSeeder(
 
     var draftIds = validCandidates.Select(c => DraftId.Create(c.DraftId)).Distinct().ToList();
 
-    var existingChannelReleases = await _dbContext.DraftChannelReleases
-      .Where(dcr => draftIds.Contains(dcr.DraftId))
+    var existingChannelReleases = await _dbContext
+      .DraftChannelReleases.Where(dcr => draftIds.Contains(dcr.DraftId))
       .ToListAsync(cancellationToken);
 
     var existingChannelByKey = existingChannelReleases.ToDictionary(
       x => (x.DraftId.Value, x.ReleaseChannel.Value, x.SeriesId.Value),
-      x => x);
+      x => x
+    );
 
-    int channelInserts = 0, channelUpdates = 0;
+    int channelInserts = 0,
+      channelUpdates = 0;
 
     foreach (var c in validCandidates)
     {
@@ -184,11 +198,17 @@ internal sealed partial class DraftReleaseSeeder(
           draftId: DraftId.Create(c.DraftId),
           releaseChannel: ReleaseChannel.FromValue(c.ReleaseChannel),
           seriesId: SeriesId.Create(c.SeriesId),
-          episodeNumber: c.EpisodeNumber);
+          episodeNumber: c.EpisodeNumber
+        );
 
         if (create.IsFailure)
         {
-          Log_CreateDraftChannelReleaseFailed(c.DraftId, c.ReleaseChannel, c.EpisodeNumber, string.Join("; ", create.Errors.Select(e => e.Code)));
+          Log_CreateDraftChannelReleaseFailed(
+            c.DraftId,
+            c.ReleaseChannel,
+            c.EpisodeNumber,
+            string.Join("; ", create.Errors.Select(e => e.Code))
+          );
           continue;
         }
 
@@ -202,7 +222,11 @@ internal sealed partial class DraftReleaseSeeder(
           var set = entity.SetEpisodeNumber(c.EpisodeNumber);
           if (set.IsFailure)
           {
-            Log_UpdateEpisodeNumberFailed(c.DraftId, c.ReleaseChannel, string.Join("; ", set.Errors.Select(e => e.Code)));
+            Log_UpdateEpisodeNumberFailed(
+              c.DraftId,
+              c.ReleaseChannel,
+              string.Join("; ", set.Errors.Select(e => e.Code))
+            );
             continue;
           }
           channelUpdates++;
@@ -214,8 +238,8 @@ internal sealed partial class DraftReleaseSeeder(
     Log_SeedingCompleted(inserts, updates, rows.Count - inserts - updates);
   }
 
-  private static string Format(DraftReleaseCsvModel model)
-    => $"DraftPartId: {model.PartId}, ReleaseChannelId: {model.ReleaseChannelId}, EpisodeNumber: {model.EpisodeNumber}, ReleaseDate: {model.ReleaseDate}";
+  private static string Format(DraftReleaseCsvModel model) =>
+    $"DraftPartId: {model.PartId}, ReleaseChannelId: {model.ReleaseChannelId}, EpisodeNumber: {model.EpisodeNumber}, ReleaseDate: {model.ReleaseDate}";
 
   private sealed record ResolvedRow(
     DraftPartId DraftPartId,
@@ -223,33 +247,79 @@ internal sealed partial class DraftReleaseSeeder(
     SeriesId SeriesId,
     ReleaseChannel ReleaseChannel,
     int? EpisodeNumber,
-    DateOnly ReleaseDate);
+    DateOnly ReleaseDate
+  );
 
   // LoggerMessage delegates
   [LoggerMessage(LogLevel.Error, "DraftPart not found for DraftRelease record: {Record}")]
   private partial void Log_DraftPartNotFound(string record);
 
-  [LoggerMessage(LogLevel.Error, "Inconsistent episode numbers for DraftId: {DraftId}, ReleaseChannel: {ReleaseChannel}. Distinct episode numbers: {EpisodeNumbers}")]
-  private partial void Log_InconsistentEpisodeNumbers(Guid draftId, int releaseChannel, string episodeNumbers);
+  [LoggerMessage(
+    LogLevel.Error,
+    "Inconsistent episode numbers for DraftId: {DraftId}, ReleaseChannel: {ReleaseChannel}. Distinct episode numbers: {EpisodeNumbers}"
+  )]
+  private partial void Log_InconsistentEpisodeNumbers(
+    Guid draftId,
+    int releaseChannel,
+    string episodeNumbers
+  );
 
-  [LoggerMessage(LogLevel.Error, "Episode number collision for ReleaseChannel: {ReleaseChannel}, EpisodeNumber: {EpisodeNumber}. Colliding DraftIds: {DraftIds}")]
-  private partial void Log_EpisodeNumberCollision(int releaseChannel, int episodeNumber, string draftIds);
+  [LoggerMessage(
+    LogLevel.Error,
+    "Episode number collision for ReleaseChannel: {ReleaseChannel}, EpisodeNumber: {EpisodeNumber}. Colliding DraftIds: {DraftIds}"
+  )]
+  private partial void Log_EpisodeNumberCollision(
+    int releaseChannel,
+    int episodeNumber,
+    string draftIds
+  );
 
-  [LoggerMessage(LogLevel.Error, "Failed to create DraftRelease entity (DraftPartId: {DraftPartId}, ReleaseChannel: {ReleaseChannel}). Errors: {Errors}")]
-  private partial void Log_CreateDraftReleaseFailed(Guid draftPartId, int releaseChannel, string errors);
+  [LoggerMessage(
+    LogLevel.Error,
+    "Failed to create DraftRelease entity (DraftPartId: {DraftPartId}, ReleaseChannel: {ReleaseChannel}). Errors: {Errors}"
+  )]
+  private partial void Log_CreateDraftReleaseFailed(
+    Guid draftPartId,
+    int releaseChannel,
+    string errors
+  );
 
-  [LoggerMessage(LogLevel.Error, "Failed to create DraftChannelRelease entity (DraftId: {DraftId}, ReleaseChannel: {ReleaseChannel}, EpisodeNumber: {EpisodeNumber}). Errors: {Errors}")]
-  private partial void Log_CreateDraftChannelReleaseFailed(Guid draftId, int releaseChannel, int? episodeNumber, string errors);
+  [LoggerMessage(
+    LogLevel.Error,
+    "Failed to create DraftChannelRelease entity (DraftId: {DraftId}, ReleaseChannel: {ReleaseChannel}, EpisodeNumber: {EpisodeNumber}). Errors: {Errors}"
+  )]
+  private partial void Log_CreateDraftChannelReleaseFailed(
+    Guid draftId,
+    int releaseChannel,
+    int? episodeNumber,
+    string errors
+  );
 
-  [LoggerMessage(LogLevel.Error, "Failed to update ReleaseDate for DraftRelease entity (PartId: {PartId}, ReleaseChannel: {ReleaseChannel}). Errors: {Errors}")]
+  [LoggerMessage(
+    LogLevel.Error,
+    "Failed to update ReleaseDate for DraftRelease entity (PartId: {PartId}, ReleaseChannel: {ReleaseChannel}). Errors: {Errors}"
+  )]
   private partial void Log_UpdateReleaseDateFailed(Guid partId, int releaseChannel, string errors);
 
-  [LoggerMessage(LogLevel.Error, "DraftId mismatch for existing DraftRelease entity. Record: {Record}, Existing DraftId: {ExistingDraftId}, New DraftId: {NewDraftId}")]
+  [LoggerMessage(
+    LogLevel.Error,
+    "DraftId mismatch for existing DraftRelease entity. Record: {Record}, Existing DraftId: {ExistingDraftId}, New DraftId: {NewDraftId}"
+  )]
   private partial void Log_DraftIdMismatch(string record, Guid existingDraftId, Guid newDraftId);
 
-  [LoggerMessage(LogLevel.Error, "Failed to update EpisodeNumber for DraftChannelRelease entity (DraftId: {DraftId}, ReleaseChannel: {ReleaseChannel}). Errors: {Errors}")]
-  private partial void Log_UpdateEpisodeNumberFailed(Guid draftId, int releaseChannel, string errors);
+  [LoggerMessage(
+    LogLevel.Error,
+    "Failed to update EpisodeNumber for DraftChannelRelease entity (DraftId: {DraftId}, ReleaseChannel: {ReleaseChannel}). Errors: {Errors}"
+  )]
+  private partial void Log_UpdateEpisodeNumberFailed(
+    Guid draftId,
+    int releaseChannel,
+    string errors
+  );
 
-  [LoggerMessage(LogLevel.Information, "DraftRelease seeding completed. Inserts: {Inserts}, Updates: {Updates}, Skipped: {Skipped}")]
+  [LoggerMessage(
+    LogLevel.Information,
+    "DraftRelease seeding completed. Inserts: {Inserts}, Updates: {Updates}, Skipped: {Skipped}"
+  )]
   private partial void Log_SeedingCompleted(int inserts, int updates, int skipped);
 }

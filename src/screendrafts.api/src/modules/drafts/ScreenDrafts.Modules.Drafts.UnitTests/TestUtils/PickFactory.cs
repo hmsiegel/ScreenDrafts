@@ -24,7 +24,8 @@ public static class PickFactory
       draftPosition: position,
       playOrder: playOrder,
       participantId: participantId,
-      canonicalPolicyValue: canonicalPolicyValue);
+      canonicalPolicyValue: canonicalPolicyValue
+    );
 
     if (pickIdResult.IsFailure)
     {

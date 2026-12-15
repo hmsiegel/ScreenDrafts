@@ -8,10 +8,10 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<ListPeopleRequest, PeopleC
     Description(x =>
     {
       x.WithName(DraftsOpenApi.Names.People_ListPeople)
-      .WithTags(DraftsOpenApi.Tags.People)
-      .Produces<PeopleCollectionResponse>(StatusCodes.Status200OK)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden);
+        .WithTags(DraftsOpenApi.Tags.People)
+        .Produces<PeopleCollectionResponse>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden);
     });
     Policies(DraftsAuth.Permissions.PersonList);
   }
@@ -25,5 +25,3 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<ListPeopleRequest, PeopleC
     await this.SendOkAsync(result, ct);
   }
 }
-
-

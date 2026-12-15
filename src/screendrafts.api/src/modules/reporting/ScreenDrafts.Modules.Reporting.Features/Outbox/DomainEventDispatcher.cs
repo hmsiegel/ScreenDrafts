@@ -9,7 +9,8 @@ public sealed class ReportingDomainEventDispatcher : IReportingDomainEventDispat
     var handlers = DomainEventHandlersFactory.GetHandlers(
       domainEvent.GetType(),
       provider,
-      typeof(ReportingDomainEventDispatcher).Assembly);
+      typeof(ReportingDomainEventDispatcher).Assembly
+    );
 
     foreach (var handler in handlers)
     {

@@ -5,4 +5,5 @@ internal sealed record StatsMetricDefinition(
   string Label,
   string Format,
   string Description,
-  IReadOnlyList<string> GroupBys);
+  IReadOnlyList<string> GroupBys
+);

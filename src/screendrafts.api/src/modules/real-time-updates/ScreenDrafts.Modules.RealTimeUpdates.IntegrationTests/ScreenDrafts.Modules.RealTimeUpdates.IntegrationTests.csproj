@@ -1,13 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
-
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\common\ScreenDrafts.Common.IntegrationTests\ScreenDrafts.Common.IntegrationTests.csproj" />
     <ProjectReference Include="..\ScreenDrafts.Modules.RealTimeUpdates.Features\ScreenDrafts.Modules.RealTimeUpdates.Features.csproj" />
   </ItemGroup>
-
 </Project>

@@ -7,7 +7,8 @@ public sealed class DrafterHonorificEntity : Entity<DrafterHonorificId>
     DrafterHonorific honorific,
     int appearanceCount,
     DateTime updateAtUtc,
-    DrafterHonorificId? id = null)
+    DrafterHonorificId? id = null
+  )
     : base(id ?? DrafterHonorificId.CreateUnique())
   {
     DrafterIdValue = drafterIdValue;
@@ -16,10 +17,7 @@ public sealed class DrafterHonorificEntity : Entity<DrafterHonorificId>
     UpdateAtUtc = updateAtUtc;
   }
 
-  private DrafterHonorificEntity()
-  {
-
-  }
+  private DrafterHonorificEntity() { }
 
   public Guid DrafterIdValue { get; private set; }
   public DrafterHonorific Honorific { get; private set; } = DrafterHonorific.None;
@@ -29,12 +27,14 @@ public sealed class DrafterHonorificEntity : Entity<DrafterHonorificId>
   public static DrafterHonorificEntity Create(
     Guid drafterIdValue,
     DrafterHonorific honorific,
-    int appearanceCount)
+    int appearanceCount
+  )
   {
     return new DrafterHonorificEntity(
       drafterIdValue: drafterIdValue,
       honorific: honorific,
       appearanceCount: appearanceCount,
-      updateAtUtc: DateTime.UtcNow);
+      updateAtUtc: DateTime.UtcNow
+    );
   }
 }

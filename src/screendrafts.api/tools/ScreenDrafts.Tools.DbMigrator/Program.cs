@@ -21,9 +21,8 @@ try
 
   var bootstrapResult = DeployChanges
     .To.PostgresqlDatabase(bootstrapConnectionString)
-    .WithScriptsEmbeddedInAssembly(
-      typeof(Program).Assembly,
-      s => s.EndsWith("0001_create_schema.sql", StringComparison.OrdinalIgnoreCase)
+    .WithScriptsEmbeddedInAssembly(typeof(Program).Assembly, s =>
+      s.EndsWith("0001_create_schema.sql", StringComparison.OrdinalIgnoreCase)
     )
     .WithTransaction()
     .JournalToPostgresqlTable("public", "schema_versions_bootstrap")
@@ -60,13 +59,11 @@ try
     // Run the EF baseline script with no transaction wrapping.
     var efResult = DeployChanges
       .To.PostgresqlDatabase(connectionString)
-      .WithScriptsEmbeddedInAssembly(
-        typeof(Program).Assembly,
-        s =>
-          s.StartsWith(
-            $"ScreenDrafts.Tools.DbMigrator.Scripts.{module}.",
-            StringComparison.OrdinalIgnoreCase
-          ) && s.Contains("_ef_", StringComparison.OrdinalIgnoreCase)
+      .WithScriptsEmbeddedInAssembly(typeof(Program).Assembly, s =>
+        s.StartsWith(
+          $"ScreenDrafts.Tools.DbMigrator.Scripts.{module}.",
+          StringComparison.OrdinalIgnoreCase
+        ) && s.Contains("_ef_", StringComparison.OrdinalIgnoreCase)
       )
       .WithoutTransaction()
       .WithVariablesDisabled()
@@ -83,15 +80,13 @@ try
 
     var sqlResult = DeployChanges
       .To.PostgresqlDatabase(connectionString)
-      .WithScriptsEmbeddedInAssembly(
-        typeof(Program).Assembly,
-        s =>
-          s.StartsWith(
-            $"ScreenDrafts.Tools.DbMigrator.Scripts.{module}.",
-            StringComparison.OrdinalIgnoreCase
-          )
-          && !s.Contains("_ef_", StringComparison.OrdinalIgnoreCase)
-          && !s.EndsWith("0001_create_schema.sql", StringComparison.OrdinalIgnoreCase)
+      .WithScriptsEmbeddedInAssembly(typeof(Program).Assembly, s =>
+        s.StartsWith(
+          $"ScreenDrafts.Tools.DbMigrator.Scripts.{module}.",
+          StringComparison.OrdinalIgnoreCase
+        )
+        && !s.Contains("_ef_", StringComparison.OrdinalIgnoreCase)
+        && !s.EndsWith("0001_create_schema.sql", StringComparison.OrdinalIgnoreCase)
       )
       .WithTransaction()
       .WithVariablesDisabled()
@@ -114,9 +109,8 @@ try
   // Cross-shema scripts - run as postgres superuser so they can read across module schema boundaries.
   var crossSchemaResult = DeployChanges
     .To.PostgresqlDatabase(bootstrapConnectionString)
-    .WithScriptsEmbeddedInAssembly(
-      typeof(Program).Assembly,
-      s => s.Contains("_crossschema_", StringComparison.OrdinalIgnoreCase)
+    .WithScriptsEmbeddedInAssembly(typeof(Program).Assembly, s =>
+      s.Contains("_crossschema_", StringComparison.OrdinalIgnoreCase)
     )
     .WithTransaction()
     .WithVariablesDisabled()

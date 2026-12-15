@@ -11,7 +11,12 @@ namespace ScreenDrafts.Modules.Movies.IntegrationTests.Movies;
 public sealed class SyncMediaPeopleTests(MoviesIntegrationTestWebAppFactory factory)
   : MoviesIntegrationTest(factory)
 {
-  private async Task<Media> CreateMediaWithNoCastAsync(MediaType? mediaType = null, int? tvSeriesTmdbId = null, int? seasonNumber = null, int? episodeNumber = null)
+  private async Task<Media> CreateMediaWithNoCastAsync(
+    MediaType? mediaType = null,
+    int? tvSeriesTmdbId = null,
+    int? seasonNumber = null,
+    int? episodeNumber = null
+  )
   {
     var movie = MovieFactory.CreateMovie().Value;
     var effectiveMediaType = mediaType ?? movie.MediaType;
@@ -180,7 +185,9 @@ public sealed class SyncMediaPeopleTests(MoviesIntegrationTestWebAppFactory fact
     (await Sender.Send(command, TestContext.Current.CancellationToken)).IsSuccess.Should().BeTrue();
 
     // Act -- sync again with the identical director
-    (await Sender.Send(command, TestContext.Current.CancellationToken)).IsSuccess.Should().BeTrue();
+    (await Sender.Send(command, TestContext.Current.CancellationToken))
+      .IsSuccess.Should()
+      .BeTrue();
 
     // Assert
     var response = await GetMediaAsync(media.PublicId);
@@ -213,7 +220,10 @@ public sealed class SyncMediaPeopleTests(MoviesIntegrationTestWebAppFactory fact
     var response = await GetMediaAsync(media.PublicId);
     response.Directors.Should().ContainSingle(d => d.Name == person.Name);
     response.Actors.Should().ContainSingle(a => a.Name == person.Name);
-    response.Directors[0].Id.Should().Be(response.Actors[0].Id, "both roles resolve to the same Person");
+    response
+      .Directors[0]
+      .Id.Should()
+      .Be(response.Actors[0].Id, "both roles resolve to the same Person");
   }
 
   [Fact]

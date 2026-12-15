@@ -1,7 +1,6 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Features.Predictions.ClosePredictionSeason;
 
 internal sealed class Endpoint : ScreenDraftsEndpoint<ClosePredictionSeasonRequest>
-
 {
   public override void Configure()
   {
@@ -25,9 +24,9 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<ClosePredictionSeasonReque
     var command = new ClosePredictionSeasonCommand
     {
       SeasonPublicId = req.SeasonPublicId,
-      EndsOn = req.EndsOn
+      EndsOn = req.EndsOn,
     };
-    
+
     var result = await Sender.Send(command, ct);
 
     await this.SendNoContentAsync(result, ct);

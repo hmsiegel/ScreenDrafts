@@ -7,4 +7,3 @@ internal sealed record CreatePersonRequest
   public string LastName { get; init; } = string.Empty;
   public string PublicId { get; init; } = string.Empty;
 }
-

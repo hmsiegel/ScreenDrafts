@@ -1,7 +1,6 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Domain.SeriesAggregate.Enums;
 
-public sealed class DraftType(string name, int value)
-  : SmartEnum<DraftType>(name, value)
+public sealed class DraftType(string name, int value) : SmartEnum<DraftType>(name, value)
 {
   public static readonly DraftType Standard = new(nameof(Standard), 0);
   public static readonly DraftType MiniMega = new(nameof(MiniMega), 1);

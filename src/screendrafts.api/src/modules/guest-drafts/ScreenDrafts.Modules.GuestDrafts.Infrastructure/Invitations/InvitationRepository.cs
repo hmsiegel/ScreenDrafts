@@ -16,8 +16,10 @@ internal sealed class InvitationRepository(GuestDraftsDbContext dbContext) : IIn
   public Task<Invitation?> GetByIdAsync(InvitationId id, CancellationToken cancellationToken) =>
     _dbContext.Invitations.FirstOrDefaultAsync(i => i.Id == id, cancellationToken);
 
-  public Task<Invitation?> GetByPublicIdAsync(string publicId, CancellationToken cancellationToken) =>
-    _dbContext.Invitations.FirstOrDefaultAsync(i => i.PublicId == publicId, cancellationToken);
+  public Task<Invitation?> GetByPublicIdAsync(
+    string publicId,
+    CancellationToken cancellationToken
+  ) => _dbContext.Invitations.FirstOrDefaultAsync(i => i.PublicId == publicId, cancellationToken);
 
   public Task<List<Invitation>> GetAllAsync(CancellationToken cancellationToken) =>
     _dbContext.Invitations.ToListAsync(cancellationToken);

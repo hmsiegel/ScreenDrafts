@@ -8,12 +8,12 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<ApplyVetoOverrideRequest>
     Description(x =>
     {
       x.WithTags(DraftsOpenApi.Tags.DraftParts)
-      .WithName(DraftsOpenApi.Names.DraftParts_ApplyVetoOverride)
-      .Produces(StatusCodes.Status204NoContent)
-      .Produces(StatusCodes.Status400BadRequest)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden)
-      .Produces(StatusCodes.Status404NotFound);
+        .WithName(DraftsOpenApi.Names.DraftParts_ApplyVetoOverride)
+        .Produces(StatusCodes.Status204NoContent)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden)
+        .Produces(StatusCodes.Status404NotFound);
     });
     Policies(DraftsAuth.Permissions.PickVetoOverride);
   }
@@ -43,7 +43,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<ApplyVetoOverrideRequest>
       PlayOrder = req.PlayOrder,
       ParticipantIdValue = req.ParticipantIdValue,
       ParticipantKind = participantKind,
-      ActorPublicId = actorPublicId
+      ActorPublicId = actorPublicId,
     };
 
     var result = await Sender.Send(command, ct);

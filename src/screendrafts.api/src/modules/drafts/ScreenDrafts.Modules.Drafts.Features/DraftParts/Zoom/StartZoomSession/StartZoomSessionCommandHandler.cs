@@ -2,21 +2,27 @@
 
 internal sealed class StartZoomSessionCommandHandler(
   IDraftPartRepository draftPartRepository,
-  IZoomSessionTokenService zoomSessionTokenService)
-  : ICommandHandler<StartZoomSessionCommand, StartZoomSessionResult>
+  IZoomSessionTokenService zoomSessionTokenService
+) : ICommandHandler<StartZoomSessionCommand, StartZoomSessionResult>
 {
   private readonly IDraftPartRepository _draftPartRepository = draftPartRepository;
   private readonly IZoomSessionTokenService _zoomSessionTokenService = zoomSessionTokenService;
 
   public async Task<Result<StartZoomSessionResult>> Handle(
     StartZoomSessionCommand request,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken
+  )
   {
-    var draftPart = await _draftPartRepository.GetByPublicIdAsync(request.DraftPartPublicId, cancellationToken);
+    var draftPart = await _draftPartRepository.GetByPublicIdAsync(
+      request.DraftPartPublicId,
+      cancellationToken
+    );
 
     if (draftPart is null)
     {
-      return Result.Failure<StartZoomSessionResult>(DraftPartErrors.NotFound(request.DraftPartPublicId));
+      return Result.Failure<StartZoomSessionResult>(
+        DraftPartErrors.NotFound(request.DraftPartPublicId)
+      );
     }
 
     var sessionName = $"screendrafts-{request.DraftPartPublicId}";
@@ -31,14 +37,11 @@ internal sealed class StartZoomSessionCommandHandler(
     var token = _zoomSessionTokenService.GenerateToken(
       userIdentity: request.HostPublicId,
       sessionName: sessionName,
-      role: ZoomSessionRole.Host);
+      role: ZoomSessionRole.Host
+    );
 
     _draftPartRepository.Update(draftPart);
 
-    return Result.Success(new StartZoomSessionResult
-    {
-      SessionName = sessionName,
-      Token = token
-    });
+    return Result.Success(new StartZoomSessionResult { SessionName = sessionName, Token = token });
   }
 }

@@ -143,11 +143,7 @@ public sealed class GuestDraftPickSubmittedConsumerTests
     await consumer.Handle(integrationEvent, CancellationToken.None);
 
     // Assert
-    logger
-      .Entries.Should()
-      .ContainSingle()
-      .Which.Level.Should()
-      .Be(LogLevel.Warning);
+    logger.Entries.Should().ContainSingle().Which.Level.Should().Be(LogLevel.Warning);
   }
 
   // -------------------------------------------------------------------------

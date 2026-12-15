@@ -13,7 +13,10 @@ public sealed class GetDrafterTests(DraftsIntegrationTestWebAppFactory factory)
     var drafterId = await CreateDrafterAsync();
 
     // Act
-    var result = await Sender.Send(new GetDrafterQuery(drafterId), TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new GetDrafterQuery(drafterId),
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.Should().NotBeNull();
@@ -30,13 +33,15 @@ public sealed class GetDrafterTests(DraftsIntegrationTestWebAppFactory factory)
     var invalidDrafterId = Faker.Random.AlphaNumeric(10);
 
     // Act
-    var result = await Sender.Send(new GetDrafterQuery(invalidDrafterId), TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new GetDrafterQuery(invalidDrafterId),
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.Should().NotBeNull();
     result.IsFailure.Should().BeTrue();
   }
-
 
   [Fact]
   public async Task GetDrafter_NewlyCreated_ShouldNotBeRetiredAsync()
@@ -45,7 +50,10 @@ public sealed class GetDrafterTests(DraftsIntegrationTestWebAppFactory factory)
     var drafterId = await CreateDrafterAsync();
 
     // Act
-    var result = await Sender.Send(new GetDrafterQuery(drafterId), TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new GetDrafterQuery(drafterId),
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.Should().NotBeNull();

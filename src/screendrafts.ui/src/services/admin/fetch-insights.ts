@@ -28,11 +28,19 @@ interface EdgeTrafficAgent {
   refused: number;
 }
 
+interface EdgeProbing {
+  requests: number;
+  share: number;
+  distinctPaths: number;
+  topPaths: EdgeTrafficPath[];
+}
+
 export interface EdgeTrafficInsights {
   days: EdgeTrafficDay[];
   statusMix: EdgeStatusMix;
   topPaths: EdgeTrafficPath[];
   topHumanAgents: EdgeTrafficAgent[];
+  probing: EdgeProbing;
   totalRequests: number;
   botRequests: number;
 }

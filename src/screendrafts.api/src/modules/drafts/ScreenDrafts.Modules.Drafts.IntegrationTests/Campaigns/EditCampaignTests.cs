@@ -4,7 +4,8 @@ using ScreenDrafts.Modules.Drafts.Features.Campaigns.Get;
 
 namespace ScreenDrafts.Modules.Drafts.IntegrationTests.Campaigns;
 
-public sealed class EditCampaignTests(DraftsIntegrationTestWebAppFactory factory) : DraftsIntegrationTest(factory)
+public sealed class EditCampaignTests(DraftsIntegrationTestWebAppFactory factory)
+  : DraftsIntegrationTest(factory)
 {
   [Fact]
   public async Task Edit_Campaign_Name_ShouldSucceedAsync()
@@ -12,11 +13,7 @@ public sealed class EditCampaignTests(DraftsIntegrationTestWebAppFactory factory
     // Arrange
     var originalName = Faker.Commerce.Department();
     var originalSlug = Faker.Lorem.Slug();
-    var createCommand = new CreateCampaignCommand
-    {
-      Name = originalName,
-      Slug = originalSlug
-    };
+    var createCommand = new CreateCampaignCommand { Name = originalName, Slug = originalSlug };
 
     var createResult = await Sender.Send(createCommand, TestContext.Current.CancellationToken);
     var publicId = createResult.Value;
@@ -26,7 +23,7 @@ public sealed class EditCampaignTests(DraftsIntegrationTestWebAppFactory factory
     {
       PublicId = publicId,
       Name = newName,
-      Slug = null
+      Slug = null,
     };
 
     // Act
@@ -48,11 +45,7 @@ public sealed class EditCampaignTests(DraftsIntegrationTestWebAppFactory factory
     // Arrange
     var originalName = Faker.Commerce.Department();
     var originalSlug = Faker.Lorem.Slug();
-    var createCommand = new CreateCampaignCommand
-    {
-      Name = originalName,
-      Slug = originalSlug
-    };
+    var createCommand = new CreateCampaignCommand { Name = originalName, Slug = originalSlug };
 
     var createResult = await Sender.Send(createCommand, TestContext.Current.CancellationToken);
     var publicId = createResult.Value;
@@ -62,7 +55,7 @@ public sealed class EditCampaignTests(DraftsIntegrationTestWebAppFactory factory
     {
       PublicId = publicId,
       Name = null,
-      Slug = newSlug
+      Slug = newSlug,
     };
 
     // Act
@@ -84,11 +77,7 @@ public sealed class EditCampaignTests(DraftsIntegrationTestWebAppFactory factory
     // Arrange
     var originalName = Faker.Commerce.Department();
     var originalSlug = Faker.Lorem.Slug();
-    var createCommand = new CreateCampaignCommand
-    {
-      Name = originalName,
-      Slug = originalSlug
-    };
+    var createCommand = new CreateCampaignCommand { Name = originalName, Slug = originalSlug };
 
     var createResult = await Sender.Send(createCommand, TestContext.Current.CancellationToken);
     var publicId = createResult.Value;
@@ -99,7 +88,7 @@ public sealed class EditCampaignTests(DraftsIntegrationTestWebAppFactory factory
     {
       PublicId = publicId,
       Name = newName,
-      Slug = newSlug
+      Slug = newSlug,
     };
 
     // Act
@@ -124,7 +113,7 @@ public sealed class EditCampaignTests(DraftsIntegrationTestWebAppFactory factory
     {
       PublicId = nonExistentPublicId,
       Name = Faker.Commerce.Department(),
-      Slug = null
+      Slug = null,
     };
 
     // Act
@@ -141,11 +130,7 @@ public sealed class EditCampaignTests(DraftsIntegrationTestWebAppFactory factory
     // Arrange
     var originalName = Faker.Commerce.Department();
     var originalSlug = Faker.Lorem.Slug();
-    var createCommand = new CreateCampaignCommand
-    {
-      Name = originalName,
-      Slug = originalSlug
-    };
+    var createCommand = new CreateCampaignCommand { Name = originalName, Slug = originalSlug };
 
     var createResult = await Sender.Send(createCommand, TestContext.Current.CancellationToken);
     var publicId = createResult.Value;
@@ -154,7 +139,7 @@ public sealed class EditCampaignTests(DraftsIntegrationTestWebAppFactory factory
     {
       PublicId = publicId,
       Name = string.Empty,
-      Slug = null
+      Slug = null,
     };
 
     // Act
@@ -171,11 +156,7 @@ public sealed class EditCampaignTests(DraftsIntegrationTestWebAppFactory factory
     // Arrange
     var originalName = Faker.Commerce.Department();
     var originalSlug = Faker.Lorem.Slug();
-    var createCommand = new CreateCampaignCommand
-    {
-      Name = originalName,
-      Slug = originalSlug
-    };
+    var createCommand = new CreateCampaignCommand { Name = originalName, Slug = originalSlug };
 
     var createResult = await Sender.Send(createCommand, TestContext.Current.CancellationToken);
     var publicId = createResult.Value;
@@ -184,7 +165,7 @@ public sealed class EditCampaignTests(DraftsIntegrationTestWebAppFactory factory
     {
       PublicId = publicId,
       Name = null,
-      Slug = string.Empty
+      Slug = string.Empty,
     };
 
     // Act
@@ -201,11 +182,7 @@ public sealed class EditCampaignTests(DraftsIntegrationTestWebAppFactory factory
     // Arrange
     var originalName = Faker.Commerce.Department();
     var originalSlug = Faker.Lorem.Slug();
-    var createCommand = new CreateCampaignCommand
-    {
-      Name = originalName,
-      Slug = originalSlug
-    };
+    var createCommand = new CreateCampaignCommand { Name = originalName, Slug = originalSlug };
 
     var createResult = await Sender.Send(createCommand, TestContext.Current.CancellationToken);
     var publicId = createResult.Value;
@@ -214,7 +191,7 @@ public sealed class EditCampaignTests(DraftsIntegrationTestWebAppFactory factory
     {
       PublicId = publicId,
       Name = null,
-      Slug = null
+      Slug = null,
     };
 
     // Act

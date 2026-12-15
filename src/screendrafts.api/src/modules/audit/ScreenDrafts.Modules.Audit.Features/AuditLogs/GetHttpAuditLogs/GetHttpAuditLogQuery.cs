@@ -11,4 +11,3 @@ internal sealed record GetHttpAuditLogQuery : IQuery<GetHttpAuditLogsResponse>
   public DateTimeOffset? CursorTimestamp { get; init; }
   public int PageSize { get; init; }
 }
-

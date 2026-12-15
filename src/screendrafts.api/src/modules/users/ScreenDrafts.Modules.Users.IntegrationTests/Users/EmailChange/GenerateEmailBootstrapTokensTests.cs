@@ -90,7 +90,11 @@ public class GenerateEmailBootstrapTokensTests(UsersIntegrationTestWebAppFactory
     var user = await RegisterUserAsync();
 
     var firstResult = await Sender.Send(
-      new GenerateEmailBootstrapTokensCommand { UserPublicIds = [user.PublicId], BatchLabel = "first" },
+      new GenerateEmailBootstrapTokensCommand
+      {
+        UserPublicIds = [user.PublicId],
+        BatchLabel = "first",
+      },
       TestContext.Current.CancellationToken
     );
     var firstToken = firstResult.Value.Single().Token;

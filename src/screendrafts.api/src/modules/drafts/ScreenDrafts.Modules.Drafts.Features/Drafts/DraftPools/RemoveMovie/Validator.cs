@@ -2,8 +2,7 @@
 
 // ── Validator ─────────────────────────────────────────────────────────────────
 
-internal sealed class Validator
-  : AbstractValidator<RemoveMovieFromDraftPoolCommand>
+internal sealed class Validator : AbstractValidator<RemoveMovieFromDraftPoolCommand>
 {
   public Validator()
   {

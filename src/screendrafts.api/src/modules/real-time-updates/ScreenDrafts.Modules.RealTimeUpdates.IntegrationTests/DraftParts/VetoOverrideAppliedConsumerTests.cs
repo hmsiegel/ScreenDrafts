@@ -9,22 +9,34 @@ public sealed class VetoOverrideAppliedConsumerTests
     var draftPartId = Guid.NewGuid();
     var draftPartPublicId = "dp_test456";
     var integrationEvent = new VetoOverrideAppliedIntegrationEvent(
-      Guid.NewGuid(), DateTime.UtcNow, draftPartId, draftPartPublicId,
-      1, 12345, "Test Movie", Guid.NewGuid(), 1);
+      Guid.NewGuid(),
+      DateTime.UtcNow,
+      draftPartId,
+      draftPartPublicId,
+      1,
+      12345,
+      "Test Movie",
+      Guid.NewGuid(),
+      1
+    );
     var hubContext = new TestHubContext();
     var fakeDb = new FakeDbConnectionFactory();
     fakeDb.EnqueueEmptyResult();
     var consumer = new VetoOverrideAppliedIntegrationEventConsumer(
       hubContext,
       NullLogger<VetoOverrideAppliedIntegrationEventConsumer>.Instance,
-      fakeDb);
+      fakeDb
+    );
 
     // Act
     await consumer.Handle(integrationEvent, CancellationToken.None);
 
     // Assert
-    hubContext.SentMessages.Should().ContainSingle()
-      .Which.GroupName.Should().Be(DraftHub.GroupName(draftPartPublicId));
+    hubContext
+      .SentMessages.Should()
+      .ContainSingle()
+      .Which.GroupName.Should()
+      .Be(DraftHub.GroupName(draftPartPublicId));
   }
 
   [Fact]
@@ -32,15 +44,24 @@ public sealed class VetoOverrideAppliedConsumerTests
   {
     // Arrange
     var integrationEvent = new VetoOverrideAppliedIntegrationEvent(
-      Guid.NewGuid(), DateTime.UtcNow, Guid.NewGuid(), "dp_test456",
-      1, 12345, "Test Movie", Guid.NewGuid(), 1);
+      Guid.NewGuid(),
+      DateTime.UtcNow,
+      Guid.NewGuid(),
+      "dp_test456",
+      1,
+      12345,
+      "Test Movie",
+      Guid.NewGuid(),
+      1
+    );
     var hubContext = new TestHubContext();
     var fakeDb = new FakeDbConnectionFactory();
     fakeDb.EnqueueEmptyResult();
     var consumer = new VetoOverrideAppliedIntegrationEventConsumer(
       hubContext,
       NullLogger<VetoOverrideAppliedIntegrationEventConsumer>.Instance,
-      fakeDb);
+      fakeDb
+    );
 
     // Act
     await consumer.Handle(integrationEvent, CancellationToken.None);
@@ -56,15 +77,24 @@ public sealed class VetoOverrideAppliedConsumerTests
     var draftPartId = Guid.NewGuid();
     var draftPartPublicId = "dp_test456";
     var integrationEvent = new VetoOverrideAppliedIntegrationEvent(
-      Guid.NewGuid(), DateTime.UtcNow, draftPartId, draftPartPublicId,
-      1, 12345, "Test Movie", Guid.NewGuid(), 1);
+      Guid.NewGuid(),
+      DateTime.UtcNow,
+      draftPartId,
+      draftPartPublicId,
+      1,
+      12345,
+      "Test Movie",
+      Guid.NewGuid(),
+      1
+    );
     var hubContext = new TestHubContext();
     var fakeDb = new FakeDbConnectionFactory();
     fakeDb.EnqueueEmptyResult();
     var consumer = new VetoOverrideAppliedIntegrationEventConsumer(
       hubContext,
       NullLogger<VetoOverrideAppliedIntegrationEventConsumer>.Instance,
-      fakeDb);
+      fakeDb
+    );
 
     // Act
     await consumer.Handle(integrationEvent, CancellationToken.None);

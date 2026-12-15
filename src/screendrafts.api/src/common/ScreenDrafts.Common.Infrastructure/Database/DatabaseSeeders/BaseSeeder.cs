@@ -3,8 +3,16 @@ using JsonSerializer = System.Text.Json.JsonSerializer;
 
 namespace ScreenDrafts.Common.Infrastructure.Database.DatabaseSeeders;
 
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1002:Do not expose generic lists", Justification = "Reviewed")]
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1051:Do not declare visible instance fields", Justification = "Reviewed")]
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+  "Design",
+  "CA1002:Do not expose generic lists",
+  Justification = "Reviewed"
+)]
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+  "Design",
+  "CA1051:Do not declare visible instance fields",
+  Justification = "Reviewed"
+)]
 public abstract class BaseSeeder(ILogger logger, ICsvFileService csvFileService)
 {
   protected readonly ILogger _logger = logger;
@@ -50,7 +58,11 @@ public abstract class BaseSeeder(ILogger logger, ICsvFileService csvFileService)
     return records ?? [];
   }
 
-  protected async Task<string[]> ReadRawLinesAsync(SeedFile seedFile, string tableName, CancellationToken cancellationToken)
+  protected async Task<string[]> ReadRawLinesAsync(
+    SeedFile seedFile,
+    string tableName,
+    CancellationToken cancellationToken
+  )
   {
     var (filePath, exists) = ResolveFile(seedFile, tableName);
     if (!exists)
@@ -62,7 +74,11 @@ public abstract class BaseSeeder(ILogger logger, ICsvFileService csvFileService)
     return lines.Skip(1).ToArray() ?? [];
   }
 
-  protected async Task<T?> ReadJsonAsync<T>(SeedFile seedFile, string tableName, CancellationToken cancellationToken)
+  protected async Task<T?> ReadJsonAsync<T>(
+    SeedFile seedFile,
+    string tableName,
+    CancellationToken cancellationToken
+  )
   {
     var (filePath, exists) = ResolveFile(seedFile, tableName);
     if (!exists)
@@ -72,6 +88,7 @@ public abstract class BaseSeeder(ILogger logger, ICsvFileService csvFileService)
     var json = await File.ReadAllTextAsync(filePath, cancellationToken);
     return JsonSerializer.Deserialize<T>(json, SerializerOptions.Instance);
   }
+
   protected void LogInsertComplete(string tableName, int count)
   {
     DatabaseSeedingLoggingMessages.BulkInsertComplete(_logger, count, tableName);

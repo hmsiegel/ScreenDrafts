@@ -9,7 +9,8 @@ public sealed class RealTimeUpdatesDomainEventDispatcher : IRealTimeUpdatesDomai
     var handlers = DomainEventHandlersFactory.GetHandlers(
       domainEvent.GetType(),
       provider,
-      typeof(RealTimeUpdatesDomainEventDispatcher).Assembly);
+      typeof(RealTimeUpdatesDomainEventDispatcher).Assembly
+    );
 
     foreach (var handler in handlers)
     {

@@ -4,7 +4,7 @@ using ScreenDrafts.Modules.Drafts.Features.People.Get;
 
 namespace ScreenDrafts.Modules.Drafts.IntegrationTests.PeopleTests;
 
-public class CreatePersonTests(DraftsIntegrationTestWebAppFactory factory) 
+public class CreatePersonTests(DraftsIntegrationTestWebAppFactory factory)
   : DraftsIntegrationTest(factory)
 {
   [Fact]
@@ -16,13 +16,16 @@ public class CreatePersonTests(DraftsIntegrationTestWebAppFactory factory)
     var command = new CreatePersonCommand
     {
       FirstName = person.FirstName,
-      LastName = person.LastName
+      LastName = person.LastName,
     };
     // Act
     var personId = await Sender.Send(command, TestContext.Current.CancellationToken);
     // Assert
     personId.Value.Should().NotBe(string.Empty);
-    var createdPerson = await Sender.Send(new GetPersonQuery(personId.Value), TestContext.Current.CancellationToken);
+    var createdPerson = await Sender.Send(
+      new GetPersonQuery(personId.Value),
+      TestContext.Current.CancellationToken
+    );
     createdPerson.Value.PublicId.Should().Be(personId.Value);
   }
 
@@ -30,11 +33,7 @@ public class CreatePersonTests(DraftsIntegrationTestWebAppFactory factory)
   public async Task CreatePerson_WithInvalidData_ShouldReturnErrorAsync()
   {
     // Arrange
-    var command = new CreatePersonCommand
-    {
-      FirstName = string.Empty,
-      LastName = string.Empty
-    };
+    var command = new CreatePersonCommand { FirstName = string.Empty, LastName = string.Empty };
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
     // Assert
@@ -42,7 +41,11 @@ public class CreatePersonTests(DraftsIntegrationTestWebAppFactory factory)
     result.Errors[0].Type.Should().Be(ErrorType.Validation);
     result.Errors[0].Should().BeOfType<ValidationError>();
     var validationError = (ValidationError)result.Errors[0];
-    validationError.Errors.Should().Contain(e => e.Description.Contains("Either UserId or both First and Last Name are required"));
+    validationError
+      .Errors.Should()
+      .Contain(e =>
+        e.Description.Contains("Either UserId or both First and Last Name are required")
+      );
   }
 
   [Fact]
@@ -50,16 +53,22 @@ public class CreatePersonTests(DraftsIntegrationTestWebAppFactory factory)
   {
     // Arrange
     // First, create a user in the Users module
-    var registerUserCommand = new ScreenDrafts.Modules.Users.Features.Users.Register.RegisterUserCommand
-    {
-      Email = Faker.Internet.Email(),
-      Password = "Test@123456",
-      FirstName = Faker.Name.FirstName(),
-      LastName = Faker.Name.LastName()
-    };
+    var registerUserCommand =
+      new ScreenDrafts.Modules.Users.Features.Users.Register.RegisterUserCommand
+      {
+        Email = Faker.Internet.Email(),
+        Password = "Test@123456",
+        FirstName = Faker.Name.FirstName(),
+        LastName = Faker.Name.LastName(),
+      };
     var userResult = await Sender.Send(registerUserCommand, TestContext.Current.CancellationToken);
 
-    FakeUsersApi.RegisterUser(userResult.Value, "u_" + Faker.Random.AlphaNumeric(21), registerUserCommand.FirstName, registerUserCommand.LastName);
+    FakeUsersApi.RegisterUser(
+      userResult.Value,
+      "u_" + Faker.Random.AlphaNumeric(21),
+      registerUserCommand.FirstName,
+      registerUserCommand.LastName
+    );
 
     var peopleFactory = new PeopleFactory(Sender, Faker);
     var person = peopleFactory.CreatePersonWithUserId();
@@ -67,13 +76,16 @@ public class CreatePersonTests(DraftsIntegrationTestWebAppFactory factory)
     {
       FirstName = person.FirstName,
       LastName = person.LastName,
-      UserId = userResult.Value
+      UserId = userResult.Value,
     };
     // Act
     var personId = await Sender.Send(command, TestContext.Current.CancellationToken);
     // Assert
     personId.Value.Should().NotBe(string.Empty);
-    var createdPerson = await Sender.Send(new GetPersonQuery(personId.Value), TestContext.Current.CancellationToken);
+    var createdPerson = await Sender.Send(
+      new GetPersonQuery(personId.Value),
+      TestContext.Current.CancellationToken
+    );
     createdPerson.Value.PublicId.Should().Be(personId.Value);
   }
 
@@ -88,7 +100,7 @@ public class CreatePersonTests(DraftsIntegrationTestWebAppFactory factory)
     {
       FirstName = person.FirstName,
       LastName = person.LastName,
-      UserId = userId
+      UserId = userId,
     };
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -97,6 +109,8 @@ public class CreatePersonTests(DraftsIntegrationTestWebAppFactory factory)
     result.Errors[0].Type.Should().Be(ErrorType.Validation);
     result.Errors[0].Should().BeOfType<ValidationError>();
     var validationError = (ValidationError)result.Errors[0];
-    validationError.Errors.Should().Contain(e => e.Description.Contains("UserId cannot be an empty GUID"));
+    validationError
+      .Errors.Should()
+      .Contain(e => e.Description.Contains("UserId cannot be an empty GUID"));
   }
 }

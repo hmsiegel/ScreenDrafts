@@ -45,8 +45,7 @@ internal sealed class AddMediaCommandHandler(
 
     if (titleExists)
     {
-      var existingIdStr =
-        request.IgdbId?.ToString(CultureInfo.InvariantCulture)
+      var existingIdStr = request.IgdbId?.ToString(CultureInfo.InvariantCulture)
         ?? request.TmdbId?.ToString(CultureInfo.InvariantCulture)
         ?? request.ExternalId
         ?? "unknown";

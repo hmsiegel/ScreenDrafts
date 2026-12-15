@@ -16,19 +16,17 @@ internal sealed class Validator : AbstractValidator<SetDraftPositionsRequest>
       .Must(positions => positions.Count > 0)
       .WithMessage("At least one position is required.");
 
-    RuleForEach(x => x.Positions).ChildRules(position =>
-    {
-      position.RuleFor(p => p.Name)
-       .NotEmpty()
-       .WithMessage("Position name is required.");
+    RuleForEach(x => x.Positions)
+      .ChildRules(position =>
+      {
+        position.RuleFor(p => p.Name).NotEmpty().WithMessage("Position name is required.");
 
-      position.RuleFor(p => p.Picks)
-        .NotEmpty()
-        .WithMessage("Picks list cannot be empty.");
+        position.RuleFor(p => p.Picks).NotEmpty().WithMessage("Picks list cannot be empty.");
 
-      position.RuleFor(p => p.Picks)
-        .Must(picks => picks.All(p => p > 0))
-        .WithMessage("All pick numbers must be greater than zero.");
-    });
+        position
+          .RuleFor(p => p.Picks)
+          .Must(picks => picks.All(p => p > 0))
+          .WithMessage("All pick numbers must be greater than zero.");
+      });
   }
 }

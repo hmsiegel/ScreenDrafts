@@ -108,7 +108,12 @@ public class ValidateEmailBootstrapTokenTests(UsersIntegrationTestWebAppFactory 
     var token = tokenService.GenerateToken(userId, DateTimeOffset.UtcNow.AddHours(-1));
 
     DbContext.EmailBootstrapClaims.Add(
-      EmailBootstrapClaim.Issue(userId, DateTimeOffset.UtcNow.AddHours(-2), DateTimeOffset.UtcNow.AddHours(-1), null)
+      EmailBootstrapClaim.Issue(
+        userId,
+        DateTimeOffset.UtcNow.AddHours(-2),
+        DateTimeOffset.UtcNow.AddHours(-1),
+        null
+      )
     );
     await DbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
 

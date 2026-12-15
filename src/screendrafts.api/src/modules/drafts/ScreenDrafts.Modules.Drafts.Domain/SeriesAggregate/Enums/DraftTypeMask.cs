@@ -10,7 +10,7 @@ public enum DraftTypeMask
   Super = 1 << DraftTypeValue.Super,
   MiniSuper = 1 << DraftTypeValue.MiniSuper,
   SpeedDraft = 1 << DraftTypeValue.SpeedDraft,
-  All = Standard | MiniMega | Mega | Super | MiniSuper | SpeedDraft
+  All = Standard | MiniMega | Mega | Super | MiniSuper | SpeedDraft,
 }
 
 internal static class DraftTypeValue

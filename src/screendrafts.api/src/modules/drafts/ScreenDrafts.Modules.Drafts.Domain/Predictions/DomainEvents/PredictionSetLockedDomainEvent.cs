@@ -4,7 +4,8 @@ public sealed class PredictionSetLockedDomainEvent(
   DraftPredictionSetId setId,
   ContestantId contestantId,
   DraftPartId draftPartId,
-  DateTime lockedAtUtc) : DomainEvent
+  DateTime lockedAtUtc
+) : DomainEvent
 {
   public DraftPredictionSetId SetId { get; init; } = setId;
   public ContestantId ContestantId { get; init; } = contestantId;

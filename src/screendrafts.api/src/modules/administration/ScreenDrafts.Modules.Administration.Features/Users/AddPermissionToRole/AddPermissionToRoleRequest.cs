@@ -8,4 +8,3 @@ internal sealed record AddPermissionToRoleRequest
   [FromRoute(Name = "roleName")]
   public string RoleName { get; init; } = default!;
 }
-

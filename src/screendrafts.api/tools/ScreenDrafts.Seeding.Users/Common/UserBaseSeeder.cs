@@ -1,11 +1,12 @@
 ﻿using ILogger = Microsoft.Extensions.Logging.ILogger;
 
 namespace ScreenDrafts.Seeding.Users.Common;
+
 internal abstract class UserBaseSeeder(
   ILogger logger,
   ICsvFileService csvFileService,
-  UsersDbContext dbContext)
-  : BaseSeeder(logger, csvFileService)
+  UsersDbContext dbContext
+) : BaseSeeder(logger, csvFileService)
 {
   protected readonly UsersDbContext _dbContext = dbContext;
 
@@ -15,7 +16,8 @@ internal abstract class UserBaseSeeder(
     string[] columnNames,
     Func<string[], object[]> mapValues,
     SqlInsertHelper sqlInsertHelper,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken
+  )
   {
     foreach (var line in sourceData)
     {
@@ -32,7 +34,8 @@ internal abstract class UserBaseSeeder(
         tableName,
         columnNames,
         mappedValues,
-        cancellationToken);
+        cancellationToken
+      );
 
       DatabaseSeedingLoggingMessages.ItemAddedToDatabase(_logger, string.Join(", ", mappedValues));
     }
@@ -45,7 +48,8 @@ internal abstract class UserBaseSeeder(
     Func<TSource, TEntity> createEntity,
     DbSet<TEntity> dbSet,
     string tableName,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken
+  )
     where TEntity : class
   {
     var existingKeys = await dbSet

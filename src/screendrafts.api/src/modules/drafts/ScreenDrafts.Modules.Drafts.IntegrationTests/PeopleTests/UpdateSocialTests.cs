@@ -2,21 +2,25 @@ using DomainPerson = ScreenDrafts.Modules.Drafts.Domain.People.Person;
 
 namespace ScreenDrafts.Modules.Drafts.IntegrationTests.PeopleTests;
 
-public class UpdateSocialTests(DraftsIntegrationTestWebAppFactory factory) : DraftsIntegrationTest(factory)
+public class UpdateSocialTests(DraftsIntegrationTestWebAppFactory factory)
+  : DraftsIntegrationTest(factory)
 {
   [Fact]
   public async Task Should_ReturnSuccess_WhenPersonExistsAndHandlesProvidedAsync()
   {
     var publicId = await new PeopleFactory(Sender, Faker).CreateAndSavePersonAsync();
 
-    var result = await Sender.Send(new UpdateSocialCommand
-    {
-      PublicId = publicId,
-      TwitterHandle = "twitteruser",
-      InstagramHandle = "instagramuser",
-      LetterboxdHandle = "letterboxduser",
-      BlueskyHandle = "blueskyuser"
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new UpdateSocialCommand
+      {
+        PublicId = publicId,
+        TwitterHandle = "twitteruser",
+        InstagramHandle = "instagramuser",
+        LetterboxdHandle = "letterboxduser",
+        BlueskyHandle = "blueskyuser",
+      },
+      TestContext.Current.CancellationToken
+    );
 
     result.IsSuccess.Should().BeTrue();
   }
@@ -30,16 +34,20 @@ public class UpdateSocialTests(DraftsIntegrationTestWebAppFactory factory) : Dra
     var letterboxdHandle = "letterboxduser";
     var blueskyHandle = "blueskyhandle";
 
-    await Sender.Send(new UpdateSocialCommand
-    {
-      PublicId = publicId,
-      TwitterHandle = twitterHandle,
-      InstagramHandle = instagramHandle,
-      LetterboxdHandle = letterboxdHandle,
-      BlueskyHandle = blueskyHandle
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new UpdateSocialCommand
+      {
+        PublicId = publicId,
+        TwitterHandle = twitterHandle,
+        InstagramHandle = instagramHandle,
+        LetterboxdHandle = letterboxdHandle,
+        BlueskyHandle = blueskyHandle,
+      },
+      TestContext.Current.CancellationToken
+    );
 
-    var person = await DbContext.Set<DomainPerson>()
+    var person = await DbContext
+      .Set<DomainPerson>()
       .FirstAsync(p => p.PublicId == publicId, TestContext.Current.CancellationToken);
 
     person.TwitterHandle.Should().Be(twitterHandle);
@@ -53,21 +61,28 @@ public class UpdateSocialTests(DraftsIntegrationTestWebAppFactory factory) : Dra
   {
     var publicId = await new PeopleFactory(Sender, Faker).CreateAndSavePersonAsync();
 
-    await Sender.Send(new UpdateSocialCommand
-    {
-      PublicId = publicId,
-      TwitterHandle = "handle",
-      InstagramHandle = "instahandle"
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new UpdateSocialCommand
+      {
+        PublicId = publicId,
+        TwitterHandle = "handle",
+        InstagramHandle = "instahandle",
+      },
+      TestContext.Current.CancellationToken
+    );
 
-    await Sender.Send(new UpdateSocialCommand
-    {
-      PublicId = publicId,
-      TwitterHandle = null,
-      InstagramHandle = null
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new UpdateSocialCommand
+      {
+        PublicId = publicId,
+        TwitterHandle = null,
+        InstagramHandle = null,
+      },
+      TestContext.Current.CancellationToken
+    );
 
-    var person = await DbContext.Set<DomainPerson>()
+    var person = await DbContext
+      .Set<DomainPerson>()
       .FirstAsync(p => p.PublicId == publicId, TestContext.Current.CancellationToken);
 
     person.TwitterHandle.Should().BeNull();
@@ -79,11 +94,10 @@ public class UpdateSocialTests(DraftsIntegrationTestWebAppFactory factory) : Dra
   {
     var publicId = "pe_doesnotexist12";
 
-    var result = await Sender.Send(new UpdateSocialCommand
-    {
-      PublicId = publicId,
-      TwitterHandle = "twitteruser"
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new UpdateSocialCommand { PublicId = publicId, TwitterHandle = "twitteruser" },
+      TestContext.Current.CancellationToken
+    );
 
     result.IsFailure.Should().BeTrue();
     result.Errors[0].Type.Should().Be(ErrorType.NotFound);
@@ -96,10 +110,10 @@ public class UpdateSocialTests(DraftsIntegrationTestWebAppFactory factory) : Dra
   [InlineData("pe_tiny")]
   public async Task Should_ReturnValidationError_WhenPublicIdIsInvalidAsync(string publicId)
   {
-    var result = await Sender.Send(new UpdateSocialCommand
-    {
-      PublicId = publicId
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new UpdateSocialCommand { PublicId = publicId },
+      TestContext.Current.CancellationToken
+    );
 
     result.IsFailure.Should().BeTrue();
     result.Errors[0].Type.Should().Be(ErrorType.Validation);
@@ -108,11 +122,14 @@ public class UpdateSocialTests(DraftsIntegrationTestWebAppFactory factory) : Dra
   [Fact]
   public async Task Should_ReturnValidationError_WhenTwitterHandleIsTooLongAsync()
   {
-    var result = await Sender.Send(new UpdateSocialCommand
-    {
-      PublicId = "pe_doesnotexist12",
-      TwitterHandle = new string('x', 16)
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new UpdateSocialCommand
+      {
+        PublicId = "pe_doesnotexist12",
+        TwitterHandle = new string('x', 16),
+      },
+      TestContext.Current.CancellationToken
+    );
 
     result.IsFailure.Should().BeTrue();
     result.Errors[0].Type.Should().Be(ErrorType.Validation);

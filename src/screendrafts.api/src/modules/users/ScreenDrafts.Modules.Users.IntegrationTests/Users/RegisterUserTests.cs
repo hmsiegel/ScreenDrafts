@@ -1,7 +1,7 @@
 ﻿namespace ScreenDrafts.Modules.Users.IntegrationTests.Users;
 
 public class RegisterUserTests(UsersIntegrationTestWebAppFactory factory)
-    : UsersIntegrationTest(factory)
+  : UsersIntegrationTest(factory)
 {
   [Fact]
   public async Task Register_ShouldRegisterNewUser_WhenValidRequestAsync()
@@ -12,7 +12,7 @@ public class RegisterUserTests(UsersIntegrationTestWebAppFactory factory)
       Email = Faker.Internet.Email(),
       Password = "Test@123456",
       FirstName = Faker.Name.FirstName(),
-      LastName = Faker.Name.LastName()
+      LastName = Faker.Name.LastName(),
     };
 
     // Act
@@ -30,19 +30,19 @@ public class RegisterUserTests(UsersIntegrationTestWebAppFactory factory)
     var email = Faker.Internet.Email();
     var command1 = new Features.Users.Register.RegisterUserCommand
     {
-        Email = email,
-        Password = "Test@123456",
-        FirstName = Faker.Name.FirstName(),
-        LastName = Faker.Name.LastName()
+      Email = email,
+      Password = "Test@123456",
+      FirstName = Faker.Name.FirstName(),
+      LastName = Faker.Name.LastName(),
     };
     await Sender.Send(command1, TestContext.Current.CancellationToken);
 
     var command2 = new Features.Users.Register.RegisterUserCommand
     {
-        Email = email,
-        Password = "Test@123456",
-        FirstName = Faker.Name.FirstName(),
-        LastName = Faker.Name.LastName()
+      Email = email,
+      Password = "Test@123456",
+      FirstName = Faker.Name.FirstName(),
+      LastName = Faker.Name.LastName(),
     };
 
     // Act
@@ -58,10 +58,10 @@ public class RegisterUserTests(UsersIntegrationTestWebAppFactory factory)
     // Arrange
     var command = new Features.Users.Register.RegisterUserCommand
     {
-        Email = Faker.Internet.Email(),
-        Password = "short",
-        FirstName = Faker.Name.FirstName(),
-        LastName = Faker.Name.LastName()
+      Email = Faker.Internet.Email(),
+      Password = "short",
+      FirstName = Faker.Name.FirstName(),
+      LastName = Faker.Name.LastName(),
     };
 
     // Act

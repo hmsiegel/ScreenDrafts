@@ -8,7 +8,10 @@ internal sealed class Summary : Summary<Endpoint>
   {
     Summary = "Bulk add movies to a draft pool.";
     Description = "Bulk add movies to a draft pool.";
-    Response<BulkAddMoviesResponse>(StatusCodes.Status200OK, "Movies added to the draft pool successfully.");
+    Response<BulkAddMoviesResponse>(
+      StatusCodes.Status200OK,
+      "Movies added to the draft pool successfully."
+    );
     Response(StatusCodes.Status400BadRequest, "Invalid request.");
     Response(StatusCodes.Status401Unauthorized, "Unauthorized.");
     Response(StatusCodes.Status403Forbidden, "Forbidden.");

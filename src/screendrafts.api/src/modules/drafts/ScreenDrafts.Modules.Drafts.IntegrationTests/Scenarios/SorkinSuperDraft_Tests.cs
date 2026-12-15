@@ -524,9 +524,7 @@ public sealed class SorkinSuperDraft_Tests(DraftsIntegrationTestWebAppFactory fa
     HubCapture
       .SentMessages.Should()
       .AllSatisfy(
-        m =>
-          m.Method.Should()
-            .BeOneOf("PickAdded", "PickSubmitted", "VetoApplied"),
+        m => m.Method.Should().BeOneOf("PickAdded", "PickSubmitted", "VetoApplied"),
         "all hub broadcasts must be a recognised pick/veto method"
       );
   }

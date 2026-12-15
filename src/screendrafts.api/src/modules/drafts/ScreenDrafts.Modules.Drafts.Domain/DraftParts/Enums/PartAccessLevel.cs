@@ -1,4 +1,5 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Domain.DraftParts.Enums;
+
 public sealed class PartAccessLevel(string name, int value)
   : SmartEnum<PartAccessLevel>(name, value)
 {

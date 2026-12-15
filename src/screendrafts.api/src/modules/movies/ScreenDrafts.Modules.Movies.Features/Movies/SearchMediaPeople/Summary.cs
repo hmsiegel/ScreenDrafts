@@ -11,9 +11,6 @@ internal sealed class Summary : Summary<Endpoint>
       "Returns people whose name contains the query, with how many Vault titles they are "
       + "credited on in the requested role (any, actor, director, writer, producer). "
       + "Feeds the person picker on the media list.";
-    Response<SearchMediaPeopleResponse>(
-      StatusCodes.Status200OK,
-      "People retrieved successfully."
-    );
+    Response<SearchMediaPeopleResponse>(StatusCodes.Status200OK, "People retrieved successfully.");
   }
 }

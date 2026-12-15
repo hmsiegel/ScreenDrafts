@@ -3,16 +3,22 @@
 internal sealed class LinkUserPersonCommandHandler(
   IPersonRepository personRepository,
   IUsersApi usersApi,
-  IEventBus eventBus)
-  : ICommandHandler<LinkUserPersonCommand>
+  IEventBus eventBus
+) : ICommandHandler<LinkUserPersonCommand>
 {
   private readonly IPersonRepository _personRepository = personRepository;
   private readonly IUsersApi _usersApi = usersApi;
   private readonly IEventBus _eventBus = eventBus;
 
-  public async Task<Result> Handle(LinkUserPersonCommand LinkUserPersonRequest, CancellationToken cancellationToken)
+  public async Task<Result> Handle(
+    LinkUserPersonCommand LinkUserPersonRequest,
+    CancellationToken cancellationToken
+  )
   {
-    var person = await _personRepository.GetByPublicIdAsync(LinkUserPersonRequest.PublicId, cancellationToken);
+    var person = await _personRepository.GetByPublicIdAsync(
+      LinkUserPersonRequest.PublicId,
+      cancellationToken
+    );
 
     if (person is null)
     {
@@ -36,18 +42,16 @@ internal sealed class LinkUserPersonCommandHandler(
     _personRepository.Update(person);
 
     await _eventBus.PublishAsync(
-    new PersonCreatedForUserIntegrationEvent(
-      id: Guid.NewGuid(),
-      occurredOnUtc: DateTime.UtcNow,
-      personId: person.Id.Value,
-      personPublicId: person.PublicId,
-      userId: user.UserId),
-    cancellationToken: cancellationToken
-  );
+      new PersonCreatedForUserIntegrationEvent(
+        id: Guid.NewGuid(),
+        occurredOnUtc: DateTime.UtcNow,
+        personId: person.Id.Value,
+        personPublicId: person.PublicId,
+        userId: user.UserId
+      ),
+      cancellationToken: cancellationToken
+    );
 
     return Result.Success();
   }
 }
-
-
-

@@ -3,7 +3,7 @@
 /// <summary>
 /// Resolves the final points credited to a primary contestant when a surrogate
 /// predicts on their behalf.
-/// 
+///
 /// Caller flow
 /// 1. Score the primary set (may have 0 entries if the contestant was absent)
 /// 2. Score the surrogate set
@@ -28,7 +28,8 @@ public sealed class SurrogateScoreResolver
   public static int Resolve(
     SurrogateAssignment assignment,
     PredictionResult? primaryResult,
-    PredictionResult surrogateResult)
+    PredictionResult surrogateResult
+  )
   {
     ArgumentNullException.ThrowIfNull(assignment);
     ArgumentNullException.ThrowIfNull(surrogateResult);
@@ -40,7 +41,7 @@ public sealed class SurrogateScoreResolver
     {
       nameof(MergePolicy.UseHigherScore) => Math.Max(primaryPoints, surrogatePoints),
       nameof(MergePolicy.UseBothScores) => primaryPoints + surrogatePoints,
-      _ => throw new InvalidOperationException($"Unknown merge policy: {assignment.MergePolicy}")
+      _ => throw new InvalidOperationException($"Unknown merge policy: {assignment.MergePolicy}"),
     };
   }
 }

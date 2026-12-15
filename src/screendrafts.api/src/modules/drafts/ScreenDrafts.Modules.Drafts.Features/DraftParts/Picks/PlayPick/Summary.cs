@@ -7,7 +7,8 @@ internal sealed class Summary : Summary<Endpoint>
   public Summary()
   {
     Summary = "Play a pick in a draft part.";
-    Description = "Plays a pick in the specified draft part and updates the draft part's state accordingly.";
+    Description =
+      "Plays a pick in the specified draft part and updates the draft part's state accordingly.";
     Response<Guid>(StatusCodes.Status200OK, "The pick was played successfully.");
     Response(StatusCodes.Status400BadRequest, "The request was invalid.");
     Response(StatusCodes.Status401Unauthorized, "The user is not authenticated.");

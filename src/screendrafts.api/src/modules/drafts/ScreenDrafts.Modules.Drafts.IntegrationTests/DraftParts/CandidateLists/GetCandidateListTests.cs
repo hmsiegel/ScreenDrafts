@@ -17,7 +17,7 @@ public sealed class GetCandidateListTests(DraftsIntegrationTestWebAppFactory fac
     {
       DraftPartId = draftPartPublicId,
       Page = 1,
-      PageSize = 50
+      PageSize = 50,
     };
 
     // Act
@@ -38,27 +38,33 @@ public sealed class GetCandidateListTests(DraftsIntegrationTestWebAppFactory fac
     var tmdbId1 = Faker.Random.Int(1, 500_000);
     var tmdbId2 = Faker.Random.Int(500_001, 1_000_000);
 
-    await Sender.Send(new AddCandidateEntryCommand
-    {
-      DraftPartId = draftPartPublicId,
-      TmdbId = tmdbId1,
-      AddedByPublicId = addedByPublicId,
-      MediaType = MediaType.Movie
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddCandidateEntryCommand
+      {
+        DraftPartId = draftPartPublicId,
+        TmdbId = tmdbId1,
+        AddedByPublicId = addedByPublicId,
+        MediaType = MediaType.Movie,
+      },
+      TestContext.Current.CancellationToken
+    );
 
-    await Sender.Send(new AddCandidateEntryCommand
-    {
-      DraftPartId = draftPartPublicId,
-      TmdbId = tmdbId2,
-      AddedByPublicId = addedByPublicId,
-      MediaType = MediaType.Movie
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddCandidateEntryCommand
+      {
+        DraftPartId = draftPartPublicId,
+        TmdbId = tmdbId2,
+        AddedByPublicId = addedByPublicId,
+        MediaType = MediaType.Movie,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     var query = new GetCandidateListQuery
     {
       DraftPartId = draftPartPublicId,
       Page = 1,
-      PageSize = 50
+      PageSize = 50,
     };
 
     // Act
@@ -80,19 +86,22 @@ public sealed class GetCandidateListTests(DraftsIntegrationTestWebAppFactory fac
     var addedByPublicId = "u_" + Faker.Random.AlphaNumeric(17);
     var tmdbId = Faker.Random.Int(1, 1_000_000);
 
-    await Sender.Send(new AddCandidateEntryCommand
-    {
-      DraftPartId = draftPartPublicId,
-      TmdbId = tmdbId,
-      AddedByPublicId = addedByPublicId,
-      MediaType = MediaType.Movie
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddCandidateEntryCommand
+      {
+        DraftPartId = draftPartPublicId,
+        TmdbId = tmdbId,
+        AddedByPublicId = addedByPublicId,
+        MediaType = MediaType.Movie,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     var query = new GetCandidateListQuery
     {
       DraftPartId = draftPartPublicId,
       Page = 1,
-      PageSize = 50
+      PageSize = 50,
     };
 
     // Act
@@ -111,19 +120,22 @@ public sealed class GetCandidateListTests(DraftsIntegrationTestWebAppFactory fac
     var tmdbId = Faker.Random.Int(1, 1_000_000);
     await CreateMovieInDbAsync(tmdbId);
 
-    await Sender.Send(new AddCandidateEntryCommand
-    {
-      DraftPartId = draftPartPublicId,
-      TmdbId = tmdbId,
-      AddedByPublicId = "u_" + Faker.Random.AlphaNumeric(17),
-      MediaType = MediaType.Movie
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddCandidateEntryCommand
+      {
+        DraftPartId = draftPartPublicId,
+        TmdbId = tmdbId,
+        AddedByPublicId = "u_" + Faker.Random.AlphaNumeric(17),
+        MediaType = MediaType.Movie,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     var query = new GetCandidateListQuery
     {
       DraftPartId = draftPartPublicId,
       Page = 1,
-      PageSize = 50
+      PageSize = 50,
     };
 
     // Act
@@ -142,19 +154,22 @@ public sealed class GetCandidateListTests(DraftsIntegrationTestWebAppFactory fac
     var draftPartPublicId = await SetupDraftPartAsync();
     var tmdbId = Faker.Random.Int(1, 1_000_000);
 
-    await Sender.Send(new AddCandidateEntryCommand
-    {
-      DraftPartId = draftPartPublicId,
-      TmdbId = tmdbId,
-      AddedByPublicId = "u_" + Faker.Random.AlphaNumeric(17),
-      MediaType = MediaType.Movie
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddCandidateEntryCommand
+      {
+        DraftPartId = draftPartPublicId,
+        TmdbId = tmdbId,
+        AddedByPublicId = "u_" + Faker.Random.AlphaNumeric(17),
+        MediaType = MediaType.Movie,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     var query = new GetCandidateListQuery
     {
       DraftPartId = draftPartPublicId,
       Page = 1,
-      PageSize = 50
+      PageSize = 50,
     };
 
     // Act
@@ -179,20 +194,23 @@ public sealed class GetCandidateListTests(DraftsIntegrationTestWebAppFactory fac
 
     for (var i = 0; i < 5; i++)
     {
-      await Sender.Send(new AddCandidateEntryCommand
-      {
-        DraftPartId = draftPartPublicId,
-        TmdbId = 1_000_000 + i,
-        AddedByPublicId = addedByPublicId,
-        MediaType = MediaType.Movie
-      }, TestContext.Current.CancellationToken);
+      await Sender.Send(
+        new AddCandidateEntryCommand
+        {
+          DraftPartId = draftPartPublicId,
+          TmdbId = 1_000_000 + i,
+          AddedByPublicId = addedByPublicId,
+          MediaType = MediaType.Movie,
+        },
+        TestContext.Current.CancellationToken
+      );
     }
 
     var query = new GetCandidateListQuery
     {
       DraftPartId = draftPartPublicId,
       Page = 1,
-      PageSize = 2
+      PageSize = 2,
     };
 
     // Act
@@ -214,20 +232,23 @@ public sealed class GetCandidateListTests(DraftsIntegrationTestWebAppFactory fac
 
     for (var i = 0; i < 4; i++)
     {
-      await Sender.Send(new AddCandidateEntryCommand
-      {
-        DraftPartId = draftPartPublicId,
-        TmdbId = 2_000_000 + i,
-        AddedByPublicId = addedByPublicId,
-        MediaType = MediaType.Movie
-      }, TestContext.Current.CancellationToken);
+      await Sender.Send(
+        new AddCandidateEntryCommand
+        {
+          DraftPartId = draftPartPublicId,
+          TmdbId = 2_000_000 + i,
+          AddedByPublicId = addedByPublicId,
+          MediaType = MediaType.Movie,
+        },
+        TestContext.Current.CancellationToken
+      );
     }
 
     var query = new GetCandidateListQuery
     {
       DraftPartId = draftPartPublicId,
       Page = 2,
-      PageSize = 2
+      PageSize = 2,
     };
 
     // Act
@@ -249,46 +270,57 @@ public sealed class GetCandidateListTests(DraftsIntegrationTestWebAppFactory fac
     var draftPublicId = await CreateDraftAndPartAsync(seriesId);
     var draftPartInternalId = await GetFirstDraftPartIdAsync(draftPublicId);
 
-    var draftPart = await DbContext.DraftParts
-      .FirstAsync(dp => dp.Id == DraftPartId.Create(draftPartInternalId), TestContext.Current.CancellationToken);
+    var draftPart = await DbContext.DraftParts.FirstAsync(
+      dp => dp.Id == DraftPartId.Create(draftPartInternalId),
+      TestContext.Current.CancellationToken
+    );
 
     return draftPart.PublicId;
   }
 
   private async Task<string> CreateSeriesAsync()
   {
-    var result = await Sender.Send(new CreateSeriesCommand
-    {
-      Name = Faker.Company.CompanyName() + Faker.Random.AlphaNumeric(6),
-      Kind = SeriesKind.Regular.Value,
-      CanonicalPolicy = CanonicalPolicy.Always.Value,
-      ContinuityScope = ContinuityScope.None.Value,
-      ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
-      AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.Standard.Value
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateSeriesCommand
+      {
+        Name = Faker.Company.CompanyName() + Faker.Random.AlphaNumeric(6),
+        Kind = SeriesKind.Regular.Value,
+        CanonicalPolicy = CanonicalPolicy.Always.Value,
+        ContinuityScope = ContinuityScope.None.Value,
+        ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
+        AllowedDraftTypes = (int)DraftTypeMask.All,
+        DefaultDraftType = DraftType.Standard.Value,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     return result.Value;
   }
 
   private async Task<string> CreateDraftAndPartAsync(string seriesId)
   {
-    var draftResult = await Sender.Send(new CreateDraftCommand
-    {
-      Title = Faker.Company.CompanyName(),
-      DraftType = DraftType.Standard.Value,
-      SeriesId = seriesId
-    }, TestContext.Current.CancellationToken);
+    var draftResult = await Sender.Send(
+      new CreateDraftCommand
+      {
+        Title = Faker.Company.CompanyName(),
+        DraftType = DraftType.Standard.Value,
+        SeriesId = seriesId,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     var draftPublicId = draftResult.Value;
 
-    await Sender.Send(new CreateDraftPartCommand
-    {
-      DraftPublicId = draftPublicId,
-      PartIndex = 1,
-      MinimumPosition = 1,
-      MaximumPosition = 7
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new CreateDraftPartCommand
+      {
+        DraftPublicId = draftPublicId,
+        PartIndex = 1,
+        MinimumPosition = 1,
+        MaximumPosition = 7,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     return draftPublicId;
   }

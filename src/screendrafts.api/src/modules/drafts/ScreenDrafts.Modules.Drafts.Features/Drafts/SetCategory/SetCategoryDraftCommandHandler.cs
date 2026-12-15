@@ -2,13 +2,16 @@
 
 internal sealed class SetCategoryDraftCommandHandler(
   IDraftRepository draftRepository,
-  ICategoryRepository categoryRepository)
-  : ICommandHandler<SetCategoryDraftCommand>
+  ICategoryRepository categoryRepository
+) : ICommandHandler<SetCategoryDraftCommand>
 {
   private readonly IDraftRepository _draftRepository = draftRepository;
   private readonly ICategoryRepository _categoryRepository = categoryRepository;
 
-  public async Task<Result> Handle(SetCategoryDraftCommand request, CancellationToken cancellationToken)
+  public async Task<Result> Handle(
+    SetCategoryDraftCommand request,
+    CancellationToken cancellationToken
+  )
   {
     var draft = await _draftRepository.GetDraftByPublicId(request.DraftId, cancellationToken);
 
@@ -17,7 +20,10 @@ internal sealed class SetCategoryDraftCommandHandler(
       return Result.Failure(DraftErrors.NotFound(request.DraftId));
     }
 
-    var category = await _categoryRepository.GetByPublicIdAsync(request.CategoryId, cancellationToken);
+    var category = await _categoryRepository.GetByPublicIdAsync(
+      request.CategoryId,
+      cancellationToken
+    );
 
     if (category is null)
     {

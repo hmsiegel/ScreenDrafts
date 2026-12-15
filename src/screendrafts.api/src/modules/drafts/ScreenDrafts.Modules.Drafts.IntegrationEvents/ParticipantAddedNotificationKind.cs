@@ -3,5 +3,5 @@
 public enum ParticipantAddedNotificationKind
 {
   Added,
-  CoParticipantNotification
+  CoParticipantNotification,
 }

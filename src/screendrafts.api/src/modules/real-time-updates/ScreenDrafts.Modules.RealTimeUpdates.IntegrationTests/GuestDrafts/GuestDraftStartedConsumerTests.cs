@@ -74,7 +74,9 @@ public sealed class GuestDraftStartedConsumerTests
     args[1].Should().Be(participantCount);
   }
 
-  private static GuestDraftStartedIntegrationEvent BuildEvent(string guestDraftPublicId = "gd_test") =>
+  private static GuestDraftStartedIntegrationEvent BuildEvent(
+    string guestDraftPublicId = "gd_test"
+  ) =>
     new(
       id: Guid.NewGuid(),
       occurredOnUtc: DateTime.UtcNow,

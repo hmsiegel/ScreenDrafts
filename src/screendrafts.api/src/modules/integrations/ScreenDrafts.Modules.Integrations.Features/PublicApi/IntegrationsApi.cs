@@ -200,11 +200,51 @@ internal class IntegrationsApi(ISender sender) : IIntegrationsApi
     return Result.Success(
       new OnlineMediaCreditsApiResponse
       {
-        Directors = [.. media.Directors.Select(d => new OnlineCreditApiResult { Name = d.Name, ImdbId = d.ImdbId, TmdbId = d.TmdbId })],
-        Actors = [.. media.Actors.Select(a => new OnlineCreditApiResult { Name = a.Name, ImdbId = a.ImdbId, TmdbId = a.TmdbId })],
-        Writers = [.. media.Writers.Select(w => new OnlineCreditApiResult { Name = w.Name, ImdbId = w.ImdbId, TmdbId = w.TmdbId })],
-        Producers = [.. media.Producers.Select(p => new OnlineCreditApiResult { Name = p.Name, ImdbId = p.ImdbId, TmdbId = p.TmdbId })],
-        ProductionCompanies = [.. media.ProductionCompanies.Select(c => new OnlineCreditApiResult { Name = c.Name, ImdbId = c.ImdbId, TmdbId = c.TmdbId })],
+        Directors =
+        [
+          .. media.Directors.Select(d => new OnlineCreditApiResult
+          {
+            Name = d.Name,
+            ImdbId = d.ImdbId,
+            TmdbId = d.TmdbId,
+          }),
+        ],
+        Actors =
+        [
+          .. media.Actors.Select(a => new OnlineCreditApiResult
+          {
+            Name = a.Name,
+            ImdbId = a.ImdbId,
+            TmdbId = a.TmdbId,
+          }),
+        ],
+        Writers =
+        [
+          .. media.Writers.Select(w => new OnlineCreditApiResult
+          {
+            Name = w.Name,
+            ImdbId = w.ImdbId,
+            TmdbId = w.TmdbId,
+          }),
+        ],
+        Producers =
+        [
+          .. media.Producers.Select(p => new OnlineCreditApiResult
+          {
+            Name = p.Name,
+            ImdbId = p.ImdbId,
+            TmdbId = p.TmdbId,
+          }),
+        ],
+        ProductionCompanies =
+        [
+          .. media.ProductionCompanies.Select(c => new OnlineCreditApiResult
+          {
+            Name = c.Name,
+            ImdbId = c.ImdbId,
+            TmdbId = c.TmdbId,
+          }),
+        ],
       }
     );
   }

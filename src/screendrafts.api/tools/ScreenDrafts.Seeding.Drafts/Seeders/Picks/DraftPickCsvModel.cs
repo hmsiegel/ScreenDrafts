@@ -23,4 +23,3 @@ internal sealed class DraftPickCsvModel
   [Column("movie_version_name")]
   public string? MovieVersionName { get; set; }
 }
-

@@ -10,10 +10,10 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<CreateCategoryRequest, Cre
     Description(x =>
     {
       x.WithTags(DraftsOpenApi.Tags.Categories)
-      .WithName(DraftsOpenApi.Names.Categories_CreateCategory)
-      .Produces<CreatedResponse>(StatusCodes.Status201Created)
-      .Produces(StatusCodes.Status400BadRequest)
-      .Produces(StatusCodes.Status403Forbidden);
+        .WithName(DraftsOpenApi.Names.Categories_CreateCategory)
+        .Produces<CreatedResponse>(StatusCodes.Status201Created)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status403Forbidden);
     });
     Policies(DraftsAuth.Permissions.CampaignCreate);
   }
@@ -24,15 +24,14 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<CreateCategoryRequest, Cre
     var CreateCategoryCommand = new CreateCategoryCommand
     {
       Name = req.Name,
-      Description = req.Description
+      Description = req.Description,
     };
     var result = await Sender.Send(CreateCategoryCommand, ct);
 
     await this.SendCreatedAsync(
       result.Map(id => new CreatedResponse(id)),
       created => CategoryLocations.ById(created.PublicId),
-      ct);
+      ct
+    );
   }
 }
-
-

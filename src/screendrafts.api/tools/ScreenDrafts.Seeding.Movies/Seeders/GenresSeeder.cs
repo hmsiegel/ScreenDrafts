@@ -3,8 +3,8 @@
 internal sealed class GenresSeeder(
   MoviesDbContext dbContext,
   ILogger<GenresSeeder> logger,
-  ICsvFileService csvFileService) 
-  : MovieBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
+  ICsvFileService csvFileService
+) : MovieBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
 {
   public int Order => 4;
 
@@ -19,10 +19,10 @@ internal sealed class GenresSeeder(
   {
     const string TableName = "Genres";
 
-
     var csvGenres = ReadCsv<GenreExportCsvModel>(
       new SeedFile(FileNames.GenreSeeder, SeedFileType.Csv),
-      TableName);
+      TableName
+    );
 
     if (csvGenres.Count == 0)
     {
@@ -33,12 +33,10 @@ internal sealed class GenresSeeder(
       csvGenres,
       genre => Guid.Parse(genre.Id),
       genre => genre.Id,
-      genre => Genre.Create(
-        name: genre.Name,
-        tmdbId: genre.TmdbId,
-        id: Guid.Parse(genre.Id)),
+      genre => Genre.Create(name: genre.Name, tmdbId: genre.TmdbId, id: Guid.Parse(genre.Id)),
       _dbContext.Genres,
       TableName,
-      cancellationToken);
+      cancellationToken
+    );
   }
 }

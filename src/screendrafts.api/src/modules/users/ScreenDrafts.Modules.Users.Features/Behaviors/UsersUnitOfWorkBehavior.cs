@@ -2,8 +2,7 @@
 
 namespace ScreenDrafts.Modules.Users.Features.Behaviors;
 
-public sealed class UsersUnitOfWorkBehavior<TRequest, TResponse>
-  (IUnitOfWork unitOfWork)
+public sealed class UsersUnitOfWorkBehavior<TRequest, TResponse>(IUnitOfWork unitOfWork)
   : IPipelineBehavior<TRequest, TResponse>
   where TRequest : IBaseCommand
 {
@@ -12,7 +11,8 @@ public sealed class UsersUnitOfWorkBehavior<TRequest, TResponse>
   public async Task<TResponse> Handle(
     TRequest request,
     RequestHandlerDelegate<TResponse> next,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken
+  )
   {
     ArgumentNullException.ThrowIfNull(next);
 

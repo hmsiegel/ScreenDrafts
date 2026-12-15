@@ -5,24 +5,23 @@ namespace ScreenDrafts.Seeding.Drafts.Seeders.DraftParts;
 internal sealed class DraftPartPickRangeSeeder(
   DraftsDbContext dbContext,
   ILogger<DraftPartPickRangeSeeder> logger,
-  ICsvFileService csvFileService)
-  : DraftBaseSeeder(
-    dbContext,
-    logger,
-    csvFileService), ICustomSeeder
+  ICsvFileService csvFileService
+) : DraftBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
 {
   public int Order => 8;
   public string Name => "draftpartpickrangeseeder";
 
-  public Task InitializeAsync(CancellationToken cancellationToken = default)
-    => SeedDraftPartPickRangesAsync(cancellationToken);
+  public Task InitializeAsync(CancellationToken cancellationToken = default) =>
+    SeedDraftPartPickRangesAsync(cancellationToken);
 
   private async Task SeedDraftPartPickRangesAsync(CancellationToken cancellationToken)
   {
     const string TableName = "Picks";
 
     var pickRows = ReadCsv<DraftPickCsvModel>(
-      new SeedFile(FileNames.DraftPicksSeeder, SeedFileType.Csv), TableName);
+      new SeedFile(FileNames.DraftPicksSeeder, SeedFileType.Csv),
+      TableName
+    );
 
     if (pickRows.Count == 0)
     {
@@ -35,14 +34,14 @@ internal sealed class DraftPartPickRangeSeeder(
       {
         DraftPartId = g.Key,
         Min = g.Min(x => x.Position),
-        Max = g.Max(x => x.Position)
+        Max = g.Max(x => x.Position),
       })
       .ToList();
 
     var partIds = ranges.Select(x => DraftPartId.Create(x.DraftPartId)).ToList();
 
-    var parts = await _dbContext.DraftParts
-      .Where(x => partIds.Contains(x.Id))
+    var parts = await _dbContext
+      .DraftParts.Where(x => partIds.Contains(x.Id))
       .ToListAsync(cancellationToken);
 
     var partsById = parts.ToDictionary(x => x.Id.Value);
@@ -56,15 +55,17 @@ internal sealed class DraftPartPickRangeSeeder(
           _logger,
           nameof(DraftPart),
           TableName,
-          $"DraftPartId: {r.DraftPartId}");
+          $"DraftPartId: {r.DraftPartId}"
+        );
         continue;
       }
 
-      if(r.Min <= 0 || r.Max < r.Min)
+      if (r.Min <= 0 || r.Max < r.Min)
       {
         DatabaseSeedingLoggingMessages.UnableToResolve(
           _logger,
-          $"Invalid pick range for DraftPartId: {r.DraftPartId}, Min: {r.Min}, Max: {r.Max}");
+          $"Invalid pick range for DraftPartId: {r.DraftPartId}, Min: {r.Min}, Max: {r.Max}"
+        );
         continue;
       }
 
@@ -73,7 +74,8 @@ internal sealed class DraftPartPickRangeSeeder(
       {
         DatabaseSeedingLoggingMessages.UnableToResolve(
           _logger,
-          $"Failed to set pick range for DraftPartId: {r.DraftPartId}, Min: {r.Min}, Max: {r.Max}, Errors: {string.Join(", ", result.Errors.Select(e => e.Description))}");
+          $"Failed to set pick range for DraftPartId: {r.DraftPartId}, Min: {r.Min}, Max: {r.Max}, Errors: {string.Join(", ", result.Errors.Select(e => e.Description))}"
+        );
         continue;
       }
 
@@ -81,6 +83,9 @@ internal sealed class DraftPartPickRangeSeeder(
     }
 
     var saved = await _dbContext.SaveChangesAsync(cancellationToken);
-    DatabaseSeedingLoggingMessages.SeedingComplete(_logger, $"{updated} draft parts updated with pick ranges. Total changes saved: {saved}");
+    DatabaseSeedingLoggingMessages.SeedingComplete(
+      _logger,
+      $"{updated} draft parts updated with pick ranges. Total changes saved: {saved}"
+    );
   }
 }

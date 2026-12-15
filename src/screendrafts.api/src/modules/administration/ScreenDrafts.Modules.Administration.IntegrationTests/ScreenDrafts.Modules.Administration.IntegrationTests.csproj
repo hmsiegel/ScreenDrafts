@@ -1,5 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
   <ItemGroup>
     <ProjectReference Include="..\..\..\api\ScreenDrafts.Web\ScreenDrafts.Web.csproj" />
     <ProjectReference Include="..\..\..\common\ScreenDrafts.Common.IntegrationTests\ScreenDrafts.Common.IntegrationTests.csproj" />
@@ -7,9 +6,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\..\users\ScreenDrafts.Modules.Users.IntegrationTests\screendrafts-realm-export.json" Link="screendrafts-realm-export.json">
+    <None
+      Include="..\..\users\ScreenDrafts.Modules.Users.IntegrationTests\screendrafts-realm-export.json"
+      Link="screendrafts-realm-export.json"
+    >
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
-
 </Project>

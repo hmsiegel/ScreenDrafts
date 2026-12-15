@@ -83,7 +83,10 @@ public sealed class TitleHonorificPositionTests
 
     // Done has all four places and Two has only two, so neither is a near miss.
     result.Titles.Select(t => t.Title).Should().Equal("Done");
-    result.NearMisses.Select(n => (n.Title, n.MissingPosition)).Should().Equal(("Heat", 3), ("Alien", 4));
+    result
+      .NearMisses.Select(n => (n.Title, n.MissingPosition))
+      .Should()
+      .Equal(("Heat", 3), ("Alien", 4));
     result.NearMisses[0].PositionsHeld.Should().Equal(1, 2, 4);
     result.NearMisses[1].PositionsHeld.Should().Equal(1, 2, 3);
     result.NearMisses[1].AppearanceCount.Should().Be(5);

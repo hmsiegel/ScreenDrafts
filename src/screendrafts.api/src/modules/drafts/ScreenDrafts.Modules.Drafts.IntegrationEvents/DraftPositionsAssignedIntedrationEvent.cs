@@ -6,8 +6,8 @@ public sealed class DraftPositionAssignedIntegrationEvent(
   Guid draftPartId,
   Guid draftPositionId,
   Guid participantId,
-  int participantKind)
-  : IntegrationEvent(id, occurredOnUtc)
+  int participantKind
+) : IntegrationEvent(id, occurredOnUtc)
 {
   public Guid DraftPartId { get; set; } = draftPartId;
   public Guid DraftPositionId { get; set; } = draftPositionId;

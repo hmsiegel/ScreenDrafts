@@ -1,4 +1,5 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Domain.Campaigns;
+
 public interface ICampaignRepository : IRepository<Campaign>
 {
   Task<Campaign?> GetByPublicIdAsync(string publicId, CancellationToken cancellationToken);

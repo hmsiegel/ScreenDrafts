@@ -22,7 +22,10 @@ public sealed class DraftPartStatsConsumerTests(ReportingIntegrationTestWebAppFa
   private Task<DrafterHonorificEntity?> HonorificAsync(Guid drafterId) =>
     DbContext
       .DrafterHonorifics.AsNoTracking()
-      .FirstOrDefaultAsync(h => h.DrafterIdValue == drafterId, TestContext.Current.CancellationToken);
+      .FirstOrDefaultAsync(
+        h => h.DrafterIdValue == drafterId,
+        TestContext.Current.CancellationToken
+      );
 
   [Fact]
   public async Task Handle_ShouldCreateAppearanceWithTheEventsDraftId_ForEachCreditedDrafterAsync()
@@ -72,7 +75,14 @@ public sealed class DraftPartStatsConsumerTests(ReportingIntegrationTestWebAppFa
 
     (await AppearancesAsync(StatsSeeder.DrafterId(1))).Should().BeEmpty();
     (await HonorificAsync(StatsSeeder.DrafterId(1))).Should().BeNull();
-    (await DbContext.PickFacts.CountAsync(p => p.DraftPartPublicId == "dp_c4", TestContext.Current.CancellationToken)).Should().Be(1);
+    (
+      await DbContext.PickFacts.CountAsync(
+        p => p.DraftPartPublicId == "dp_c4",
+        TestContext.Current.CancellationToken
+      )
+    )
+      .Should()
+      .Be(1);
   }
 
   [Fact]
@@ -85,7 +95,14 @@ public sealed class DraftPartStatsConsumerTests(ReportingIntegrationTestWebAppFa
 
     (await AppearancesAsync(StatsSeeder.DrafterId(1))).Should().ContainSingle();
     (await HonorificAsync(StatsSeeder.DrafterId(1)))!.AppearanceCount.Should().Be(1);
-    (await DbContext.PickFacts.CountAsync(p => p.DraftPartPublicId == "dp_c5", TestContext.Current.CancellationToken)).Should().Be(1);
+    (
+      await DbContext.PickFacts.CountAsync(
+        p => p.DraftPartPublicId == "dp_c5",
+        TestContext.Current.CancellationToken
+      )
+    )
+      .Should()
+      .Be(1);
   }
 
   [Fact]
@@ -110,7 +127,11 @@ public sealed class DraftPartStatsConsumerTests(ReportingIntegrationTestWebAppFa
   [Fact]
   public async Task Handle_ShouldNotCountTowardTheHonorific_WhenPolicyIsOnMainFeedAndThereIsNoReleaseAsync()
   {
-    var stats = Event("dp_c8", _draftId, [SoloPick(1)], o => { o.CanonicalPolicy = 2; o.HasMainFeedRelease = false; });
+    var stats = Event("dp_c8", _draftId, [SoloPick(1)], o =>
+    {
+      o.CanonicalPolicy = 2;
+      o.HasMainFeedRelease = false;
+    });
 
     await HandleAsync(stats);
 
@@ -129,6 +150,8 @@ public sealed class DraftPartStatsConsumerTests(ReportingIntegrationTestWebAppFa
 
     await HandleAsync(Event("dp_c9", _draftId, [community]));
 
-    (await DbContext.DrafterCanonicalAppearances.CountAsync(TestContext.Current.CancellationToken)).Should().Be(0);
+    (await DbContext.DrafterCanonicalAppearances.CountAsync(TestContext.Current.CancellationToken))
+      .Should()
+      .Be(0);
   }
 }

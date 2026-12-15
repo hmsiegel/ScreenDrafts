@@ -10,7 +10,7 @@ internal sealed record GetHttpAuditLogsRequest
 
   [FromQuery(Name = "to")]
   public DateTimeOffset? To { get; init; }
-  
+
   [FromQuery(Name = "statusCode")]
   public int? StatusCode { get; init; }
 
@@ -26,4 +26,3 @@ internal sealed record GetHttpAuditLogsRequest
   [FromQuery(Name = "pageSize")]
   public int PageSize { get; init; } = 50;
 }
-

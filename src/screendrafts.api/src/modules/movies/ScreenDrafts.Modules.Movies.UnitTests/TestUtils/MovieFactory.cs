@@ -17,5 +17,6 @@ public static class MovieFactory
       _faker.Random.Int(1, 10000),
       _faker.Random.Int(1, 10000),
       _faker.Random.AlphaNumeric(15),
-      MediaType.Movie);
+      MediaType.Movie
+    );
 }

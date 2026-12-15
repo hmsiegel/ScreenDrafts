@@ -6,5 +6,5 @@ public enum DraftPartLifecycleView
   Scheduled,
   InProgress,
   Completed,
-  Cancelled
+  Cancelled,
 }

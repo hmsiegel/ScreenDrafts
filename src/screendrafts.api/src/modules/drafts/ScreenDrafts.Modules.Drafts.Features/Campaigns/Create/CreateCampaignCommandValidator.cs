@@ -20,6 +20,8 @@ internal sealed class CreateCampaignCommandValidator : AbstractValidator<CreateC
 
     RuleFor(x => x.Description)
       .MaximumLength(Campaign.MaxDescriptionLength)
-      .WithMessage($"Campaign description must not exceed {Campaign.MaxDescriptionLength} characters.");
+      .WithMessage(
+        $"Campaign description must not exceed {Campaign.MaxDescriptionLength} characters."
+      );
   }
 }

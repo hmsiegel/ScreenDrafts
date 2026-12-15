@@ -6,4 +6,3 @@ internal sealed record AddParticipantToDraftPartCommand : ICommand
   public string? ParticipantPublicId { get; init; }
   public ParticipantKind ParticipantKind { get; init; } = default!;
 }
-

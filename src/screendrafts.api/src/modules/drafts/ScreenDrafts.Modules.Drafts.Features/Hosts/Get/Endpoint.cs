@@ -8,11 +8,11 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<GetHostRequest, GetHostRes
     Description(x =>
     {
       x.WithTags(DraftsOpenApi.Tags.Hosts)
-      .WithName(DraftsOpenApi.Names.Hosts_GetHostById)
-      .Produces<GetHostResponse>(StatusCodes.Status200OK)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden)
-      .Produces(StatusCodes.Status404NotFound);
+        .WithName(DraftsOpenApi.Names.Hosts_GetHostById)
+        .Produces<GetHostResponse>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden)
+        .Produces(StatusCodes.Status404NotFound);
     });
     Policies(DraftsAuth.Permissions.HostRead);
   }
@@ -21,14 +21,10 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<GetHostRequest, GetHostRes
   {
     ArgumentNullException.ThrowIfNull(req);
 
-    var query = new GetHostQuery 
-    {
-      HostPublicId = req.PublicId
-    };
+    var query = new GetHostQuery { HostPublicId = req.PublicId };
 
     var result = await Sender.Send(query, ct);
 
     await this.SendOkAsync(result, ct);
   }
 }
-

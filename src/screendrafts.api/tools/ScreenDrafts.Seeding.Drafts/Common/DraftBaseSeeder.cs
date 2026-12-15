@@ -5,7 +5,8 @@ namespace ScreenDrafts.Seeding.Drafts.Common;
 internal abstract class DraftBaseSeeder(
   DraftsDbContext dbContext,
   ILogger logger,
-  ICsvFileService csvFileService) : BaseSeeder( logger, csvFileService)
+  ICsvFileService csvFileService
+) : BaseSeeder(logger, csvFileService)
 {
   protected readonly DraftsDbContext _dbContext = dbContext;
 
@@ -15,7 +16,8 @@ internal abstract class DraftBaseSeeder(
     string[] columnNames,
     Func<string[], object[]> mapValues,
     SqlInsertHelper sqlInsertHelper,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken
+  )
   {
     foreach (var line in sourceData)
     {
@@ -32,7 +34,8 @@ internal abstract class DraftBaseSeeder(
         tableName,
         columnNames,
         mappedValues,
-        cancellationToken);
+        cancellationToken
+      );
 
       DatabaseSeedingLoggingMessages.ItemAddedToDatabase(_logger, string.Join(", ", mappedValues));
     }
@@ -45,7 +48,8 @@ internal abstract class DraftBaseSeeder(
     Func<TSource, TEntity> createEntity,
     DbSet<TEntity> dbSet,
     string tableName,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken
+  )
     where TEntity : class
   {
     var existingKeys = await dbSet

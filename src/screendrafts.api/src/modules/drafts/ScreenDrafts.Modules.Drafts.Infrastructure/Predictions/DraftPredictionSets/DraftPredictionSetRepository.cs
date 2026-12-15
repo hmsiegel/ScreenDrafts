@@ -1,6 +1,7 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Infrastructure.Predictions.DraftPredictionSets;
 
-internal sealed class DraftPredictionSetRepository(DraftsDbContext dbContext) : IDraftPredictionSetRepository
+internal sealed class DraftPredictionSetRepository(DraftsDbContext dbContext)
+  : IDraftPredictionSetRepository
 {
   private readonly DraftsDbContext _dbContext = dbContext;
 
@@ -24,35 +25,51 @@ internal sealed class DraftPredictionSetRepository(DraftsDbContext dbContext) : 
     return await _dbContext.DraftPredictionSets.ToListAsync(cancellationToken);
   }
 
-  public async Task<DraftPredictionSet?> GetByContestantAndDraftPartAsync(ContestantId contestantId, DraftPartId draftPartId, CancellationToken cancellationToken = default)
+  public async Task<DraftPredictionSet?> GetByContestantAndDraftPartAsync(
+    ContestantId contestantId,
+    DraftPartId draftPartId,
+    CancellationToken cancellationToken = default
+  )
   {
-    return await _dbContext.DraftPredictionSets
-      .Include(s => s.Entries)
-      .FirstOrDefaultAsync(x => x.ContestantId == contestantId && x.DraftPartId == draftPartId, cancellationToken);
+    return await _dbContext
+      .DraftPredictionSets.Include(s => s.Entries)
+      .FirstOrDefaultAsync(
+        x => x.ContestantId == contestantId && x.DraftPartId == draftPartId,
+        cancellationToken
+      );
   }
 
-  public async Task<IReadOnlyList<DraftPredictionSet>> GetByDraftPartIdAsync(DraftPartId draftPartId, CancellationToken cancellationToken = default)
+  public async Task<IReadOnlyList<DraftPredictionSet>> GetByDraftPartIdAsync(
+    DraftPartId draftPartId,
+    CancellationToken cancellationToken = default
+  )
   {
-    return await _dbContext.DraftPredictionSets
-      .Include(s => s.Entries)
+    return await _dbContext
+      .DraftPredictionSets.Include(s => s.Entries)
       .Include(s => s.Surrogates)
       .Include(s => s.Contestant)
       .Where(x => x.DraftPartId == draftPartId)
       .ToListAsync(cancellationToken);
   }
 
-  public async Task<DraftPredictionSet?> GetByIdAsync(DraftPredictionSetId id, CancellationToken cancellationToken)
+  public async Task<DraftPredictionSet?> GetByIdAsync(
+    DraftPredictionSetId id,
+    CancellationToken cancellationToken
+  )
   {
-    return await _dbContext.DraftPredictionSets
-      .Include(s => s.Entries)
+    return await _dbContext
+      .DraftPredictionSets.Include(s => s.Entries)
       .Include(s => s.Surrogates)
       .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
   }
 
-  public async Task<DraftPredictionSet?> GetByPublicIdAsync(string publicId, CancellationToken cancellationToken)
+  public async Task<DraftPredictionSet?> GetByPublicIdAsync(
+    string publicId,
+    CancellationToken cancellationToken
+  )
   {
-    return await _dbContext.DraftPredictionSets
-      .Include(s => s.Entries)
+    return await _dbContext
+      .DraftPredictionSets.Include(s => s.Entries)
       .Include(s => s.Surrogates)
       .FirstOrDefaultAsync(x => x.PublicId == publicId, cancellationToken);
   }

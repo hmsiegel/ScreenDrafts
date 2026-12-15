@@ -14,7 +14,12 @@ public sealed class ListUsersRoleFilterTests(AdministrationIntegrationTestWebApp
 
     // Act
     var result = await Sender.Send(
-      new ListUsersQuery { Roles = ["Host"], Page = 1, PageSize = 50 },
+      new ListUsersQuery
+      {
+        Roles = ["Host"],
+        Page = 1,
+        PageSize = 50,
+      },
       TestContext.Current.CancellationToken
     );
 
@@ -41,14 +46,20 @@ public sealed class ListUsersRoleFilterTests(AdministrationIntegrationTestWebApp
 
     // Act
     var result = await Sender.Send(
-      new ListUsersQuery { Roles = ["Host", "Drafter"], Page = 1, PageSize = 50 },
+      new ListUsersQuery
+      {
+        Roles = ["Host", "Drafter"],
+        Page = 1,
+        PageSize = 50,
+      },
       TestContext.Current.CancellationToken
     );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
     result.Value.TotalCount.Should().Be(2);
-    result.Value.Items.Select(u => u.PublicId)
+    result
+      .Value.Items.Select(u => u.PublicId)
       .Should()
       .BeEquivalentTo(hostPublicId, drafterPublicId);
     result.Value.Items.Should().NotContain(u => u.PublicId == guestPublicId);
@@ -66,12 +77,18 @@ public sealed class ListUsersRoleFilterTests(AdministrationIntegrationTestWebApp
 
     // Act
     var result = await Sender.Send(
-      new ListUsersQuery { Roles = ["Host"], Page = 1, PageSize = 50 },
+      new ListUsersQuery
+      {
+        Roles = ["Host"],
+        Page = 1,
+        PageSize = 50,
+      },
       TestContext.Current.CancellationToken
     );
 
     // Assert -- filtering selects users; it must not trim the roles shown for them.
-    result.Value.Items.Single(u => u.PublicId == publicId)
+    result
+      .Value.Items.Single(u => u.PublicId == publicId)
       .Roles.Should()
       .BeEquivalentTo("Host", "Drafter");
   }
@@ -90,7 +107,12 @@ public sealed class ListUsersRoleFilterTests(AdministrationIntegrationTestWebApp
 
     // Act
     var secondPage = await Sender.Send(
-      new ListUsersQuery { Roles = ["Host"], Page = 2, PageSize = 2 },
+      new ListUsersQuery
+      {
+        Roles = ["Host"],
+        Page = 2,
+        PageSize = 2,
+      },
       TestContext.Current.CancellationToken
     );
 

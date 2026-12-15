@@ -21,7 +21,12 @@ public sealed class UpdateDrafterNameTests(GuestDraftsIntegrationTestWebAppFacto
     var result = await Sender.Send(
       new UpdateDrafterNameCommand
       {
-        UserId = (await FakeUsersApi.GetUserByPublicId(user.UserPublicId, TestContext.Current.CancellationToken))!.UserId,
+        UserId = (
+          await FakeUsersApi.GetUserByPublicId(
+            user.UserPublicId,
+            TestContext.Current.CancellationToken
+          )
+        )!.UserId,
         FirstName = "Grace",
         LastName = "Hopper",
       },

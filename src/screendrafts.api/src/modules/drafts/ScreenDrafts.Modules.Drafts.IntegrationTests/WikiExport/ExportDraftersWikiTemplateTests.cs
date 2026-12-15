@@ -48,7 +48,13 @@ public sealed class ExportDraftersWikiTemplateTests(DraftsIntegrationTestWebAppF
     var m2b = await Seed.ParticipantAsync(p2b, matt, vetoesRollingIn: 1);
     await Seed.PickAsync(p2a, m2a, await Seed.MovieAsync("L2"), position: 7, playOrder: 1);
     var v2 = await Seed.PickAsync(p2a, m2a, await Seed.MovieAsync("V2"), position: 6, playOrder: 3);
-    var bobPick = await Seed.PickAsync(p2a, b2a, await Seed.MovieAsync("BP"), position: 5, playOrder: 2);
+    var bobPick = await Seed.PickAsync(
+      p2a,
+      b2a,
+      await Seed.MovieAsync("BP"),
+      position: 5,
+      playOrder: 2
+    );
     await Seed.VetoAsync(v2, c2a, sequence: 1);
     await Seed.VetoAsync(bobPick, m2a, sequence: 1);
     await Seed.PickAsync(p2b, m2b, await Seed.MovieAsync("L3"), position: 7, playOrder: 1);
@@ -172,12 +178,7 @@ public sealed class ExportDraftersWikiTemplateTests(DraftsIntegrationTestWebAppF
     var laterPart = await Seed.PartAsync(later, 1, mainFeed: Date(2024, 1, 1));
 
     // The earlier appearance has a spare veto and override; the latest has none left.
-    await Seed.ParticipantAsync(
-      earlierPart,
-      matt,
-      vetoesRollingIn: 1,
-      vetoOverridesRollingIn: 1
-    );
+    await Seed.ParticipantAsync(earlierPart, matt, vetoesRollingIn: 1, vetoOverridesRollingIn: 1);
     await Seed.ParticipantAsync(
       laterPart,
       matt,

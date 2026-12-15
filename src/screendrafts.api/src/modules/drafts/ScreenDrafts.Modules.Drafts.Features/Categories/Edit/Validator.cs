@@ -10,12 +10,13 @@ internal sealed class Validator : AbstractValidator<EditCategoryCommand>
       .WithMessage("Campaign ID must be provided.");
 
     RuleFor(x => x.Name)
-      .MaximumLength(100).WithMessage("Campaign name must not exceed 100 characters.")
+      .MaximumLength(100)
+      .WithMessage("Campaign name must not exceed 100 characters.")
       .When(x => x.Name is not null);
 
     RuleFor(x => x.Description)
-      .MaximumLength(500).WithMessage("Category description must not exceed 500 characters.")
+      .MaximumLength(500)
+      .WithMessage("Category description must not exceed 500 characters.")
       .When(x => x.Description is not null);
   }
 }
-

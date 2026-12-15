@@ -26,7 +26,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<AddCarryoverRequest>
       ContestantPublicId = req.ContestantPublicId,
       Points = req.Points,
       Kind = req.Kind,
-      Reason = req.Reason
+      Reason = req.Reason,
     };
 
     var result = await Sender.Send(command, ct);

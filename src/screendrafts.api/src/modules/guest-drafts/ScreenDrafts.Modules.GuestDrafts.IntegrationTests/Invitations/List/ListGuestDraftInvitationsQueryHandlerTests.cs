@@ -76,7 +76,12 @@ public sealed class ListGuestDraftInvitationsQueryHandlerTests(
   public async Task Handle_ShouldReportPendingWithinCooldownAsNotResendableAsync()
   {
     var (owner, draftPublicId) = await CreateDraftWithOwnerAsync();
-    var invited = await InviteAsync(draftPublicId, owner.UserPublicId, "Pat@Example.com", "Pat Pending");
+    var invited = await InviteAsync(
+      draftPublicId,
+      owner.UserPublicId,
+      "Pat@Example.com",
+      "Pat Pending"
+    );
     Clock.Advance(Cooldown - TimeSpan.FromSeconds(1));
 
     var result = await ListAsync(draftPublicId, owner.UserPublicId);
@@ -136,6 +141,9 @@ public sealed class ListGuestDraftInvitationsQueryHandlerTests(
 
     var result = await ListAsync(draftPublicId, owner.UserPublicId);
 
-    result.Value.Invitations.Select(i => i.Email).Should().Equal("first@example.com", "second@example.com");
+    result
+      .Value.Invitations.Select(i => i.Email)
+      .Should()
+      .Equal("first@example.com", "second@example.com");
   }
 }

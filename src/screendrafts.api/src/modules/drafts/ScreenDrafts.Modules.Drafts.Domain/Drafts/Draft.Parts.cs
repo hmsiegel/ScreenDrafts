@@ -26,7 +26,8 @@ public sealed partial class Draft
       draftType: DraftType,
       seriesId: SeriesId,
       minPosition: min,
-      maxPosition: max);
+      maxPosition: max
+    );
 
     if (gameplayResult.IsFailure)
     {
@@ -38,7 +39,8 @@ public sealed partial class Draft
       draftPublicId: PublicId,
       partIndex: partIndex,
       gameplay: gameplayResult.Value,
-      publicId: publicId);
+      publicId: publicId
+    );
 
     if (partResult.IsFailure)
     {
@@ -50,13 +52,15 @@ public sealed partial class Draft
     RenumberDraftParts();
 
     UpdatedAtUtc = DateTime.UtcNow;
-    Raise(new DraftPartAddedDomainEvent(
-      draftId: Id.Value,
-      partId: partResult.Value.Id.Value,
-      partIndex: partResult.Value.PartIndex));
+    Raise(
+      new DraftPartAddedDomainEvent(
+        draftId: Id.Value,
+        partId: partResult.Value.Id.Value,
+        partIndex: partResult.Value.PartIndex
+      )
+    );
     return Result.Success(partResult.Value.Id);
   }
-
 
   public Result RemovePart(DraftPartId partId)
   {
@@ -77,9 +81,7 @@ public sealed partial class Draft
     _parts.Remove(foundPart);
     RenumberContiguousParts();
     UpdatedAtUtc = DateTime.UtcNow;
-    Raise(new DraftPartRemovedDomainEvent(
-      Id.Value,
-      foundPart.Id.Value));
+    Raise(new DraftPartRemovedDomainEvent(Id.Value, foundPart.Id.Value));
     return Result.Success();
   }
 
@@ -90,9 +92,7 @@ public sealed partial class Draft
       return;
     }
 
-    var ordered = _parts
-      .OrderBy(p => p.PartIndex)
-      .ToList();
+    var ordered = _parts.OrderBy(p => p.PartIndex).ToList();
 
     for (int i = 0; i < ordered.Count; i++)
     {
@@ -113,8 +113,7 @@ public sealed partial class Draft
     _parts.Sort((x, y) => x.PartIndex.CompareTo(y.PartIndex));
   }
 
-  private DraftPart? FindPart(DraftPartId partId) =>
-    _parts.FirstOrDefault(p => p.Id == partId);
+  private DraftPart? FindPart(DraftPartId partId) => _parts.FirstOrDefault(p => p.Id == partId);
 
   private void RenumberContiguousParts()
   {

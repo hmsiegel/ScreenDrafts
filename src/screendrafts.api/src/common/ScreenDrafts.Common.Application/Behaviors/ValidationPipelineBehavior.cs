@@ -3,8 +3,8 @@
 namespace ScreenDrafts.Common.Application.Behaviors;
 
 internal sealed class ValidationPipelineBehavior<TRequest, TResponse>(
-  IEnumerable<IValidator<TRequest>> validators)
-  : IPipelineBehavior<TRequest, TResponse>
+  IEnumerable<IValidator<TRequest>> validators
+) : IPipelineBehavior<TRequest, TResponse>
   where TRequest : IBaseRequest
 {
   private readonly IEnumerable<IValidator<TRequest>> _validators = validators;
@@ -12,7 +12,8 @@ internal sealed class ValidationPipelineBehavior<TRequest, TResponse>(
   public async Task<TResponse> Handle(
     TRequest request,
     RequestHandlerDelegate<TResponse> next,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken
+  )
   {
     ValidationFailure[] validationFailures = await ValidateAsync(request);
 
@@ -21,8 +22,10 @@ internal sealed class ValidationPipelineBehavior<TRequest, TResponse>(
       return await next(cancellationToken);
     }
 
-    if (typeof(TResponse).IsGenericType &&
-      typeof(TResponse).GetGenericTypeDefinition() == typeof(Result<>))
+    if (
+      typeof(TResponse).IsGenericType
+      && typeof(TResponse).GetGenericTypeDefinition() == typeof(Result<>)
+    )
     {
       Type resultType = typeof(TResponse).GetGenericArguments()[0];
 
@@ -52,8 +55,7 @@ internal sealed class ValidationPipelineBehavior<TRequest, TResponse>(
 
     var context = new FluentValidation.ValidationContext<TRequest>(request);
 
-    var validationResults = await Task.WhenAll(
-      _validators.Select(v => v.ValidateAsync(context)));
+    var validationResults = await Task.WhenAll(_validators.Select(v => v.ValidateAsync(context)));
 
     var validationFailures = validationResults
       .Where(v => !v.IsValid)

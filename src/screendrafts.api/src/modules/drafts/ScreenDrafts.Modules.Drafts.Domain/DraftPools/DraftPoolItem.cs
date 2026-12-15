@@ -2,12 +2,9 @@
 
 public sealed class DraftPoolItem
 {
-
   private DraftPoolItem(int tmdbId) => TmdbId = tmdbId;
 
-  private DraftPoolItem()
-  {
-  }
+  private DraftPoolItem() { }
 
   public int TmdbId { get; private set; }
 

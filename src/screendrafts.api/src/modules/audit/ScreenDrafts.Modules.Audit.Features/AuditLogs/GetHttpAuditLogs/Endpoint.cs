@@ -1,6 +1,7 @@
 ﻿namespace ScreenDrafts.Modules.Audit.Features.AuditLogs.GetHttpAuditLogs;
 
-internal sealed class Endpoint : ScreenDraftsEndpoint<GetHttpAuditLogsRequest, GetHttpAuditLogsResponse>
+internal sealed class Endpoint
+  : ScreenDraftsEndpoint<GetHttpAuditLogsRequest, GetHttpAuditLogsResponse>
 {
   public override void Configure()
   {
@@ -8,10 +9,10 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<GetHttpAuditLogsRequest, G
     Description(x =>
     {
       x.WithTags(AuditOpenApi.Tag)
-      .WithName(AuditOpenApi.Names.Audit_GetHttpAuditLogs)
-      .Produces<GetHttpAuditLogsResponse>(StatusCodes.Status200OK)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden);
+        .WithName(AuditOpenApi.Names.Audit_GetHttpAuditLogs)
+        .Produces<GetHttpAuditLogsResponse>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden);
     });
     Policies(AuditAuth.Permission.AuditRead);
   }
@@ -35,4 +36,3 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<GetHttpAuditLogsRequest, G
     await this.SendOkAsync(result, ct);
   }
 }
-

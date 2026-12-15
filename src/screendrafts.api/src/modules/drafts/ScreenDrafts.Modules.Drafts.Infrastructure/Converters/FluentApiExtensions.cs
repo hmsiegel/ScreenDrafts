@@ -2,12 +2,12 @@
 
 public static class FluentApiExtensions
 {
-  public static PropertyBuilder<T> HasListOfPicksConverter<T>(this PropertyBuilder<T> propertyBuilder)
+  public static PropertyBuilder<T> HasListOfPicksConverter<T>(
+    this PropertyBuilder<T> propertyBuilder
+  )
   {
     ArgumentNullException.ThrowIfNull(propertyBuilder);
 
-    return propertyBuilder.HasConversion(
-      new ListOfPicksConverter(),
-      new ListOfPicksComparer());
+    return propertyBuilder.HasConversion(new ListOfPicksConverter(), new ListOfPicksComparer());
   }
 }

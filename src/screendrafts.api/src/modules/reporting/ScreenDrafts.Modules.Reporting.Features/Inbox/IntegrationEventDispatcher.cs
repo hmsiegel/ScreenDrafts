@@ -9,7 +9,8 @@ public class ReportingIntegrationEventDispatcher : IReportingIntegrationEventDis
     var handlers = IntegrationEventHandlersFactory.GetHandlers(
       integrationEvent.GetType(),
       provider,
-      typeof(ReportingIntegrationEventDispatcher).Assembly);
+      typeof(ReportingIntegrationEventDispatcher).Assembly
+    );
 
     foreach (var handler in handlers)
     {

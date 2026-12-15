@@ -5,14 +5,19 @@ internal sealed class DraftPositionUnassignedDomainEventHandler(IEventBus eventB
 {
   private readonly IEventBus _eventBus = eventBus;
 
-  public override async Task Handle(DraftPositionUnassignedDomainEvent domainEvent, CancellationToken cancellationToken = default)
+  public override async Task Handle(
+    DraftPositionUnassignedDomainEvent domainEvent,
+    CancellationToken cancellationToken = default
+  )
   {
     await _eventBus.PublishAsync(
       new DraftPositionUnassignedIntegrationEvent(
         id: domainEvent.Id,
         occurredOnUtc: domainEvent.OccurredOnUtc,
         draftPartId: domainEvent.DraftPartId,
-        draftPositionId: domainEvent.DraftPositionId), 
-      cancellationToken);
+        draftPositionId: domainEvent.DraftPositionId
+      ),
+      cancellationToken
+    );
   }
 }

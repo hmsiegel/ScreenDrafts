@@ -111,18 +111,16 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 builder.Services.AddRateLimiter(options =>
 {
   options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-  options.AddPolicy(
-    "contact",
-    httpContext =>
-      RateLimitPartition.GetFixedWindowLimiter(
-        partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-        factory: _ => new FixedWindowRateLimiterOptions
-        {
-          PermitLimit = 5,
-          Window = TimeSpan.FromHours(1),
-          QueueLimit = 0,
-        }
-      )
+  options.AddPolicy("contact", httpContext =>
+    RateLimitPartition.GetFixedWindowLimiter(
+      partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+      factory: _ => new FixedWindowRateLimiterOptions
+      {
+        PermitLimit = 5,
+        Window = TimeSpan.FromHours(1),
+        QueueLimit = 0,
+      }
+    )
   );
 });
 

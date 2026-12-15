@@ -11,7 +11,7 @@ public sealed class ClosePredictionSeasonTests(DraftsIntegrationTestWebAppFactor
     var command = new ClosePredictionSeasonCommand
     {
       SeasonPublicId = seasonPublicId,
-      EndsOn = DateOnly.FromDateTime(DateTime.UtcNow)
+      EndsOn = DateOnly.FromDateTime(DateTime.UtcNow),
     };
 
     // Act
@@ -30,15 +30,17 @@ public sealed class ClosePredictionSeasonTests(DraftsIntegrationTestWebAppFactor
     var command = new ClosePredictionSeasonCommand
     {
       SeasonPublicId = seasonPublicId,
-      EndsOn = endsOn
+      EndsOn = endsOn,
     };
 
     // Act
     await Sender.Send(command, TestContext.Current.CancellationToken);
 
     // Assert
-    var season = await DbContext.PredictionSeasons
-      .FirstAsync(s => s.PublicId == seasonPublicId, TestContext.Current.CancellationToken);
+    var season = await DbContext.PredictionSeasons.FirstAsync(
+      s => s.PublicId == seasonPublicId,
+      TestContext.Current.CancellationToken
+    );
     season.IsClosed.Should().BeTrue();
     season.EndsOn.Should().Be(endsOn);
   }
@@ -51,7 +53,7 @@ public sealed class ClosePredictionSeasonTests(DraftsIntegrationTestWebAppFactor
     var closeCommand = new ClosePredictionSeasonCommand
     {
       SeasonPublicId = seasonPublicId,
-      EndsOn = DateOnly.FromDateTime(DateTime.UtcNow)
+      EndsOn = DateOnly.FromDateTime(DateTime.UtcNow),
     };
 
     await Sender.Send(closeCommand, TestContext.Current.CancellationToken);
@@ -71,7 +73,7 @@ public sealed class ClosePredictionSeasonTests(DraftsIntegrationTestWebAppFactor
     var command = new ClosePredictionSeasonCommand
     {
       SeasonPublicId = "ps_nonexistent123",
-      EndsOn = DateOnly.FromDateTime(DateTime.UtcNow)
+      EndsOn = DateOnly.FromDateTime(DateTime.UtcNow),
     };
 
     // Act
@@ -87,11 +89,14 @@ public sealed class ClosePredictionSeasonTests(DraftsIntegrationTestWebAppFactor
 
   private async Task<string> CreateSeasonAsync()
   {
-    var result = await Sender.Send(new CreatePredictionSeasonCommand
-    {
-      Number = Faker.Random.Int(1, 100),
-      StartsOn = DateOnly.FromDateTime(Faker.Date.Past())
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreatePredictionSeasonCommand
+      {
+        Number = Faker.Random.Int(1, 100),
+        StartsOn = DateOnly.FromDateTime(Faker.Date.Past()),
+      },
+      TestContext.Current.CancellationToken
+    );
     return result.Value;
   }
 }

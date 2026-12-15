@@ -158,9 +158,12 @@ public class CategoryTests : BaseTest
 
   private static Category CreateCategory()
   {
-    return Category.Create(
-      publicId: Faker.Random.AlphaNumeric(10),
-      name: Faker.Lorem.Word(),
-      description: Faker.Lorem.Sentence()).Value;
+    return Category
+      .Create(
+        publicId: Faker.Random.AlphaNumeric(10),
+        name: Faker.Lorem.Word(),
+        description: Faker.Lorem.Sentence()
+      )
+      .Value;
   }
 }

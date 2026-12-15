@@ -1,5 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
@@ -9,5 +8,4 @@
     <ProjectReference Include="..\..\src\api\ScreenDrafts.Web\ScreenDrafts.Web.csproj" />
     <ProjectReference Include="..\..\src\common\ScreenDrafts.Common.ArchitectureTests\ScreenDrafts.Common.ArchitectureTests.csproj" />
   </ItemGroup>
-
 </Project>

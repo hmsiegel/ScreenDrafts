@@ -1,5 +1,4 @@
-﻿
-namespace ScreenDrafts.Modules.Drafts.Infrastructure.TriviaResults;
+﻿namespace ScreenDrafts.Modules.Drafts.Infrastructure.TriviaResults;
 
 internal sealed class TriviaResultsRepository(DraftsDbContext dbContext) : ITriviaResultsRepository
 {

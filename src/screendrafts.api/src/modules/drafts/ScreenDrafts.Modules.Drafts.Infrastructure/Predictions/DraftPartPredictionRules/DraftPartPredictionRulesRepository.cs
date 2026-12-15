@@ -1,6 +1,7 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Infrastructure.Predictions.DraftPartPredictionRules;
 
-internal sealed class DraftPartPredictionRulesRepository(DraftsDbContext dbContext) : IDraftPartPredictionRulesRepository
+internal sealed class DraftPartPredictionRulesRepository(DraftsDbContext dbContext)
+  : IDraftPartPredictionRulesRepository
 {
   private readonly DraftsDbContext _dbContext = dbContext;
 
@@ -14,7 +15,10 @@ internal sealed class DraftPartPredictionRulesRepository(DraftsDbContext dbConte
     _dbContext.DraftPartPredictionRules.Remove(entity);
   }
 
-  public async Task<bool> ExistsAsync(DraftPartPredictionRuleId id, CancellationToken cancellationToken)
+  public async Task<bool> ExistsAsync(
+    DraftPartPredictionRuleId id,
+    CancellationToken cancellationToken
+  )
   {
     return await _dbContext.DraftPartPredictionRules.AnyAsync(r => r.Id == id, cancellationToken);
   }
@@ -24,19 +28,37 @@ internal sealed class DraftPartPredictionRulesRepository(DraftsDbContext dbConte
     return await _dbContext.DraftPartPredictionRules.ToListAsync(cancellationToken);
   }
 
-  public async Task<DraftPartPredictionRule?> GetByDraftPartIdAsync(DraftPartId draftPartId, CancellationToken cancellationToken = default)
+  public async Task<DraftPartPredictionRule?> GetByDraftPartIdAsync(
+    DraftPartId draftPartId,
+    CancellationToken cancellationToken = default
+  )
   {
-    return await _dbContext.DraftPartPredictionRules.FirstOrDefaultAsync(r => r.DraftPartId == draftPartId, cancellationToken);
+    return await _dbContext.DraftPartPredictionRules.FirstOrDefaultAsync(
+      r => r.DraftPartId == draftPartId,
+      cancellationToken
+    );
   }
 
-  public async Task<DraftPartPredictionRule?> GetByIdAsync(DraftPartPredictionRuleId id, CancellationToken cancellationToken)
+  public async Task<DraftPartPredictionRule?> GetByIdAsync(
+    DraftPartPredictionRuleId id,
+    CancellationToken cancellationToken
+  )
   {
-    return await _dbContext.DraftPartPredictionRules.FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
+    return await _dbContext.DraftPartPredictionRules.FirstOrDefaultAsync(
+      r => r.Id == id,
+      cancellationToken
+    );
   }
 
-  public async Task<DraftPartPredictionRule?> GetByPublicIdAsync(string publicId, CancellationToken cancellationToken)
+  public async Task<DraftPartPredictionRule?> GetByPublicIdAsync(
+    string publicId,
+    CancellationToken cancellationToken
+  )
   {
-    return await _dbContext.DraftPartPredictionRules.FirstOrDefaultAsync(r => r.PublicId == publicId, cancellationToken);
+    return await _dbContext.DraftPartPredictionRules.FirstOrDefaultAsync(
+      r => r.PublicId == publicId,
+      cancellationToken
+    );
   }
 
   public void Update(DraftPartPredictionRule entity)

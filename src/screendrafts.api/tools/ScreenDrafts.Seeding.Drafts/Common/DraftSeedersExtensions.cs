@@ -4,11 +4,12 @@ internal static class DraftSeedersExtensions
 {
   public static IServiceCollection AddDraftSeeders(this IServiceCollection services)
   {
-    services.Scan(scan => scan
-        .FromAssemblyOf<DraftSeeder>()
+    services.Scan(scan =>
+      scan.FromAssemblyOf<DraftSeeder>()
         .AddClasses(classes => classes.AssignableTo<ICustomSeeder>(), false)
         .AsImplementedInterfaces()
-        .WithScopedLifetime());
+        .WithScopedLifetime()
+    );
 
     services.AddScoped<SeederExecutor>();
 

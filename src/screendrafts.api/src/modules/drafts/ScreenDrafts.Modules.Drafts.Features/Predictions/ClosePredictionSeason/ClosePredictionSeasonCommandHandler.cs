@@ -1,18 +1,20 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Features.Predictions.ClosePredictionSeason;
 
 internal sealed class ClosePredictionSeasonCommandHandler(
-  IPredictionSeasonRepository seasonRepository)
-  : ICommandHandler<ClosePredictionSeasonCommand>
+  IPredictionSeasonRepository seasonRepository
+) : ICommandHandler<ClosePredictionSeasonCommand>
 {
   private readonly IPredictionSeasonRepository _seasonRepository = seasonRepository;
 
   public async Task<Result> Handle(
     ClosePredictionSeasonCommand request,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken
+  )
   {
     var season = await _seasonRepository.GetByPublicIdAsync(
       request.SeasonPublicId,
-      cancellationToken);
+      cancellationToken
+    );
 
     if (season is null)
     {

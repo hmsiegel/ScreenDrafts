@@ -1,7 +1,6 @@
 ﻿namespace ScreenDrafts.Modules.Administration.Features.Users.ListPermissions;
 
-internal sealed class Endpoint
-: ScreenDraftsEndpointWithoutRequest<ListPermissionsResponse>
+internal sealed class Endpoint : ScreenDraftsEndpointWithoutRequest<ListPermissionsResponse>
 {
   public override void Configure()
   {
@@ -9,16 +8,15 @@ internal sealed class Endpoint
     Description(x =>
     {
       x.WithName(AdministrationOpenApi.Names.Administration_GetPermissions)
-      .WithTags(AdministrationOpenApi.Tags.Administration)
-      .Produces<ListPermissionsResponse>(StatusCodes.Status200OK)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden);
+        .WithTags(AdministrationOpenApi.Tags.Administration)
+        .Produces<ListPermissionsResponse>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden);
     });
     Policies(AdministrationAuth.Permissions.PermissionsRead);
   }
 
-  public override async Task HandleAsync(
-    CancellationToken ct)
+  public override async Task HandleAsync(CancellationToken ct)
   {
     var query = new ListPermissionsQuery();
 

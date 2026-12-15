@@ -26,13 +26,13 @@ public abstract partial class BaseIntegrationTest<TDbContext> : IDisposable, IAs
   protected abstract Task ClearDatabaseAsync();
 
   protected T GetService<T>()
-      where T : notnull
+    where T : notnull
   {
     return ServiceScope.ServiceProvider.GetRequiredService<T>();
   }
 
   protected T? GetOptionalService<T>()
-      where T : class
+    where T : class
   {
     return ServiceScope.ServiceProvider.GetService<T>();
   }
@@ -63,17 +63,16 @@ public abstract partial class BaseIntegrationTest<TDbContext> : IDisposable, IAs
     {
       await ClearDatabaseAsync();
       await OnDisposeAsync();
-      
+
       // Async disposal of DbContext
       await DbContext.DisposeAsync();
-      
+
       // Synchronous disposal of other resources
       ServiceScope.Dispose();
       HttpClient.Dispose();
-      
+
       _disposedValue = true;
     }
-    
   }
 
   protected virtual Task OnDisposeAsync()

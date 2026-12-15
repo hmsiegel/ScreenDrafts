@@ -5,6 +5,7 @@ public sealed class ZoomSettings
   public const string SectionName = "Integrations:Zoom";
 
   public string BaseAddress { get; set; } = string.Empty;
+
   /// <summary>
   /// Server-to-server OAuth credentials for Zoom REST API calls
   /// (create sessions, control recording)

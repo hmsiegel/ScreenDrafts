@@ -77,7 +77,9 @@ public sealed class GuestDraftCompletedConsumerTests
     args[2].Should().Be(vetoCount);
   }
 
-  private static GuestDraftCompletedIntegrationEvent BuildEvent(string guestDraftPublicId = "gd_test") =>
+  private static GuestDraftCompletedIntegrationEvent BuildEvent(
+    string guestDraftPublicId = "gd_test"
+  ) =>
     new(
       id: Guid.NewGuid(),
       occurredOnUtc: DateTime.UtcNow,

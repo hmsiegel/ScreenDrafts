@@ -64,8 +64,7 @@ internal sealed class MovieFetchedIntegrationEventConsumer(
 
     if (result.IsFailure)
     {
-      var id =
-        integrationEvent.ImdbId
+      var id = integrationEvent.ImdbId
         ?? integrationEvent.TmdbId?.ToString(CultureInfo.InvariantCulture)
         ?? integrationEvent.IgdbId?.ToString(CultureInfo.InvariantCulture)
         ?? integrationEvent.ExternalId

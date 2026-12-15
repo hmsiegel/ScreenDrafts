@@ -4,7 +4,11 @@ public sealed class DateOnlyJsonConverter : System.Text.Json.Serialization.JsonC
 {
   private const string DateFormat = "yyyy-MM-dd";
 
-  public override DateOnly Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+  public override DateOnly Read(
+    ref Utf8JsonReader reader,
+    Type typeToConvert,
+    JsonSerializerOptions options
+  )
   {
     return DateOnly.ParseExact(reader.GetString()!, DateFormat, CultureInfo.InvariantCulture);
   }

@@ -2,10 +2,8 @@
 
 internal sealed class Validator : AbstractValidator<AddRoleRequest>
 {
-    public Validator()
-    {
-        RuleFor(x => x.Name)
-            .NotEmpty()
-            .MaximumLength(100);
-    }
+  public Validator()
+  {
+    RuleFor(x => x.Name).NotEmpty().MaximumLength(100);
+  }
 }

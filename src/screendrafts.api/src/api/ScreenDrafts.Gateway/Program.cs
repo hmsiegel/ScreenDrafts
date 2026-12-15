@@ -1,13 +1,11 @@
 ﻿var builder = WebApplication.CreateBuilder(args);
 
-builder.Host.UseSerilog((context, config) =>
-  config.ReadFrom.Configuration(context.Configuration));
+builder.Host.UseSerilog((context, config) => config.ReadFrom.Configuration(context.Configuration));
 
-builder.Services.AddReverseProxy()
-  .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
+builder.Services.AddReverseProxy().LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
 
-builder.Services
-  .AddOpenTelemetry()
+builder
+  .Services.AddOpenTelemetry()
   .ConfigureResource(resource => resource.AddService(DiagnosticsConfig.ServiceName))
   .WithTracing(tracing =>
   {
@@ -38,4 +36,3 @@ app.UseAuthorization();
 app.MapReverseProxy();
 
 await app.RunAsync();
-

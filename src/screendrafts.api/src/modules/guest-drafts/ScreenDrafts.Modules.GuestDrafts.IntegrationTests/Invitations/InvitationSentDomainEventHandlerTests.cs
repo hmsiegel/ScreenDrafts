@@ -48,7 +48,9 @@ public sealed class InvitationSentDomainEventHandlerTests
   [Theory]
   [InlineData("")]
   [InlineData("   ")]
-  public async Task Handle_ShouldThrowInvalidOperation_WhenRegisterBaseUrlIsBlankAsync(string registerBase)
+  public async Task Handle_ShouldThrowInvalidOperation_WhenRegisterBaseUrlIsBlankAsync(
+    string registerBase
+  )
   {
     var draft = SeedDraft();
 
@@ -106,8 +108,16 @@ public sealed class InvitationSentDomainEventHandlerTests
   [Theory]
   [InlineData("Mary Jane", "mary@example.com", "?name=Mary%20Jane&email=mary%40example.com")]
   [InlineData("A+B", "a+b@example.com", "?name=A%2BB&email=a%2Bb%40example.com")]
-  [InlineData("Tom & Jerry", "t&j@example.com", "?name=Tom%20%26%20Jerry&email=t%26j%40example.com")]
-  [InlineData("José Ñandú", "jose@example.com", "?name=Jos%C3%A9%20%C3%91and%C3%BA&email=jose%40example.com")]
+  [InlineData(
+    "Tom & Jerry",
+    "t&j@example.com",
+    "?name=Tom%20%26%20Jerry&email=t%26j%40example.com"
+  )]
+  [InlineData(
+    "José Ñandú",
+    "jose@example.com",
+    "?name=Jos%C3%A9%20%C3%91and%C3%BA&email=jose%40example.com"
+  )]
   public async Task Handle_ShouldBuildTheRegisterLinkWithEscapedNameAndEmailAsync(
     string name,
     string email,

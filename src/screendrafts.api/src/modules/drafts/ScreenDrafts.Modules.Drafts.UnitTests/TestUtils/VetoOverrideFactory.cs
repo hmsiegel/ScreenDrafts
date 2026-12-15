@@ -11,8 +11,6 @@ public static class VetoOverrideFactory
     var participantId = Participant.From(drafter.Id);
     var draftPartParticipant = DraftPartParticipant.Create(veto.DraftPart, participantId);
 
-    return VetoOverride.Create(
-      veto: veto,
-      issuedByParticipant: draftPartParticipant);
+    return VetoOverride.Create(veto: veto, issuedByParticipant: draftPartParticipant);
   }
 }

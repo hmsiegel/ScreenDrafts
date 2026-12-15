@@ -87,7 +87,9 @@ public sealed class GuestDraftVetoOverrideAppliedConsumerTests
     args[5].Should().Be(overrideTokensRemaining);
   }
 
-  private static GuestDraftVetoOverrideAppliedIntegrationEvent BuildEvent(string guestDraftPublicId = "gd_test") =>
+  private static GuestDraftVetoOverrideAppliedIntegrationEvent BuildEvent(
+    string guestDraftPublicId = "gd_test"
+  ) =>
     new(
       id: Guid.NewGuid(),
       occurredOnUtc: DateTime.UtcNow,

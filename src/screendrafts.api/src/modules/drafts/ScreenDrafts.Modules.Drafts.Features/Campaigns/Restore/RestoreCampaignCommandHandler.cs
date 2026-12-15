@@ -5,9 +5,15 @@ internal sealed class RestoreCampaignCommandHandler(ICampaignRepository campaign
 {
   private readonly ICampaignRepository _campaignsRepository = campaignsRepository;
 
-  public async Task<Result> Handle(RestoreCampaignCommand RestoreCampaignRequest, CancellationToken cancellationToken)
+  public async Task<Result> Handle(
+    RestoreCampaignCommand RestoreCampaignRequest,
+    CancellationToken cancellationToken
+  )
   {
-    var campaign = await _campaignsRepository.GetByPublicIdAsync(RestoreCampaignRequest.PublicId, cancellationToken);
+    var campaign = await _campaignsRepository.GetByPublicIdAsync(
+      RestoreCampaignRequest.PublicId,
+      cancellationToken
+    );
 
     if (campaign is null)
     {
@@ -26,6 +32,3 @@ internal sealed class RestoreCampaignCommandHandler(ICampaignRepository campaign
     return Result.Success();
   }
 }
-
-
-

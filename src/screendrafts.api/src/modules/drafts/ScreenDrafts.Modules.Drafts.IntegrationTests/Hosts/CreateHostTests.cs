@@ -13,10 +13,7 @@ public sealed class CreateHostTests(DraftsIntegrationTestWebAppFactory factory)
     // Arrange
     var personFactory = new PeopleFactory(Sender, Faker);
     var personId = await personFactory.CreateAndSavePersonAsync();
-    var command = new CreateHostCommand
-    {
-      PersonPublicId = personId
-    };
+    var command = new CreateHostCommand { PersonPublicId = personId };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -33,7 +30,7 @@ public sealed class CreateHostTests(DraftsIntegrationTestWebAppFactory factory)
     // Arrange
     var command = new CreateHostCommand
     {
-      PersonPublicId = $"{PublicIdPrefixes.Person}_{Faker.Random.AlphaNumeric(10)}"
+      PersonPublicId = $"{PublicIdPrefixes.Person}_{Faker.Random.AlphaNumeric(10)}",
     };
 
     // Act
@@ -50,10 +47,7 @@ public sealed class CreateHostTests(DraftsIntegrationTestWebAppFactory factory)
   public async Task CreateHost_WithEmptyPersonId_ShouldReturnErrorAsync()
   {
     // Arrange
-    var command = new CreateHostCommand
-    {
-      PersonPublicId = string.Empty
-    };
+    var command = new CreateHostCommand { PersonPublicId = string.Empty };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -72,17 +66,11 @@ public sealed class CreateHostTests(DraftsIntegrationTestWebAppFactory factory)
     var personId = await personFactory.CreateAndSavePersonAsync();
 
     // Create host first time
-    var firstCommand = new CreateHostCommand
-    {
-      PersonPublicId = personId
-    };
+    var firstCommand = new CreateHostCommand { PersonPublicId = personId };
     await Sender.Send(firstCommand, TestContext.Current.CancellationToken);
 
     // Try to create host again with same person
-    var secondCommand = new CreateHostCommand
-    {
-      PersonPublicId = personId
-    };
+    var secondCommand = new CreateHostCommand { PersonPublicId = personId };
 
     // Act
     var result = await Sender.Send(secondCommand, TestContext.Current.CancellationToken);
@@ -115,10 +103,10 @@ public sealed class CreateHostTests(DraftsIntegrationTestWebAppFactory factory)
     // Assert
     result1.IsSuccess.Should().BeTrue();
     result1.Value.Should().NotBeNullOrEmpty();
-    
+
     result2.IsSuccess.Should().BeTrue();
     result2.Value.Should().NotBeNullOrEmpty();
-    
+
     result3.IsSuccess.Should().BeTrue();
     result3.Value.Should().NotBeNullOrEmpty();
 
@@ -136,10 +124,7 @@ public sealed class CreateHostTests(DraftsIntegrationTestWebAppFactory factory)
     var firstName = "John";
     var lastName = "Doe";
     var personId = await personFactory.CreateAndSavePersonWithNameAsync(firstName, lastName);
-    var command = new CreateHostCommand
-    {
-      PersonPublicId = personId
-    };
+    var command = new CreateHostCommand { PersonPublicId = personId };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -156,10 +141,7 @@ public sealed class CreateHostTests(DraftsIntegrationTestWebAppFactory factory)
     // Arrange
     var personFactory = new PeopleFactory(Sender, Faker);
     var personId = await personFactory.CreateAndSavePersonAsync();
-    var command = new CreateHostCommand
-    {
-      PersonPublicId = personId
-    };
+    var command = new CreateHostCommand { PersonPublicId = personId };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);

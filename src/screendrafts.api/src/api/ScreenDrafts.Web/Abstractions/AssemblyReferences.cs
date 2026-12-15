@@ -2,7 +2,8 @@
 
 internal static class AssemblyReferences
 {
-  private static readonly Assembly[] _featureAssemblies = [
+  private static readonly Assembly[] _featureAssemblies =
+  [
     Modules.Administration.Features.AssemblyReference.Assembly,
     Modules.Audit.Features.AssemblyReference.Assembly,
     Modules.Communications.Features.AssemblyReference.Assembly,
@@ -12,10 +13,11 @@ internal static class AssemblyReferences
     Modules.Movies.Features.AssemblyReference.Assembly,
     Modules.RealTimeUpdates.Features.AssemblyReference.Assembly,
     Modules.Reporting.Features.AssemblyReference.Assembly,
-    Modules.Users.Features.AssemblyReference.Assembly
-    ];
+    Modules.Users.Features.AssemblyReference.Assembly,
+  ];
 
-  private static readonly Assembly[] _infrastructureAssemblies = [
+  private static readonly Assembly[] _infrastructureAssemblies =
+  [
     typeof(AdministrationInfrastructure).Assembly,
     typeof(AuditInfrastructure).Assembly,
     typeof(CommunicationsInfrastructure).Assembly,
@@ -26,7 +28,7 @@ internal static class AssemblyReferences
     typeof(RealTimeUpdatesInfrastructure).Assembly,
     typeof(ReportingInfrastructure).Assembly,
     typeof(UsersInfrastructure).Assembly,
-    ];
+  ];
 
   public static Assembly[] InfrastructureAssemblies => _infrastructureAssemblies;
 

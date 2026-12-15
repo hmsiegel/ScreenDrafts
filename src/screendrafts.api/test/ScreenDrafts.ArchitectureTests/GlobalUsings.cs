@@ -1,7 +1,5 @@
 ﻿global using System.Reflection;
-
 global using NetArchTest.Rules;
-
 global using ScreenDrafts.ArchitectureTests.Abstractions;
 global using ScreenDrafts.Common.ArchitectureTests.Abstractions;
 global using ScreenDrafts.Modules.Administration.Composition;
@@ -15,5 +13,4 @@ global using ScreenDrafts.Modules.RealTimeUpdates.Composition;
 global using ScreenDrafts.Modules.Reporting.Composition;
 global using ScreenDrafts.Modules.Users.Composition;
 global using ScreenDrafts.Modules.Users.Domain.Users;
-
 global using Xunit;

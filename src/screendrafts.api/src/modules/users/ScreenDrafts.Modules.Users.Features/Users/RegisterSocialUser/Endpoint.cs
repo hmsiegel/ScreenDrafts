@@ -10,10 +10,10 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<RegisterSocialUserRequest,
     Description(x =>
     {
       x.WithTags(UsersOpenApi.Tags.Users)
-      .WithName(UsersOpenApi.Names.Users_RegisterSocialUser)
-      .Produces<string>(StatusCodes.Status201Created)
-      .Produces(StatusCodes.Status400BadRequest)
-      .Produces(StatusCodes.Status401Unauthorized);
+        .WithName(UsersOpenApi.Names.Users_RegisterSocialUser)
+        .Produces<string>(StatusCodes.Status201Created)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status401Unauthorized);
     });
     AllowAnonymous();
   }
@@ -34,7 +34,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<RegisterSocialUserRequest,
       Email = req.Email,
       FirstName = req.FirstName,
       LastName = req.LastName,
-      IdentityId = req.IdentityId
+      IdentityId = req.IdentityId,
     };
 
     var result = await Sender.Send(command, ct);
@@ -42,6 +42,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<RegisterSocialUserRequest,
     await this.SendCreatedAsync(
       result.Map(publicId => new CreatedResponse(publicId)),
       id => UserLocations.ById(id.PublicId),
-      ct);
+      ct
+    );
   }
 }

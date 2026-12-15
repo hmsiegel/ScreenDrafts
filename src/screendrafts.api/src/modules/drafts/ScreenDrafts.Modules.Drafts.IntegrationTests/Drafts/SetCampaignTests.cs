@@ -14,11 +14,7 @@ public sealed class SetCampaignTests(DraftsIntegrationTestWebAppFactory factory)
     // Arrange
     var draftId = await CreateDraftAsync();
     var campaignId = await CreateCampaignAsync();
-    var command = new SetCampaignDraftCommand
-    {
-      DraftId = draftId,
-      CampaignId = campaignId
-    };
+    var command = new SetCampaignDraftCommand { DraftId = draftId, CampaignId = campaignId };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -36,7 +32,7 @@ public sealed class SetCampaignTests(DraftsIntegrationTestWebAppFactory factory)
     var command = new SetCampaignDraftCommand
     {
       DraftId = Faker.Random.AlphaNumeric(10),
-      CampaignId = campaignId
+      CampaignId = campaignId,
     };
 
     // Act
@@ -56,7 +52,7 @@ public sealed class SetCampaignTests(DraftsIntegrationTestWebAppFactory factory)
     var command = new SetCampaignDraftCommand
     {
       DraftId = draftId,
-      CampaignId = Faker.Random.AlphaNumeric(10)
+      CampaignId = Faker.Random.AlphaNumeric(10),
     };
 
     // Act
@@ -73,11 +69,7 @@ public sealed class SetCampaignTests(DraftsIntegrationTestWebAppFactory factory)
   {
     // Arrange
     var campaignId = await CreateCampaignAsync();
-    var command = new SetCampaignDraftCommand
-    {
-      DraftId = string.Empty,
-      CampaignId = campaignId
-    };
+    var command = new SetCampaignDraftCommand { DraftId = string.Empty, CampaignId = campaignId };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -93,11 +85,7 @@ public sealed class SetCampaignTests(DraftsIntegrationTestWebAppFactory factory)
   {
     // Arrange
     var draftId = await CreateDraftAsync();
-    var command = new SetCampaignDraftCommand
-    {
-      DraftId = draftId,
-      CampaignId = string.Empty
-    };
+    var command = new SetCampaignDraftCommand { DraftId = draftId, CampaignId = string.Empty };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -117,18 +105,13 @@ public sealed class SetCampaignTests(DraftsIntegrationTestWebAppFactory factory)
     var secondCampaignId = await CreateCampaignAsync();
 
     // Set first campaign
-    await Sender.Send(new SetCampaignDraftCommand
-    {
-      DraftId = draftId,
-      CampaignId = firstCampaignId
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new SetCampaignDraftCommand { DraftId = draftId, CampaignId = firstCampaignId },
+      TestContext.Current.CancellationToken
+    );
 
     // Change to second campaign
-    var command = new SetCampaignDraftCommand
-    {
-      DraftId = draftId,
-      CampaignId = secondCampaignId
-    };
+    var command = new SetCampaignDraftCommand { DraftId = draftId, CampaignId = secondCampaignId };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -162,7 +145,7 @@ public sealed class SetCampaignTests(DraftsIntegrationTestWebAppFactory factory)
       ContinuityScope = ContinuityScope.None.Value,
       ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
       AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.Standard.Value
+      DefaultDraftType = DraftType.Standard.Value,
     };
 
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -174,7 +157,7 @@ public sealed class SetCampaignTests(DraftsIntegrationTestWebAppFactory factory)
     var command = new CreateCampaignCommand
     {
       Name = Faker.Company.CompanyName(),
-      Slug = Faker.Internet.DomainWord()
+      Slug = Faker.Internet.DomainWord(),
     };
 
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);

@@ -40,9 +40,7 @@ public sealed class GetMyGuestDraftsTests(GuestDraftsIntegrationTestWebAppFactor
 
     // Assert
     result.IsSuccess.Should().BeTrue();
-    result
-      .Value.Upcoming.Should()
-      .Contain(i => i.PublicId == guestDraftPublicId && !i.IsOwner);
+    result.Value.Upcoming.Should().Contain(i => i.PublicId == guestDraftPublicId && !i.IsOwner);
   }
 
   [Fact]

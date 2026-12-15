@@ -20,12 +20,19 @@ internal sealed class ProcessOutboxJob(
     domainEventDispatcher;
   private readonly OutboxOptions _outboxOptions = outboxOptions.Value;
 
-  public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken = default)
+  public async ValueTask Execute(
+    IJobExecutionContext context,
+    CancellationToken cancellationToken = default
+  )
   {
     OutboxLoggingMessages.BeginningToProcessOutboxMessages(_logger, ModuleName);
 
-    await using DbConnection connection = await _dbConnectionFactory.OpenConnectionAsync(CancellationToken.None);
-    await using DbTransaction transaction = await connection.BeginTransactionAsync(CancellationToken.None);
+    await using DbConnection connection = await _dbConnectionFactory.OpenConnectionAsync(
+      CancellationToken.None
+    );
+    await using DbTransaction transaction = await connection.BeginTransactionAsync(
+      CancellationToken.None
+    );
 
     IReadOnlyList<OutboxMessageResponse> outboxMessages = await GetOutboxMessagesAsync(
       connection,

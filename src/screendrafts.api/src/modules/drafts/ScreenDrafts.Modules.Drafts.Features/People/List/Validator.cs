@@ -7,22 +7,16 @@ internal sealed class Validator : AbstractValidator<ListPeopleRequest>
     "first_name",
     "last_name",
     "display_name",
-    "public_id"
+    "public_id",
   ];
 
-  private static readonly HashSet<string> _allowedDirs =
-  [
-    "asc",
-    "desc"
-  ];
+  private static readonly HashSet<string> _allowedDirs = ["asc", "desc"];
 
   public Validator()
   {
-    RuleFor(x => x.Page)
-      .GreaterThan(0);
+    RuleFor(x => x.Page).GreaterThan(0);
 
-    RuleFor(x => x.PageSize)
-      .InclusiveBetween(1, 100);
+    RuleFor(x => x.PageSize).InclusiveBetween(1, 100);
 
     RuleFor(x => x.Sort)
       .Must(sort => _allowedSorts.Contains(sort))
@@ -32,9 +26,6 @@ internal sealed class Validator : AbstractValidator<ListPeopleRequest>
       .Must(dir => _allowedDirs.Contains(dir))
       .WithMessage($"Dir must be one of the following: {string.Join(", ", _allowedDirs)}.");
 
-    RuleFor(x => x.Name)
-      .MaximumLength(100)
-      .When(x => !string.IsNullOrWhiteSpace(x.Name));
+    RuleFor(x => x.Name).MaximumLength(100).When(x => !string.IsNullOrWhiteSpace(x.Name));
   }
 }
-
