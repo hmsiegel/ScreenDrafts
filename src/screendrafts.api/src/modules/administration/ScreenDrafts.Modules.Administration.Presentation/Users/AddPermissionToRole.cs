@@ -13,8 +13,8 @@ internal sealed class AddPermissionToRole(IUsersApi usersApi) : Endpoint<AddPerm
     Description(x =>
     {
       x.WithTags(Presentation.Tags.Administration)
-      .WithDescription("Add permission to role")
-      .WithName(nameof(AddPermissionToRole));
+        .WithDescription("Add permission to role")
+        .WithName(nameof(AddPermissionToRole));
     });
   }
 
@@ -28,7 +28,8 @@ internal sealed class AddPermissionToRole(IUsersApi usersApi) : Endpoint<AddPerm
 
 internal sealed record AddPermissionToRoleRequest(
   string Permission,
-  [FromRoute(Name = "role")] string Role);
+  [FromRoute(Name = "role")] string Role
+);
 
 internal sealed class AddPermissionToRoleSummary : Summary<AddPermissionToRole>
 {

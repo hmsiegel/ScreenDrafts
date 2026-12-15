@@ -74,7 +74,9 @@ public sealed class InvitationOutboxTests(GuestDraftsIntegrationTestWebAppFactor
     published.RecipientName.Should().Be("Mary Jane");
     published.DraftTitle.Should().Be("Friday Night Draft");
     published.InvitedByName.Should().Be("Olivia Owner");
-    published.RegisterLink.Should().Be($"{RegisterBase}?name=Mary%20Jane&email=mary.jane%2Bx%40example.com");
+    published
+      .RegisterLink.Should()
+      .Be($"{RegisterBase}?name=Mary%20Jane&email=mary.jane%2Bx%40example.com");
     (await CountProcessedWithoutErrorAsync(SentEvent))
       .Should()
       .Be(1, "the message must be processed without an error");
@@ -122,8 +124,8 @@ public sealed class InvitationOutboxTests(GuestDraftsIntegrationTestWebAppFactor
   {
     var (owner, draftPublicId) = await CreateOwnedDraftAsync();
 
-    (await InviteAsync(draftPublicId, owner.UserPublicId, "not-an-email", "Nope")).IsSuccess
-      .Should()
+    (await InviteAsync(draftPublicId, owner.UserPublicId, "not-an-email", "Nope"))
+      .IsSuccess.Should()
       .BeFalse();
 
     (await CountAllAsync(SentEvent)).Should().Be(0);

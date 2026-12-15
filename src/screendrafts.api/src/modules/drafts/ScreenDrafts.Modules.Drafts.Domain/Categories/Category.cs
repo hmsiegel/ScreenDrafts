@@ -12,7 +12,8 @@ public sealed class Category : Entity<CategoryId>
     string name,
     string? description,
     DateTime createdOnUtc,
-    CategoryId? id = null)
+    CategoryId? id = null
+  )
     : base(id ?? CategoryId.CreateUnique())
   {
     PublicId = publicId;
@@ -21,9 +22,7 @@ public sealed class Category : Entity<CategoryId>
     CreatedOnUtc = createdOnUtc;
   }
 
-  private Category()
-  {
-  }
+  private Category() { }
 
   public string PublicId { get; private set; } = default!;
 
@@ -43,7 +42,8 @@ public sealed class Category : Entity<CategoryId>
     string publicId,
     string name,
     string? description,
-    CategoryId? id = null)
+    CategoryId? id = null
+  )
   {
     if (string.IsNullOrWhiteSpace(name))
     {
@@ -54,7 +54,8 @@ public sealed class Category : Entity<CategoryId>
       name: name,
       description: description,
       id: id,
-      createdOnUtc: DateTime.UtcNow);
+      createdOnUtc: DateTime.UtcNow
+    );
     return Result.Success(category);
   }
 

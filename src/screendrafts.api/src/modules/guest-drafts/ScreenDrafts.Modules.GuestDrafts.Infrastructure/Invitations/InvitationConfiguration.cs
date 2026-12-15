@@ -18,10 +18,7 @@ internal sealed class InvitationConfiguration : IEntityTypeConfiguration<Invitat
 
     builder.HasIndex(i => i.PublicId).IsUnique();
 
-    builder
-      .Property(i => i.DraftId)
-      .IsRequired()
-      .HasConversion(IdConverters.DraftIdConverter);
+    builder.Property(i => i.DraftId).IsRequired().HasConversion(IdConverters.DraftIdConverter);
 
     builder.Property(i => i.Email).IsRequired().HasMaxLength(Invitation.EmailMaxLength);
 

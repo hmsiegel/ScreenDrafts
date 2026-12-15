@@ -1,5 +1,4 @@
 ﻿using FluentAssertions;
-
 using TestResult = NetArchTest.Rules.TestResult;
 
 namespace ScreenDrafts.Common.ArchitectureTests.Abstractions;

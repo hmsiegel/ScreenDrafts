@@ -7,11 +7,11 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<GetCategoryRequest, Catego
     Get(CategoryRoutes.ById);
     Description(x =>
     {
-      x.WithName(DraftsOpenApi.Names.Categories_GetCategoryById)  
-      .WithTags(DraftsOpenApi.Tags.Categories)
-      .Produces<CategoryResponse>(StatusCodes.Status200OK)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden);
+      x.WithName(DraftsOpenApi.Names.Categories_GetCategoryById)
+        .WithTags(DraftsOpenApi.Tags.Categories)
+        .Produces<CategoryResponse>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden);
     });
     Policies(DraftsAuth.Permissions.CategoryRead);
   }
@@ -25,5 +25,3 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<GetCategoryRequest, Catego
     await this.SendOkAsync(result, ct);
   }
 }
-
-

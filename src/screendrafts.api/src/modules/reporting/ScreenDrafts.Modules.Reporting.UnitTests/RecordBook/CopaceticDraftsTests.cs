@@ -14,7 +14,11 @@ public sealed class CopaceticDraftsTests
   public void Find_ShouldExcludeDraft_WhenAnyVetoWasIssuedEvenIfOverridden()
   {
     // VetoesIssued counts every veto row: overridden ones and community vetoes included.
-    var parts = new[] { Part(1, p => { p.VetoesIssued = 1; p.VetoesOverridden = 1; }) };
+    var parts = new[] { Part(1, p =>
+      {
+        p.VetoesIssued = 1;
+        p.VetoesOverridden = 1;
+      }) };
 
     CopaceticDrafts.Find(parts).Should().BeEmpty();
   }
@@ -28,13 +32,11 @@ public sealed class CopaceticDraftsTests
   [Fact]
   public void Find_ShouldRequireEveryPartToBeClean_WhenDraftHasSeveralParts()
   {
-    var parts = new[]
-    {
-      Part(1, p => p.PartIndex = 1),
-      Part(1, p => { p.PartIndex = 2; p.VetoesIssued = 1; }),
-      Part(2, p => p.PartIndex = 1),
-      Part(2, p => p.PartIndex = 2),
-    };
+    var parts = new[] { Part(1, p => p.PartIndex = 1), Part(1, p =>
+      {
+        p.PartIndex = 2;
+        p.VetoesIssued = 1;
+      }), Part(2, p => p.PartIndex = 1), Part(2, p => p.PartIndex = 2) };
 
     CopaceticDrafts.Find(parts).Should().BeEquivalentTo([Id(2)]);
   }
@@ -48,6 +50,9 @@ public sealed class CopaceticDraftsTests
   [Fact]
   public void Find_ShouldThrow_WhenPartsAreNull()
   {
-    FluentActions.Invoking(() => CopaceticDrafts.Find(null!)).Should().Throw<ArgumentNullException>();
+    FluentActions
+      .Invoking(() => CopaceticDrafts.Find(null!))
+      .Should()
+      .Throw<ArgumentNullException>();
   }
 }

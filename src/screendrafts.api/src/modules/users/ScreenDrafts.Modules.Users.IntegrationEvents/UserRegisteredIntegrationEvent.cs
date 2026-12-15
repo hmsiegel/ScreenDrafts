@@ -9,8 +9,8 @@ public sealed class UserRegisteredIntegrationEvent(
   string email,
   string firstName,
   string lastName,
-  string? middleName)
-  : IntegrationEvent(id, occurredOnUtc)
+  string? middleName
+) : IntegrationEvent(id, occurredOnUtc)
 {
   public Guid UserId { get; init; } = userId;
 

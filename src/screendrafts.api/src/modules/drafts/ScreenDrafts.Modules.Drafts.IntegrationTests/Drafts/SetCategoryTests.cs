@@ -14,11 +14,7 @@ public sealed class SetCategoryTests(DraftsIntegrationTestWebAppFactory factory)
     // Arrange
     var draftId = await CreateDraftAsync();
     var categoryId = await CreateCategoryAsync();
-    var command = new SetCategoryDraftCommand
-    {
-      DraftId = draftId,
-      CategoryId = categoryId
-    };
+    var command = new SetCategoryDraftCommand { DraftId = draftId, CategoryId = categoryId };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -36,7 +32,7 @@ public sealed class SetCategoryTests(DraftsIntegrationTestWebAppFactory factory)
     var command = new SetCategoryDraftCommand
     {
       DraftId = Faker.Random.AlphaNumeric(10),
-      CategoryId = categoryId
+      CategoryId = categoryId,
     };
 
     // Act
@@ -56,7 +52,7 @@ public sealed class SetCategoryTests(DraftsIntegrationTestWebAppFactory factory)
     var command = new SetCategoryDraftCommand
     {
       DraftId = draftId,
-      CategoryId = Faker.Random.AlphaNumeric(10)
+      CategoryId = Faker.Random.AlphaNumeric(10),
     };
 
     // Act
@@ -73,11 +69,7 @@ public sealed class SetCategoryTests(DraftsIntegrationTestWebAppFactory factory)
   {
     // Arrange
     var categoryId = await CreateCategoryAsync();
-    var command = new SetCategoryDraftCommand
-    {
-      DraftId = string.Empty,
-      CategoryId = categoryId
-    };
+    var command = new SetCategoryDraftCommand { DraftId = string.Empty, CategoryId = categoryId };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -93,11 +85,7 @@ public sealed class SetCategoryTests(DraftsIntegrationTestWebAppFactory factory)
   {
     // Arrange
     var draftId = await CreateDraftAsync();
-    var command = new SetCategoryDraftCommand
-    {
-      DraftId = draftId,
-      CategoryId = string.Empty
-    };
+    var command = new SetCategoryDraftCommand { DraftId = draftId, CategoryId = string.Empty };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -115,17 +103,12 @@ public sealed class SetCategoryTests(DraftsIntegrationTestWebAppFactory factory)
     var draftId = await CreateDraftAsync();
     var categoryId = await CreateCategoryAsync();
 
-    await Sender.Send(new SetCategoryDraftCommand
-    {
-      DraftId = draftId,
-      CategoryId = categoryId
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new SetCategoryDraftCommand { DraftId = draftId, CategoryId = categoryId },
+      TestContext.Current.CancellationToken
+    );
 
-    var command = new SetCategoryDraftCommand
-    {
-      DraftId = draftId,
-      CategoryId = categoryId
-    };
+    var command = new SetCategoryDraftCommand { DraftId = draftId, CategoryId = categoryId };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -144,17 +127,12 @@ public sealed class SetCategoryTests(DraftsIntegrationTestWebAppFactory factory)
     var firstCategoryId = await CreateCategoryAsync();
     var secondCategoryId = await CreateCategoryAsync();
 
-    await Sender.Send(new SetCategoryDraftCommand
-    {
-      DraftId = draftId,
-      CategoryId = firstCategoryId
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new SetCategoryDraftCommand { DraftId = draftId, CategoryId = firstCategoryId },
+      TestContext.Current.CancellationToken
+    );
 
-    var command = new SetCategoryDraftCommand
-    {
-      DraftId = draftId,
-      CategoryId = secondCategoryId
-    };
+    var command = new SetCategoryDraftCommand { DraftId = draftId, CategoryId = secondCategoryId };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -188,7 +166,7 @@ public sealed class SetCategoryTests(DraftsIntegrationTestWebAppFactory factory)
       ContinuityScope = ContinuityScope.None.Value,
       ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
       AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.Standard.Value
+      DefaultDraftType = DraftType.Standard.Value,
     };
 
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -200,7 +178,7 @@ public sealed class SetCategoryTests(DraftsIntegrationTestWebAppFactory factory)
     var command = new CreateCategoryCommand
     {
       Name = Faker.Commerce.Categories(1)[0] + Faker.Random.AlphaNumeric(8),
-      Description = Faker.Lorem.Sentence()
+      Description = Faker.Lorem.Sentence(),
     };
 
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);

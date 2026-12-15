@@ -1,6 +1,7 @@
 ﻿namespace ScreenDrafts.Modules.Integrations.Infrastructure.Zoom;
 
-internal sealed class ZoomWebhookSignatureVerifier(IOptions<ZoomSettings> zoomSettings) : IZoomWebhookSignatureVerifier
+internal sealed class ZoomWebhookSignatureVerifier(IOptions<ZoomSettings> zoomSettings)
+  : IZoomWebhookSignatureVerifier
 {
   private readonly ZoomSettings _zoomSettings = zoomSettings.Value;
 
@@ -30,6 +31,7 @@ internal sealed class ZoomWebhookSignatureVerifier(IOptions<ZoomSettings> zoomSe
 
     return CryptographicOperations.FixedTimeEquals(
       Encoding.UTF8.GetBytes(expected),
-      Encoding.UTF8.GetBytes(signature));
+      Encoding.UTF8.GetBytes(signature)
+    );
   }
 }

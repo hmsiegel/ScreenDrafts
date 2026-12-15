@@ -5,7 +5,8 @@ public sealed class PredictionStanding : Entity<PredictionStandingId>
   private PredictionStanding(
     PredictionSeason season,
     PredictionContestant contestant,
-    PredictionStandingId? id = null)
+    PredictionStandingId? id = null
+  )
     : base(id ?? PredictionStandingId.CreateUnique())
   {
     Season = season;
@@ -14,9 +15,7 @@ public sealed class PredictionStanding : Entity<PredictionStandingId>
     ContestantId = contestant.Id;
   }
 
-  private PredictionStanding()
-  {
-  }
+  private PredictionStanding() { }
 
   public PredictionSeason Season { get; private set; } = default!;
   public PredictionSeasonId SeasonId { get; private set; } = default!;
@@ -26,11 +25,10 @@ public sealed class PredictionStanding : Entity<PredictionStandingId>
 
   public int Points { get; private set; } = default!;
   public DateTime? FirstCrossedTargetAtUtc { get; private set; } = default!;
+
   // methods: Add(points, targetPoints, beforeTotal, now)
 
-  public static PredictionStanding Create(
-    PredictionSeason season,
-    PredictionContestant contestant)
+  public static PredictionStanding Create(PredictionSeason season, PredictionContestant contestant)
   {
     ArgumentNullException.ThrowIfNull(season);
     ArgumentNullException.ThrowIfNull(contestant);

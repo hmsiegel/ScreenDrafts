@@ -39,55 +39,58 @@ internal static class StatsMetrics
       "Appearances",
       "count",
       "Drafts a drafter appeared in, a multi-part draft counting once. For a series or draft type: the total of drafter appearances.",
-      _drafterSeriesType),
+      _drafterSeriesType
+    ),
     new(
       TitlesDrafted,
       "Titles drafted",
       "count",
       "Picks that landed: not vetoed with the veto standing and not removed by the commissioner.",
-      _everything),
-    new(
-      PicksVetoed,
-      "Picks vetoed",
-      "count",
-      "Picks vetoed with the veto standing.",
-      _everything),
+      _everything
+    ),
+    new(PicksVetoed, "Picks vetoed", "count", "Picks vetoed with the veto standing.", _everything),
     new(
       VetoesUsed,
       "Vetoes used",
       "count",
       "Vetoes deployed, overridden ones included. By drafter: vetoes that drafter issued (team vetoes are not attributed).",
-      _everything),
+      _everything
+    ),
     new(
       VetoesOverridden,
       "Vetoes overridden",
       "count",
       "Vetoes that were overridden. By drafter: vetoes that drafter issued which were overridden.",
-      _everything),
+      _everything
+    ),
     new(
       SelfVetoes,
       "Self-vetoes",
       "count",
       "Vetoes a drafter used on their own pick, with the veto standing.",
-      _everything),
+      _everything
+    ),
     new(
       CommissionerOverrides,
       "Commissioner overrides",
       "count",
       "Picks removed by commissioner override.",
-      _everything),
+      _everything
+    ),
     new(
       CopaceticDrafts,
       "Copacetic drafts",
       "count",
       "Drafts with no veto of any kind and no commissioner override. By drafter: copacetic drafts they appeared in.",
-      _drafterSeriesType),
+      _drafterSeriesType
+    ),
     new(
       AvgVetoesPerDraft,
       "Vetoes per draft",
       "ratio",
       "By drafter: vetoes they issued divided by their appearances. By series or draft type: all vetoes divided by drafts.",
-      _drafterSeriesType),
+      _drafterSeriesType
+    ),
   ];
 
   public static StatsMetricDefinition? Find(string code) => All.FirstOrDefault(m => m.Code == code);

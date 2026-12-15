@@ -5,89 +5,77 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace ScreenDrafts.Modules.Movies.Infrastructure.Database.Migrations
 {
+  /// <inheritdoc />
+  public partial class Add_Tmdb_Id_Null : Migration
+  {
     /// <inheritdoc />
-    public partial class Add_Tmdb_Id_Null : Migration
+    protected override void Up(MigrationBuilder migrationBuilder)
     {
-        /// <inheritdoc />
-        protected override void Up(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.AddColumn<int>(
-                name: "tmdb_id",
-                schema: "movies",
-                table: "production_companies",
-                type: "integer",
-                nullable: false,
-                defaultValue: 0);
+      migrationBuilder.AddColumn<int>(
+        name: "tmdb_id",
+        schema: "movies",
+        table: "production_companies",
+        type: "integer",
+        nullable: false,
+        defaultValue: 0
+      );
 
-            migrationBuilder.AddColumn<int>(
-                name: "tmdb_id",
-                schema: "movies",
-                table: "people",
-                type: "integer",
-                nullable: false,
-                defaultValue: 0);
+      migrationBuilder.AddColumn<int>(
+        name: "tmdb_id",
+        schema: "movies",
+        table: "people",
+        type: "integer",
+        nullable: false,
+        defaultValue: 0
+      );
 
-            migrationBuilder.AddColumn<int>(
-                name: "tmdb_id",
-                schema: "movies",
-                table: "movies",
-                type: "integer",
-                nullable: false,
-                defaultValue: 0);
+      migrationBuilder.AddColumn<int>(
+        name: "tmdb_id",
+        schema: "movies",
+        table: "movies",
+        type: "integer",
+        nullable: false,
+        defaultValue: 0
+      );
 
-            migrationBuilder.AddColumn<int>(
-                name: "tmdb_id",
-                schema: "movies",
-                table: "genres",
-                type: "integer",
-                nullable: false,
-                defaultValue: 0);
+      migrationBuilder.AddColumn<int>(
+        name: "tmdb_id",
+        schema: "movies",
+        table: "genres",
+        type: "integer",
+        nullable: false,
+        defaultValue: 0
+      );
 
-            migrationBuilder.CreateIndex(
-                name: "ix_people_tmdb_id",
-                schema: "movies",
-                table: "people",
-                column: "tmdb_id");
+      migrationBuilder.CreateIndex(
+        name: "ix_people_tmdb_id",
+        schema: "movies",
+        table: "people",
+        column: "tmdb_id"
+      );
 
-            migrationBuilder.CreateIndex(
-                name: "ix_movies_tmdb_id",
-                schema: "movies",
-                table: "movies",
-                column: "tmdb_id");
-        }
-
-        /// <inheritdoc />
-        protected override void Down(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.DropIndex(
-                name: "ix_people_tmdb_id",
-                schema: "movies",
-                table: "people");
-
-            migrationBuilder.DropIndex(
-                name: "ix_movies_tmdb_id",
-                schema: "movies",
-                table: "movies");
-
-            migrationBuilder.DropColumn(
-                name: "tmdb_id",
-                schema: "movies",
-                table: "production_companies");
-
-            migrationBuilder.DropColumn(
-                name: "tmdb_id",
-                schema: "movies",
-                table: "people");
-
-            migrationBuilder.DropColumn(
-                name: "tmdb_id",
-                schema: "movies",
-                table: "movies");
-
-            migrationBuilder.DropColumn(
-                name: "tmdb_id",
-                schema: "movies",
-                table: "genres");
-        }
+      migrationBuilder.CreateIndex(
+        name: "ix_movies_tmdb_id",
+        schema: "movies",
+        table: "movies",
+        column: "tmdb_id"
+      );
     }
+
+    /// <inheritdoc />
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
+      migrationBuilder.DropIndex(name: "ix_people_tmdb_id", schema: "movies", table: "people");
+
+      migrationBuilder.DropIndex(name: "ix_movies_tmdb_id", schema: "movies", table: "movies");
+
+      migrationBuilder.DropColumn(name: "tmdb_id", schema: "movies", table: "production_companies");
+
+      migrationBuilder.DropColumn(name: "tmdb_id", schema: "movies", table: "people");
+
+      migrationBuilder.DropColumn(name: "tmdb_id", schema: "movies", table: "movies");
+
+      migrationBuilder.DropColumn(name: "tmdb_id", schema: "movies", table: "genres");
+    }
+  }
 }

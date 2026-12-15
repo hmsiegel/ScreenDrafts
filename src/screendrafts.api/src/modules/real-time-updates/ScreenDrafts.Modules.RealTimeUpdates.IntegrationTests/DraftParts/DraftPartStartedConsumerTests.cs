@@ -2,7 +2,9 @@ namespace ScreenDrafts.Modules.RealTimeUpdates.IntegrationTests.DraftParts;
 
 public sealed class DraftPartStartedConsumerTests
 {
-  private static DraftPartStartedIntegrationEvent BuildEvent(string draftPartPublicId = "dp_started123") =>
+  private static DraftPartStartedIntegrationEvent BuildEvent(
+    string draftPartPublicId = "dp_started123"
+  ) =>
     new(
       id: Guid.NewGuid(),
       occurredOnUtc: DateTime.UtcNow,

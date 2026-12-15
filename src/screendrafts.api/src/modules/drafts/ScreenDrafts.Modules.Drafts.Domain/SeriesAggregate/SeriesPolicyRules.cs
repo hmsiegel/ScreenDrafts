@@ -18,11 +18,15 @@ public static class SeriesPolicyRules
 
     return new PartBudget(
       MaxVetoes: ComputeMaxVetoes(draftType, totalParticipants),
-      MaxVetoOverrides: ComputeMaxVetoOverrides(draftType, totalParticipants));
+      MaxVetoOverrides: ComputeMaxVetoOverrides(draftType, totalParticipants)
+    );
   }
 
   // Canonical Eligibility
-  public static bool IsDraftPartCanon(CanonicalPolicy policy, IReadOnlyCollection<DraftRelease> releases)
+  public static bool IsDraftPartCanon(
+    CanonicalPolicy policy,
+    IReadOnlyCollection<DraftRelease> releases
+  )
   {
     ArgumentNullException.ThrowIfNull(policy);
     ArgumentNullException.ThrowIfNull(releases);
@@ -38,7 +42,7 @@ public static class SeriesPolicyRules
       // OnMainFeed: Patreon drafts that become canon when they appear on the main feed.
       2 => releases.Any(r => r.ReleaseChannel == ReleaseChannel.MainFeed),
 
-      _ => false
+      _ => false,
     };
   }
 
@@ -55,7 +59,7 @@ public static class SeriesPolicyRules
       1 or 2 or 3 => (totalParticipants * 2) + 1, // Mega, Super, mini-Mega
       4 => totalParticipants, // mini-Super
       5 => totalParticipants, // Speed Draft (not yet modeled)
-      _ => totalParticipants * 2
+      _ => totalParticipants * 2,
     };
   }
 
@@ -67,7 +71,7 @@ public static class SeriesPolicyRules
     return draftType.Value switch
     {
       1 or 2 or 3 => totalParticipants <= 2 ? 0 : totalParticipants + 1, // Mega, Super, mini-Mega
-      _ => 0
+      _ => 0,
     };
   }
 }

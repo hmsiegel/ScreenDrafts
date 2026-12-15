@@ -7,8 +7,12 @@ public sealed class GetDomainEventAuditLogsTests(AuditIntegrationTestWebAppFacto
   public async Task Handle_WithNoFilters_ReturnsAllLogsAsync()
   {
     // Arrange
-    await WriteDomainEventLogAsync(BuildDomainEventLog(eventType: "DraftCreated", sourceModule: "Drafts"));
-    await WriteDomainEventLogAsync(BuildDomainEventLog(eventType: "CampaignCreated", sourceModule: "Drafts"));
+    await WriteDomainEventLogAsync(
+      BuildDomainEventLog(eventType: "DraftCreated", sourceModule: "Drafts")
+    );
+    await WriteDomainEventLogAsync(
+      BuildDomainEventLog(eventType: "CampaignCreated", sourceModule: "Drafts")
+    );
 
     var query = new GetDomainEventAuditLogsQuery { PageSize = 25 };
 
@@ -149,7 +153,8 @@ public sealed class GetDomainEventAuditLogsTests(AuditIntegrationTestWebAppFacto
       SourceModule: "Drafts",
       ActorId: "actor-xyz",
       EntityId: "entity-123",
-      Payload: expectedPayload);
+      Payload: expectedPayload
+    );
 
     await WriteDomainEventLogAsync(log);
 
@@ -174,7 +179,8 @@ public sealed class GetDomainEventAuditLogsTests(AuditIntegrationTestWebAppFacto
     string? actorId = null,
     string? eventType = null,
     string? sourceModule = null,
-    DateTimeOffset? occurredOnUtc = null) =>
+    DateTimeOffset? occurredOnUtc = null
+  ) =>
     new(
       Id: Guid.NewGuid(),
       OccurredOnUtc: occurredOnUtc ?? DateTimeOffset.UtcNow,
@@ -182,5 +188,6 @@ public sealed class GetDomainEventAuditLogsTests(AuditIntegrationTestWebAppFacto
       SourceModule: sourceModule ?? "Drafts",
       ActorId: actorId,
       EntityId: null,
-      Payload: """{"test":true}""");
+      Payload: """{"test":true}"""
+    );
 }

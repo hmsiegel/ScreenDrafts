@@ -13,5 +13,4 @@
     <InternalsVisibleTo Include="ScreenDrafts.IntegrationTests" />
     <InternalsVisibleTo Include="ScreenDrafts.Seeding.Users" />
   </ItemGroup>
-
 </Project>

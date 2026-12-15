@@ -4,8 +4,8 @@ internal sealed class LockPredictionSetCommandHandler(
   IDraftPartRepository draftPartRepository,
   IDraftPartPredictionRulesRepository rulesRepository,
   IDraftPredictionSetRepository setRepository,
-  IDateTimeProvider dateTimeProvider)
-  : ICommandHandler<LockPredictionSetCommand>
+  IDateTimeProvider dateTimeProvider
+) : ICommandHandler<LockPredictionSetCommand>
 {
   private readonly IDraftPartRepository _draftPartRepository = draftPartRepository;
   private readonly IDraftPartPredictionRulesRepository _rulesRepository = rulesRepository;
@@ -14,11 +14,13 @@ internal sealed class LockPredictionSetCommandHandler(
 
   public async Task<Result> Handle(
     LockPredictionSetCommand request,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken
+  )
   {
     var draftPart = await _draftPartRepository.GetByPublicIdAsync(
       request.DraftPartPublicId,
-      cancellationToken);
+      cancellationToken
+    );
 
     if (draftPart is null)
     {
@@ -42,11 +44,10 @@ internal sealed class LockPredictionSetCommandHandler(
     var snapshot = new PredictionRulesSnapshot(
       Mode: rules.PredictionMode,
       RequiredCount: rules.RequiredCount,
-      TopN: rules.TopN);
+      TopN: rules.TopN
+    );
 
-    var result = set.Lock(
-      rulesSnapshot: snapshot,
-      now: _dateTimeProvider.UtcNow);
+    var result = set.Lock(rulesSnapshot: snapshot, now: _dateTimeProvider.UtcNow);
 
     if (result.IsFailure)
     {

@@ -1,11 +1,17 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Features.Drafts.SetCampaign;
 
-internal sealed class SetCampaignDraftCommandHandler(IDraftRepository draftRepository, ICampaignRepository campaignRepository) : ICommandHandler<SetCampaignDraftCommand>
+internal sealed class SetCampaignDraftCommandHandler(
+  IDraftRepository draftRepository,
+  ICampaignRepository campaignRepository
+) : ICommandHandler<SetCampaignDraftCommand>
 {
   private readonly IDraftRepository _draftsRepository = draftRepository;
   private readonly ICampaignRepository _campaignRepository = campaignRepository;
 
-  public async Task<Result> Handle(SetCampaignDraftCommand command, CancellationToken cancellationToken)
+  public async Task<Result> Handle(
+    SetCampaignDraftCommand command,
+    CancellationToken cancellationToken
+  )
   {
     var draft = await _draftsRepository.GetDraftByPublicId(command.DraftId, cancellationToken);
 
@@ -14,7 +20,10 @@ internal sealed class SetCampaignDraftCommandHandler(IDraftRepository draftRepos
       return Result.Failure(DraftErrors.NotFound(command.DraftId));
     }
 
-    var campaign = await _campaignRepository.GetByPublicIdAsync(command.CampaignId, cancellationToken);
+    var campaign = await _campaignRepository.GetByPublicIdAsync(
+      command.CampaignId,
+      cancellationToken
+    );
 
     if (campaign is null)
     {
@@ -26,6 +35,3 @@ internal sealed class SetCampaignDraftCommandHandler(IDraftRepository draftRepos
     return Result.Success();
   }
 }
-
-
-

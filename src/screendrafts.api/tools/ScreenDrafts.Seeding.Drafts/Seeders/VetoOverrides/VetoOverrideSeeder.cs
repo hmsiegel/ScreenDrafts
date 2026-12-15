@@ -5,10 +5,8 @@ namespace ScreenDrafts.Seeding.Drafts.Seeders.VetoOverrides;
 internal sealed class VetoOverrideSeeder(
   DraftsDbContext dbContext,
   ILogger<VetoOverrideSeeder> logger,
-  ICsvFileService csvFileService)
-  : DraftBaseSeeder(
-    dbContext, logger, csvFileService),
-  ICustomSeeder
+  ICsvFileService csvFileService
+) : DraftBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
 {
   public int Order => 14;
 
@@ -25,16 +23,17 @@ internal sealed class VetoOverrideSeeder(
 
     var csvVetoOverrides = ReadCsv<VetoOverrideCsvModel>(
       new SeedFile(FileNames.VetoOverridesSeeder, SeedFileType.Csv),
-      TableName);
+      TableName
+    );
 
     if (csvVetoOverrides.Count == 0)
     {
       return;
     }
 
-    var existingVetoIds = await _dbContext.VetoOverrides
-        .Select(vo => vo.VetoId.Value)
-        .ToListAsync(cancellationToken);
+    var existingVetoIds = await _dbContext
+      .VetoOverrides.Select(vo => vo.VetoId.Value)
+      .ToListAsync(cancellationToken);
 
     var draftPartIds = csvVetoOverrides
       .Select(x => DraftPartId.Create(x.DraftPartId))
@@ -42,16 +41,21 @@ internal sealed class VetoOverrideSeeder(
       .ToList();
 
     var allParticipantIdValues = csvVetoOverrides
-      .SelectMany(x => new[] { x.VetoIssuedByParticipantIdValue, x.OverrideIssuedByParticipantIdValue })
+      .SelectMany(x =>
+        new[] { x.VetoIssuedByParticipantIdValue, x.OverrideIssuedByParticipantIdValue }
+      )
       .Distinct()
       .ToList();
 
-    var participantsByKey = await _dbContext.DraftPartParticipants
-      .Where(p => draftPartIds.Contains(p.DraftPartId) &&
-        allParticipantIdValues.Contains(p.ParticipantIdValue))
+    var participantsByKey = await _dbContext
+      .DraftPartParticipants.Where(p =>
+        draftPartIds.Contains(p.DraftPartId)
+        && allParticipantIdValues.Contains(p.ParticipantIdValue)
+      )
       .ToDictionaryAsync(
         p => (p.DraftPartId.Value, p.ParticipantKindValue, p.ParticipantIdValue),
-        cancellationToken);
+        cancellationToken
+      );
 
     var resolved = csvVetoOverrides
       .Select(x =>
@@ -75,8 +79,8 @@ internal sealed class VetoOverrideSeeder(
       .Distinct()
       .ToList();
 
-    var vetoesById = await _dbContext.Vetoes
-      .Where(v => vetoIdsToLoad.Contains(v.Id))
+    var vetoesById = await _dbContext
+      .Vetoes.Where(v => vetoIdsToLoad.Contains(v.Id))
       .ToDictionaryAsync(v => v.Id.Value, cancellationToken);
 
     var toAdd = new List<VetoOverride>();
@@ -94,22 +98,37 @@ internal sealed class VetoOverrideSeeder(
           _logger,
           nameof(DraftPartParticipant),
           nameof(VetoOverride),
-          FormatVetoOverrideRecord(record));
+          FormatVetoOverrideRecord(record)
+        );
         continue;
       }
 
       if (!vetoesById.TryGetValue(vetoGuid, out var veto))
       {
-        DatabaseSeedingLoggingMessages.NotFound(_logger, nameof(Veto), nameof(VetoOverride), FormatVetoOverrideRecord(record));
+        DatabaseSeedingLoggingMessages.NotFound(
+          _logger,
+          nameof(Veto),
+          nameof(VetoOverride),
+          FormatVetoOverrideRecord(record)
+        );
         continue;
       }
 
       var overrideKind = KindFromValue(record.OverrideIssuedByParticipantKindValue);
-      var overrideKey = (record.DraftPartId, overrideKind, record.OverrideIssuedByParticipantIdValue);
+      var overrideKey = (
+        record.DraftPartId,
+        overrideKind,
+        record.OverrideIssuedByParticipantIdValue
+      );
 
       if (!participantsByKey.TryGetValue(overrideKey, out var issuedBy))
       {
-        DatabaseSeedingLoggingMessages.NotFound(_logger, nameof(DraftPartParticipant), nameof(VetoOverride), FormatVetoOverrideRecord(record));
+        DatabaseSeedingLoggingMessages.NotFound(
+          _logger,
+          nameof(DraftPartParticipant),
+          nameof(VetoOverride),
+          FormatVetoOverrideRecord(record)
+        );
         continue;
       }
 
@@ -124,7 +143,8 @@ internal sealed class VetoOverrideSeeder(
           _logger,
           nameof(VetoOverride),
           TableName,
-          FormatVetoOverrideRecord(record));
+          FormatVetoOverrideRecord(record)
+        );
         continue;
       }
 
@@ -144,13 +164,12 @@ internal sealed class VetoOverrideSeeder(
 
   private static string FormatVetoOverrideRecord(VetoOverrideCsvModel record)
   {
-    return $"DraftPartId: {record.DraftPartId}," +
-      $" VetoIssuedByParticipantId: {record.VetoIssuedByParticipantIdValue}" +
-      $" VetoIssuedByParticipantKind: {record.VetoIssuedByParticipantKindValue}" +
-      $" OverrideIssuedByParticipantId: {record.OverrideIssuedByParticipantIdValue}" +
-      $" OverrideIssuedByParticipantKind: {record.OverrideIssuedByParticipantKindValue}";
+    return $"DraftPartId: {record.DraftPartId},"
+      + $" VetoIssuedByParticipantId: {record.VetoIssuedByParticipantIdValue}"
+      + $" VetoIssuedByParticipantKind: {record.VetoIssuedByParticipantKindValue}"
+      + $" OverrideIssuedByParticipantId: {record.OverrideIssuedByParticipantIdValue}"
+      + $" OverrideIssuedByParticipantKind: {record.OverrideIssuedByParticipantKindValue}";
   }
 
-  private static ParticipantKind KindFromValue(int value)
-    => ParticipantKind.FromValue(value);
+  private static ParticipantKind KindFromValue(int value) => ParticipantKind.FromValue(value);
 }

@@ -35,8 +35,7 @@ public sealed class PodcastEpisodeMatcher(PodcastMatchSettings settings)
 
     var nearby = episodes
       .Where(e =>
-        Math.Abs(e.ReleaseDate.DayNumber - context.ReleaseDate.DayNumber)
-        <= _settings.ToleranceDays
+        Math.Abs(e.ReleaseDate.DayNumber - context.ReleaseDate.DayNumber) <= _settings.ToleranceDays
       )
       .ToList();
 
@@ -57,15 +56,15 @@ public sealed class PodcastEpisodeMatcher(PodcastMatchSettings settings)
   {
     var draftTokens = Tokenize(draftTitle);
 
-    var ranked = pool
-      .Select(e => (Episode: e, Score: Score(draftTokens, e.Title)))
+    var ranked = pool.Select(e => (Episode: e, Score: Score(draftTokens, e.Title)))
       .OrderByDescending(x => x.Score)
       .ToList();
 
     var best = ranked[0];
     var runnerUp = ranked[1];
 
-    return best.Score >= _settings.MinTitleScore
+    return
+      best.Score >= _settings.MinTitleScore
       && best.Score - runnerUp.Score >= _settings.MinScoreMargin
       ? EpisodeMatchResult.Matched(best.Episode)
       : EpisodeMatchResult.Ambiguous;

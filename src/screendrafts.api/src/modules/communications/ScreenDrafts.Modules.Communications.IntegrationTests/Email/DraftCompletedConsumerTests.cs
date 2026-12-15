@@ -146,10 +146,7 @@ public sealed class DraftCompletedConsumerTests
     );
 
     // Assert
-    emailService
-      .SentEmails.Single()
-      .Subject.Should()
-      .Be("[Patreon] Draft Completed: Best Noirs");
+    emailService.SentEmails.Single().Subject.Should().Be("[Patreon] Draft Completed: Best Noirs");
   }
 
   [Fact]

@@ -8,11 +8,13 @@ internal sealed class UserRegisteredDomainEventHandler(ISender sender, IEventBus
 
   public override async Task Handle(
     UserRegisteredDomainEvent domainEvent,
-    CancellationToken cancellationToken = default)
+    CancellationToken cancellationToken = default
+  )
   {
     var result = await _sender.Send(
       new GetByUserId.GetByUserIdQuery(domainEvent.UserId),
-      cancellationToken);
+      cancellationToken
+    );
 
     if (result.IsFailure)
     {
@@ -27,7 +29,9 @@ internal sealed class UserRegisteredDomainEventHandler(ISender sender, IEventBus
         result.Value.Email,
         result.Value.FirstName,
         result.Value.LastName,
-        result.Value.MiddleName),
-      cancellationToken: cancellationToken);
+        result.Value.MiddleName
+      ),
+      cancellationToken: cancellationToken
+    );
   }
 }

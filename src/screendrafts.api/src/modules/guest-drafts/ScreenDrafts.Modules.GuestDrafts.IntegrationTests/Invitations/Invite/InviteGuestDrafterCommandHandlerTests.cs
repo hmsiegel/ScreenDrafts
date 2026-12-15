@@ -1,4 +1,3 @@
-
 namespace ScreenDrafts.Modules.GuestDrafts.IntegrationTests.Invitations.Invite;
 
 public sealed class InviteGuestDrafterCommandHandlerTests
@@ -98,7 +97,11 @@ public sealed class InviteGuestDrafterCommandHandlerTests
   )
   {
     var draft = SeedDraft();
-    _users.RegisterUser(Guid.NewGuid(), InvitationTestData.NewUserPublicId(), email: registeredEmail);
+    _users.RegisterUser(
+      Guid.NewGuid(),
+      InvitationTestData.NewUserPublicId(),
+      email: registeredEmail
+    );
 
     var result = await HandleAsync(Command(draft, email: invitedEmail));
 
@@ -183,7 +186,9 @@ public sealed class InviteGuestDrafterCommandHandlerTests
   {
     var draft = SeedDraft();
 
-    var result = await HandleAsync(Command(draft, email: "  New.Guest@Example.com ", name: " New Guest "));
+    var result = await HandleAsync(
+      Command(draft, email: "  New.Guest@Example.com ", name: " New Guest ")
+    );
 
     result.IsSuccess.Should().BeTrue();
     var added = _invitations.Added.Should().ContainSingle().Subject;

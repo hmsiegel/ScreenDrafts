@@ -8,22 +8,18 @@ internal sealed class Endpoint() : ScreenDraftsEndpoint<AddRoleToUserRequest>
     Description(x =>
     {
       x.WithTags(AdministrationOpenApi.Tags.Administration)
-      .WithName(AdministrationOpenApi.Names.Administration_AddUserRole)
-      .Produces(StatusCodes.Status204NoContent)
-      .Produces(StatusCodes.Status400BadRequest)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden);
+        .WithName(AdministrationOpenApi.Names.Administration_AddUserRole)
+        .Produces(StatusCodes.Status204NoContent)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden);
     });
     Policies(AdministrationAuth.Permissions.UserUpdate);
   }
 
   public override async Task HandleAsync(AddRoleToUserRequest req, CancellationToken ct)
   {
-    var command = new AddRoleToUserCommand
-    {
-      UserPublicId = req.PublicId,
-      RoleName = req.RoleName
-    };
+    var command = new AddRoleToUserCommand { UserPublicId = req.PublicId, RoleName = req.RoleName };
 
     var result = await Sender.Send(command, ct);
 

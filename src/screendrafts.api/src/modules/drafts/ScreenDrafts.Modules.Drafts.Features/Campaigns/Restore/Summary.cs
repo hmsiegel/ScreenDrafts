@@ -3,7 +3,6 @@ using FastEndpoints;
 namespace ScreenDrafts.Modules.Drafts.Features.Campaigns.Restore;
 
 internal sealed class Summary : Summary<Endpoint>
-
 {
   public Summary()
   {
@@ -15,8 +14,7 @@ internal sealed class Summary : Summary<Endpoint>
       { StatusCodes.Status400BadRequest, "The RestoreCampaignRequest was invalid." },
       { StatusCodes.Status401Unauthorized, "The user is not authenticated." },
       { StatusCodes.Status403Forbidden, "The user does not have permission to restore campaigns." },
-      { StatusCodes.Status404NotFound, "The campaign with the specified ID was not found." }
+      { StatusCodes.Status404NotFound, "The campaign with the specified ID was not found." },
     };
   }
 }
-

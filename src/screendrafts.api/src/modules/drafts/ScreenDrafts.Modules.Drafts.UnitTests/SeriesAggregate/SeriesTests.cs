@@ -24,7 +24,8 @@ public class SeriesTests : BaseTest
       continuityDateRule,
       kind,
       defaultDraftType,
-      allowedDraftTypes);
+      allowedDraftTypes
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -53,7 +54,8 @@ public class SeriesTests : BaseTest
       ContinuityDateRule.AnyChannelFirstRelease,
       SeriesKind.Regular,
       DraftType.Standard,
-      DraftTypeMask.All);
+      DraftTypeMask.All
+    );
 
     // Assert
     result.IsFailure.Should().BeTrue();
@@ -76,7 +78,8 @@ public class SeriesTests : BaseTest
       ContinuityDateRule.AnyChannelFirstRelease,
       SeriesKind.Regular,
       DraftType.Standard,
-      DraftTypeMask.None);
+      DraftTypeMask.None
+    );
 
     // Assert
     result.IsFailure.Should().BeTrue();
@@ -99,7 +102,8 @@ public class SeriesTests : BaseTest
       ContinuityDateRule.AnyChannelFirstRelease,
       SeriesKind.Regular,
       DraftType.Mega,
-      DraftTypeMask.Standard);
+      DraftTypeMask.Standard
+    );
 
     // Assert
     result.IsFailure.Should().BeTrue();
@@ -137,14 +141,17 @@ public class SeriesTests : BaseTest
 
   private static Series CreateSeries()
   {
-    return Series.Create(
-      name: Faker.Lorem.Word(),
-      publicId: Faker.Random.AlphaNumeric(10),
-      canonicalPolicy: CanonicalPolicy.Always,
-      continuityScope: ContinuityScope.Global,
-      continuityDateRule: ContinuityDateRule.AnyChannelFirstRelease,
-      kind: SeriesKind.Regular,
-      defaultDraftType: DraftType.Standard,
-      allowedDraftTypes: DraftTypeMask.All).Value;
+    return Series
+      .Create(
+        name: Faker.Lorem.Word(),
+        publicId: Faker.Random.AlphaNumeric(10),
+        canonicalPolicy: CanonicalPolicy.Always,
+        continuityScope: ContinuityScope.Global,
+        continuityDateRule: ContinuityDateRule.AnyChannelFirstRelease,
+        kind: SeriesKind.Regular,
+        defaultDraftType: DraftType.Standard,
+        allowedDraftTypes: DraftTypeMask.All
+      )
+      .Value;
   }
 }

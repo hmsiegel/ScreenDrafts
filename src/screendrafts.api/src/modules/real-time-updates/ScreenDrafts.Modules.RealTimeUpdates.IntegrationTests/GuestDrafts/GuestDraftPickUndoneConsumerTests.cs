@@ -80,7 +80,9 @@ public sealed class GuestDraftPickUndoneConsumerTests
     args[3].Should().Be(moviePublicId);
   }
 
-  private static GuestDraftPickUndoneIntegrationEvent BuildEvent(string guestDraftPublicId = "gd_test") =>
+  private static GuestDraftPickUndoneIntegrationEvent BuildEvent(
+    string guestDraftPublicId = "gd_test"
+  ) =>
     new(
       id: Guid.NewGuid(),
       occurredOnUtc: DateTime.UtcNow,

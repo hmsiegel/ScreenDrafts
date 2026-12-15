@@ -1,6 +1,7 @@
 ﻿namespace ScreenDrafts.Common.Infrastructure.Outbox;
 
-public sealed class OutboxMessageConsumerConfiguration : IEntityTypeConfiguration<OutboxMessageConsumer>
+public sealed class OutboxMessageConsumerConfiguration
+  : IEntityTypeConfiguration<OutboxMessageConsumer>
 {
   public void Configure(EntityTypeBuilder<OutboxMessageConsumer> builder)
   {
@@ -10,7 +11,6 @@ public sealed class OutboxMessageConsumerConfiguration : IEntityTypeConfiguratio
 
     builder.HasKey(o => new { o.OutboxMessageId, o.Name });
 
-    builder.Property(o => o.Name)
-      .HasMaxLength(500);
+    builder.Property(o => o.Name).HasMaxLength(500);
   }
 }

@@ -1,5 +1,4 @@
-﻿
-namespace ScreenDrafts.Modules.Drafts.Infrastructure.Picks;
+﻿namespace ScreenDrafts.Modules.Drafts.Infrastructure.Picks;
 
 internal sealed class PickRepository(DraftsDbContext dbContext) : IPickRepository
 {
@@ -17,8 +16,7 @@ internal sealed class PickRepository(DraftsDbContext dbContext) : IPickRepositor
 
   public async Task<Pick?> GetByIdAsync(PickId id, CancellationToken cancellationToken)
   {
-    return await _dbContext.Picks
-      .SingleOrDefaultAsync(p => p.Id == id, cancellationToken);
+    return await _dbContext.Picks.SingleOrDefaultAsync(p => p.Id == id, cancellationToken);
   }
 
   public void Delete(Pick entity)
@@ -26,20 +24,32 @@ internal sealed class PickRepository(DraftsDbContext dbContext) : IPickRepositor
     _dbContext.Picks.Remove(entity);
   }
 
-  public async Task<Pick?> GetByDraftPartIdAndPlayOrderAsync(DraftPartId id, int playOrder, CancellationToken cancellationToken)
+  public async Task<Pick?> GetByDraftPartIdAndPlayOrderAsync(
+    DraftPartId id,
+    int playOrder,
+    CancellationToken cancellationToken
+  )
   {
-    return await _dbContext.Picks
-      .Include(p => p.Movie)
-      .SingleOrDefaultAsync(p => p.DraftPartId == id && p.PlayOrder == playOrder, cancellationToken);
+    return await _dbContext
+      .Picks.Include(p => p.Movie)
+      .SingleOrDefaultAsync(
+        p => p.DraftPartId == id && p.PlayOrder == playOrder,
+        cancellationToken
+      );
   }
 
-  public async Task<Pick?> GetByDraftPartIdAndPlayOrderAsync(DraftPartId id, int playOrder, SubDraftId subDraftId, CancellationToken cancellationToken)
+  public async Task<Pick?> GetByDraftPartIdAndPlayOrderAsync(
+    DraftPartId id,
+    int playOrder,
+    SubDraftId subDraftId,
+    CancellationToken cancellationToken
+  )
   {
-    return await _dbContext.Picks
-      .Include(p => p.Movie)
-      .SingleOrDefaultAsync(p => p.DraftPartId == id 
-        && p.PlayOrder == playOrder 
-        && p.SubDraftId == subDraftId,
-       cancellationToken);
+    return await _dbContext
+      .Picks.Include(p => p.Movie)
+      .SingleOrDefaultAsync(
+        p => p.DraftPartId == id && p.PlayOrder == playOrder && p.SubDraftId == subDraftId,
+        cancellationToken
+      );
   }
 }

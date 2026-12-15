@@ -2,7 +2,8 @@ using ScreenDrafts.Modules.Drafts.Features.Categories.Create;
 
 namespace ScreenDrafts.Modules.Drafts.IntegrationTests.Categories;
 
-public sealed class CreateCategoryTests(DraftsIntegrationTestWebAppFactory factory) : DraftsIntegrationTest(factory)
+public sealed class CreateCategoryTests(DraftsIntegrationTestWebAppFactory factory)
+  : DraftsIntegrationTest(factory)
 {
   [Fact]
   public async Task CreateCategoryAsync_ShouldSucceedAsync()
@@ -10,11 +11,7 @@ public sealed class CreateCategoryTests(DraftsIntegrationTestWebAppFactory facto
     // Arrange
     var name = Faker.Commerce.Categories(1)[0];
     var description = Faker.Lorem.Sentence();
-    var command = new CreateCategoryCommand
-    {
-      Name = name,
-      Description = description
-    };
+    var command = new CreateCategoryCommand { Name = name, Description = description };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -32,7 +29,7 @@ public sealed class CreateCategoryTests(DraftsIntegrationTestWebAppFactory facto
     var command = new CreateCategoryCommand
     {
       Name = string.Empty,
-      Description = Faker.Lorem.Sentence()
+      Description = Faker.Lorem.Sentence(),
     };
 
     // Act
@@ -47,11 +44,7 @@ public sealed class CreateCategoryTests(DraftsIntegrationTestWebAppFactory facto
   public async Task CreateCategoryAsync_WithWhitespaceName_ShouldFailAsync()
   {
     // Arrange
-    var command = new CreateCategoryCommand
-    {
-      Name = "   ",
-      Description = Faker.Lorem.Sentence()
-    };
+    var command = new CreateCategoryCommand { Name = "   ", Description = Faker.Lorem.Sentence() };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -68,7 +61,7 @@ public sealed class CreateCategoryTests(DraftsIntegrationTestWebAppFactory facto
     var command = new CreateCategoryCommand
     {
       Name = Faker.Commerce.Categories(1)[0],
-      Description = string.Empty
+      Description = string.Empty,
     };
 
     // Act
@@ -86,11 +79,7 @@ public sealed class CreateCategoryTests(DraftsIntegrationTestWebAppFactory facto
     var beforeCreation = DateTime.UtcNow;
     var name = Faker.Commerce.Categories(1)[0];
     var description = Faker.Lorem.Sentence();
-    var command = new CreateCategoryCommand
-    {
-      Name = name,
-      Description = description
-    };
+    var command = new CreateCategoryCommand { Name = name, Description = description };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -99,9 +88,10 @@ public sealed class CreateCategoryTests(DraftsIntegrationTestWebAppFactory facto
     // Assert
     result.Should().NotBeNull();
     result.IsSuccess.Should().BeTrue();
-    
+
     // Verify the category was created within the expected time window
-    var createdCategory = await DbContext.Set<Domain.Categories.Category>()
+    var createdCategory = await DbContext
+      .Set<Domain.Categories.Category>()
       .FirstOrDefaultAsync(c => c.PublicId == result.Value, TestContext.Current.CancellationToken);
     createdCategory.Should().NotBeNull();
     createdCategory.CreatedOnUtc.Should().BeOnOrAfter(beforeCreation);

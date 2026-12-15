@@ -2,16 +2,21 @@
 
 internal sealed class AddHostToDraftPartCommandHandler(
   IDraftPartRepository draftPartRepository,
-  IHostRepository hostRepository) : ICommandHandler<AddHostToDraftPartCommand>
+  IHostRepository hostRepository
+) : ICommandHandler<AddHostToDraftPartCommand>
 {
   private readonly IDraftPartRepository _draftPartRepository = draftPartRepository;
   private readonly IHostRepository _hostRepository = hostRepository;
 
-  public async Task<Result> Handle(AddHostToDraftPartCommand command, CancellationToken cancellationToken)
+  public async Task<Result> Handle(
+    AddHostToDraftPartCommand command,
+    CancellationToken cancellationToken
+  )
   {
     var draftPart = await _draftPartRepository.GetByPublicIdAsync(
       command.DraftPartId,
-      cancellationToken);
+      cancellationToken
+    );
 
     if (draftPart is null)
     {
@@ -25,9 +30,10 @@ internal sealed class AddHostToDraftPartCommandHandler(
       return Result.Failure(HostErrors.NotFound(command.HostPublicId));
     }
 
-    var result = command.HostRole == HostRole.Primary
-      ? draftPart.SetPrimaryHost(host)
-      : draftPart.AddCoHost(host);
+    var result =
+      command.HostRole == HostRole.Primary
+        ? draftPart.SetPrimaryHost(host)
+        : draftPart.AddCoHost(host);
 
     if (result.IsFailure)
     {

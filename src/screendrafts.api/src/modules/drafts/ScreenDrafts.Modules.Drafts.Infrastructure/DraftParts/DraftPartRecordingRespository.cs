@@ -1,6 +1,7 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Infrastructure.DraftParts;
 
-internal sealed class DraftPartRecordingRespository(DraftsDbContext dbContext) : IDraftPartRecordingRepository
+internal sealed class DraftPartRecordingRespository(DraftsDbContext dbContext)
+  : IDraftPartRecordingRepository
 {
   private readonly DraftsDbContext _dbContext = dbContext;
 
@@ -9,9 +10,15 @@ internal sealed class DraftPartRecordingRespository(DraftsDbContext dbContext) :
     _dbContext.Add(entity);
   }
 
-  public Task<int> CountByDraftPartIdAsync(DraftPartId draftPartId, CancellationToken cancellationToken = default)
+  public Task<int> CountByDraftPartIdAsync(
+    DraftPartId draftPartId,
+    CancellationToken cancellationToken = default
+  )
   {
-    return _dbContext.DraftPartRecordings.CountAsync(x => x.DraftPartId == draftPartId, cancellationToken);
+    return _dbContext.DraftPartRecordings.CountAsync(
+      x => x.DraftPartId == draftPartId,
+      cancellationToken
+    );
   }
 
   public void Delete(DraftPartRecording entity)
@@ -19,17 +26,25 @@ internal sealed class DraftPartRecordingRespository(DraftsDbContext dbContext) :
     _dbContext.Remove(entity);
   }
 
-  public async Task<IReadOnlyList<DraftPartRecording>> GetByDraftPartIdAsync(DraftPartId draftPartId, CancellationToken cancellationToken = default)
+  public async Task<IReadOnlyList<DraftPartRecording>> GetByDraftPartIdAsync(
+    DraftPartId draftPartId,
+    CancellationToken cancellationToken = default
+  )
   {
-    return await _dbContext.DraftPartRecordings
-      .Where(x => x.DraftPartId == draftPartId)
+    return await _dbContext
+      .DraftPartRecordings.Where(x => x.DraftPartId == draftPartId)
       .ToListAsync(cancellationToken);
   }
 
-  public async Task<DraftPartRecording?> GetByZoomFileIdAsync(string zoomFileId, CancellationToken cancellationToken = default)
+  public async Task<DraftPartRecording?> GetByZoomFileIdAsync(
+    string zoomFileId,
+    CancellationToken cancellationToken = default
+  )
   {
-    return await _dbContext.DraftPartRecordings
-      .FirstOrDefaultAsync(x => x.ZoomFileId == zoomFileId, cancellationToken);
+    return await _dbContext.DraftPartRecordings.FirstOrDefaultAsync(
+      x => x.ZoomFileId == zoomFileId,
+      cancellationToken
+    );
   }
 
   public void Update(DraftPartRecording entity)

@@ -109,9 +109,8 @@ internal sealed class UpdateDraftCommandHandler(
             )
             .ToList();
 
-          boardResult = draft.SetCustomPositions(
-            positions,
-            _ => _publicIdGenerator.GeneratePublicId(PublicIdPrefixes.GuestDraftPosition)
+          boardResult = draft.SetCustomPositions(positions, _ =>
+            _publicIdGenerator.GeneratePublicId(PublicIdPrefixes.GuestDraftPosition)
           );
         }
 

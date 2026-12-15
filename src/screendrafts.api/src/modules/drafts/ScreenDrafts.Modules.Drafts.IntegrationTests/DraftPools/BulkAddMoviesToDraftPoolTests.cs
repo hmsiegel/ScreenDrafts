@@ -17,14 +17,12 @@ public sealed class BulkAddMoviesToDraftPoolTests(DraftsIntegrationTestWebAppFac
     var tmdbId1 = Faker.Random.Int(1, 500_000);
     var tmdbId2 = Faker.Random.Int(500_001, 1_000_000);
 
-    using var csvStream = BuildCsvStream(
-      ("Movie One", tmdbId1),
-      ("Movie Two", tmdbId2));
+    using var csvStream = BuildCsvStream(("Movie One", tmdbId1), ("Movie Two", tmdbId2));
 
     var command = new BulkAddMoviesToDraftPoolCommand
     {
       DraftId = draftPublicId,
-      CsvStream = csvStream
+      CsvStream = csvStream,
     };
 
     // Act
@@ -42,14 +40,12 @@ public sealed class BulkAddMoviesToDraftPoolTests(DraftsIntegrationTestWebAppFac
     var tmdbId1 = Faker.Random.Int(1, 500_000);
     var tmdbId2 = Faker.Random.Int(500_001, 1_000_000);
 
-    using var csvStream = BuildCsvStream(
-      ("Movie One", tmdbId1),
-      ("Movie Two", tmdbId2));
+    using var csvStream = BuildCsvStream(("Movie One", tmdbId1), ("Movie Two", tmdbId2));
 
     var command = new BulkAddMoviesToDraftPoolCommand
     {
       DraftId = draftPublicId,
-      CsvStream = csvStream
+      CsvStream = csvStream,
     };
 
     // Act
@@ -70,22 +66,20 @@ public sealed class BulkAddMoviesToDraftPoolTests(DraftsIntegrationTestWebAppFac
     var tmdbId1 = Faker.Random.Int(1, 500_000);
     var tmdbId2 = Faker.Random.Int(500_001, 1_000_000);
 
-    using var csvStream = BuildCsvStream(
-      ("Movie One", tmdbId1),
-      ("Movie Two", tmdbId2));
+    using var csvStream = BuildCsvStream(("Movie One", tmdbId1), ("Movie Two", tmdbId2));
 
     var command = new BulkAddMoviesToDraftPoolCommand
     {
       DraftId = draftPublicId,
-      CsvStream = csvStream
+      CsvStream = csvStream,
     };
 
     // Act
     await Sender.Send(command, TestContext.Current.CancellationToken);
 
     // Assert
-    var pool = await DbContext.DraftPools
-      .Include(p => p.TmdbIds)
+    var pool = await DbContext
+      .DraftPools.Include(p => p.TmdbIds)
       .FirstAsync(TestContext.Current.CancellationToken);
 
     pool.TmdbIds.Should().Contain(i => i.TmdbId == tmdbId1);
@@ -104,7 +98,7 @@ public sealed class BulkAddMoviesToDraftPoolTests(DraftsIntegrationTestWebAppFac
     var command = new BulkAddMoviesToDraftPoolCommand
     {
       DraftId = draftPublicId,
-      CsvStream = csvStream
+      CsvStream = csvStream,
     };
 
     // Act
@@ -128,21 +122,25 @@ public sealed class BulkAddMoviesToDraftPoolTests(DraftsIntegrationTestWebAppFac
     var newTmdbId = Faker.Random.Int(500_001, 1_000_000);
 
     // Add one entry first via single-add
-    await Sender.Send(new AddMovieToDraftPoolCommand
-    {
-      PublicId = draftPublicId,
-      TmdbId = existingTmdbId,
-      MediaType = MediaType.Movie
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddMovieToDraftPoolCommand
+      {
+        PublicId = draftPublicId,
+        TmdbId = existingTmdbId,
+        MediaType = MediaType.Movie,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     using var csvStream = BuildCsvStream(
       ("Existing Movie", existingTmdbId),
-      ("New Movie", newTmdbId));
+      ("New Movie", newTmdbId)
+    );
 
     var command = new BulkAddMoviesToDraftPoolCommand
     {
       DraftId = draftPublicId,
-      CsvStream = csvStream
+      CsvStream = csvStream,
     };
 
     // Act
@@ -164,13 +162,14 @@ public sealed class BulkAddMoviesToDraftPoolTests(DraftsIntegrationTestWebAppFac
     var draftPublicId = await CreateDraftWithPoolAsync();
     var validTmdbId = Faker.Random.Int(1, 1_000_000);
 
-    var csvContent = $"{validTmdbId.ToString(System.Globalization.CultureInfo.InvariantCulture)},Good Movie\n,Bad Movie\n";
+    var csvContent =
+      $"{validTmdbId.ToString(System.Globalization.CultureInfo.InvariantCulture)},Good Movie\n,Bad Movie\n";
     using var csvStream = new MemoryStream(Encoding.UTF8.GetBytes(csvContent));
 
     var command = new BulkAddMoviesToDraftPoolCommand
     {
       DraftId = draftPublicId,
-      CsvStream = csvStream
+      CsvStream = csvStream,
     };
 
     // Act
@@ -195,7 +194,7 @@ public sealed class BulkAddMoviesToDraftPoolTests(DraftsIntegrationTestWebAppFac
     var command = new BulkAddMoviesToDraftPoolCommand
     {
       DraftId = "nonexistent-draft",
-      CsvStream = csvStream
+      CsvStream = csvStream,
     };
 
     // Act
@@ -220,7 +219,7 @@ public sealed class BulkAddMoviesToDraftPoolTests(DraftsIntegrationTestWebAppFac
     var command = new BulkAddMoviesToDraftPoolCommand
     {
       DraftId = draftPublicId,
-      CsvStream = csvStream
+      CsvStream = csvStream,
     };
 
     // Act
@@ -236,23 +235,29 @@ public sealed class BulkAddMoviesToDraftPoolTests(DraftsIntegrationTestWebAppFac
 
   private async Task<string> CreateDraftAsync()
   {
-    var seriesResult = await Sender.Send(new CreateSeriesCommand
-    {
-      Name = Faker.Company.CompanyName() + Faker.Random.AlphaNumeric(6),
-      Kind = SeriesKind.Regular.Value,
-      CanonicalPolicy = CanonicalPolicy.Always.Value,
-      ContinuityScope = ContinuityScope.None.Value,
-      ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
-      AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.Standard.Value
-    }, TestContext.Current.CancellationToken);
+    var seriesResult = await Sender.Send(
+      new CreateSeriesCommand
+      {
+        Name = Faker.Company.CompanyName() + Faker.Random.AlphaNumeric(6),
+        Kind = SeriesKind.Regular.Value,
+        CanonicalPolicy = CanonicalPolicy.Always.Value,
+        ContinuityScope = ContinuityScope.None.Value,
+        ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
+        AllowedDraftTypes = (int)DraftTypeMask.All,
+        DefaultDraftType = DraftType.Standard.Value,
+      },
+      TestContext.Current.CancellationToken
+    );
 
-    var draftResult = await Sender.Send(new CreateDraftCommand
-    {
-      Title = Faker.Company.CompanyName(),
-      DraftType = DraftType.Standard.Value,
-      SeriesId = seriesResult.Value
-    }, TestContext.Current.CancellationToken);
+    var draftResult = await Sender.Send(
+      new CreateDraftCommand
+      {
+        Title = Faker.Company.CompanyName(),
+        DraftType = DraftType.Standard.Value,
+        SeriesId = seriesResult.Value,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     return draftResult.Value;
   }
@@ -260,7 +265,10 @@ public sealed class BulkAddMoviesToDraftPoolTests(DraftsIntegrationTestWebAppFac
   private async Task<string> CreateDraftWithPoolAsync()
   {
     var draftPublicId = await CreateDraftAsync();
-    await Sender.Send(new CreateDraftPoolCommand { PublicId = draftPublicId }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new CreateDraftPoolCommand { PublicId = draftPublicId },
+      TestContext.Current.CancellationToken
+    );
     return draftPublicId;
   }
 

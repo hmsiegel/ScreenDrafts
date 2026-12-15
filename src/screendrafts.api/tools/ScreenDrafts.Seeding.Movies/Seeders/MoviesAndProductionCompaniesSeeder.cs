@@ -4,8 +4,8 @@ internal sealed class MoviesAndProductionCompaniesSeeder(
   MoviesDbContext dbContext,
   ILogger<MoviesAndProductionCompaniesSeeder> logger,
   ICsvFileService csvFileService,
-  SqlInsertHelper sqlInsertHelper)
-  : MovieBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
+  SqlInsertHelper sqlInsertHelper
+) : MovieBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
 {
   public int Order => 11;
 
@@ -26,18 +26,16 @@ internal sealed class MoviesAndProductionCompaniesSeeder(
     var csvMovieProductionCompanies = await ReadRawLinesAsync(
       new SeedFile(FileNames.MovieProductionCompaniesSeeder, SeedFileType.RawLines),
       TableName,
-      cancellationToken);
+      cancellationToken
+    );
 
     await InsertFromLinesAsync(
       csvMovieProductionCompanies,
       DBTableName,
       [ColumnNames.MovieId, ColumnNames.ProductionCompanyId],
-      values =>
-      [
-        Guid.Parse(values[0].Trim()),
-        Guid.Parse(values[1].Trim()),
-      ],
+      values => [Guid.Parse(values[0].Trim()), Guid.Parse(values[1].Trim())],
       _sqlInsertHelper,
-      cancellationToken);
+      cancellationToken
+    );
   }
 }

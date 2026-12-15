@@ -4,5 +4,4 @@
     <ProjectReference Include="..\ScreenDrafts.Modules.Audit.Features\ScreenDrafts.Modules.Audit.Features.csproj" />
     <ProjectReference Include="..\ScreenDrafts.Modules.Audit.Infrastructure\ScreenDrafts.Modules.Audit.Infrastructure.csproj" />
   </ItemGroup>
-
 </Project>

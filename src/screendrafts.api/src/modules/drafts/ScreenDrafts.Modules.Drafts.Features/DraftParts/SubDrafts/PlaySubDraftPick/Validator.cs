@@ -22,13 +22,9 @@ internal sealed class Validator : AbstractValidator<PlaySubDraftPickCommand>
       .Must(id => PublicIdGuards.IsValidWithPrefix(id, PublicIdPrefixes.Media))
       .WithMessage("Movie public ID must be a valid public ID with the correct prefix.");
 
-    RuleFor(x => x.Position)
-      .GreaterThan(0)
-      .WithMessage("Position must be greater than 0.");
+    RuleFor(x => x.Position).GreaterThan(0).WithMessage("Position must be greater than 0.");
 
-    RuleFor(x => x.PlayOrder)
-      .GreaterThan(0)
-      .WithMessage("Play order must be greater than 0.");
+    RuleFor(x => x.PlayOrder).GreaterThan(0).WithMessage("Play order must be greater than 0.");
 
     RuleFor(x => x.ParticipantPublicId)
       .NotEmpty()

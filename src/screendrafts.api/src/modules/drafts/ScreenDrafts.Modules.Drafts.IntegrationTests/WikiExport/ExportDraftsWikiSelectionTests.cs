@@ -25,8 +25,7 @@ public sealed class ExportDraftsWikiSelectionTests(DraftsIntegrationTestWebAppFa
 
     var page = await ExportDraftPageAsync(draft);
 
-    page
-      .Should()
+    page.Should()
       .EndWith(
         "==References==\n"
           + "<references />\n"

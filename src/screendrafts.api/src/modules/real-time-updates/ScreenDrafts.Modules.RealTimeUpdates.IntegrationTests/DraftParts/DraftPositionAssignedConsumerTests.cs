@@ -7,29 +7,48 @@ public sealed class DraftPositionAssignedConsumerTests
   {
     // Arrange
     var draftPartId = Guid.NewGuid();
-    var integrationEvent = new DraftPositionAssignedIntegrationEvent(Guid.NewGuid(), DateTime.UtcNow, draftPartId, Guid.NewGuid(), Guid.NewGuid(), 1);
+    var integrationEvent = new DraftPositionAssignedIntegrationEvent(
+      Guid.NewGuid(),
+      DateTime.UtcNow,
+      draftPartId,
+      Guid.NewGuid(),
+      Guid.NewGuid(),
+      1
+    );
     var hubContext = new TestHubContext();
     var consumer = new DraftPositionAssignedIntegrationEventConsumer(
       NullLogger<DraftPositionAssignedIntegrationEventConsumer>.Instance,
-      hubContext);
+      hubContext
+    );
 
     // Act
     await consumer.Handle(integrationEvent, CancellationToken.None);
 
     // Assert
-    hubContext.SentMessages.Should().ContainSingle()
-      .Which.GroupName.Should().Be(DraftHub.GroupName(draftPartId.ToString()));
+    hubContext
+      .SentMessages.Should()
+      .ContainSingle()
+      .Which.GroupName.Should()
+      .Be(DraftHub.GroupName(draftPartId.ToString()));
   }
 
   [Fact]
   public async Task Handle_ShouldSendDraftPositionAssignedMethodAsync()
   {
     // Arrange
-    var integrationEvent = new DraftPositionAssignedIntegrationEvent(Guid.NewGuid(), DateTime.UtcNow, Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), 1);
+    var integrationEvent = new DraftPositionAssignedIntegrationEvent(
+      Guid.NewGuid(),
+      DateTime.UtcNow,
+      Guid.NewGuid(),
+      Guid.NewGuid(),
+      Guid.NewGuid(),
+      1
+    );
     var hubContext = new TestHubContext();
     var consumer = new DraftPositionAssignedIntegrationEventConsumer(
       NullLogger<DraftPositionAssignedIntegrationEventConsumer>.Instance,
-      hubContext);
+      hubContext
+    );
 
     // Act
     await consumer.Handle(integrationEvent, CancellationToken.None);
@@ -46,11 +65,19 @@ public sealed class DraftPositionAssignedConsumerTests
     var draftPositionId = Guid.NewGuid();
     var participantId = Guid.NewGuid();
     const int participantKind = 1;
-    var integrationEvent = new DraftPositionAssignedIntegrationEvent(Guid.NewGuid(), DateTime.UtcNow, draftPartId, draftPositionId, participantId, participantKind);
+    var integrationEvent = new DraftPositionAssignedIntegrationEvent(
+      Guid.NewGuid(),
+      DateTime.UtcNow,
+      draftPartId,
+      draftPositionId,
+      participantId,
+      participantKind
+    );
     var hubContext = new TestHubContext();
     var consumer = new DraftPositionAssignedIntegrationEventConsumer(
       NullLogger<DraftPositionAssignedIntegrationEventConsumer>.Instance,
-      hubContext);
+      hubContext
+    );
 
     // Act
     await consumer.Handle(integrationEvent, CancellationToken.None);

@@ -2,15 +2,16 @@
 
 internal sealed partial class UserRoleAddedIntegrationEventConsumer(
   IDbConnectionFactory dbConnectionFactory,
-  ILogger<UserRoleAddedIntegrationEventConsumer> logger)
-  : IntegrationEventHandler<UserRoleAddedIntegrationEvent>
+  ILogger<UserRoleAddedIntegrationEventConsumer> logger
+) : IntegrationEventHandler<UserRoleAddedIntegrationEvent>
 {
   private readonly IDbConnectionFactory _dbConnectionFactory = dbConnectionFactory;
   private readonly ILogger<UserRoleAddedIntegrationEventConsumer> _logger = logger;
 
   public override async Task Handle(
     UserRoleAddedIntegrationEvent integrationEvent,
-    CancellationToken cancellationToken = default)
+    CancellationToken cancellationToken = default
+  )
   {
     ArgumentNullException.ThrowIfNull(integrationEvent);
 
@@ -21,7 +22,9 @@ internal sealed partial class UserRoleAddedIntegrationEventConsumer(
 
     try
     {
-      await using var connection = await _dbConnectionFactory.OpenConnectionAsync(cancellationToken);
+      await using var connection = await _dbConnectionFactory.OpenConnectionAsync(
+        cancellationToken
+      );
 
       const string sql = """
         INSERT INTO users.user_permissions (user_id, permission_code)
@@ -29,12 +32,11 @@ internal sealed partial class UserRoleAddedIntegrationEventConsumer(
         ON CONFLICT (user_id, permission_code) DO NOTHING
         """;
 
-      var rows = integrationEvent.PermissionCodesToAdd
-        .Select(code => new
-        {
-          integrationEvent.UserId,
-          PermissionCodeToAdd = code
-        });
+      var rows = integrationEvent.PermissionCodesToAdd.Select(code => new
+      {
+        integrationEvent.UserId,
+        PermissionCodeToAdd = code,
+      });
 
       await connection.ExecuteAsync(sql, rows);
     }
@@ -48,6 +50,11 @@ internal sealed partial class UserRoleAddedIntegrationEventConsumer(
   [LoggerMessage(
     EventId = 1,
     Level = LogLevel.Error,
-    Message = "Failed to update user_permissions for user {UserId} after role {RoleName} was added.")]
-  private static partial void LogFailedToUpdateUserPermissions(ILogger logger, Guid userId, string roleName);
+    Message = "Failed to update user_permissions for user {UserId} after role {RoleName} was added."
+  )]
+  private static partial void LogFailedToUpdateUserPermissions(
+    ILogger logger,
+    Guid userId,
+    string roleName
+  );
 }

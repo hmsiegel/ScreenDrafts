@@ -1,5 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
   <ItemGroup>
     <PackageReference Include="CsvHelper" />
     <PackageReference Include="Dapper" />
@@ -18,5 +17,4 @@
     <ProjectReference Include="..\ScreenDrafts.Common.Abstractions\ScreenDrafts.Common.Abstractions.csproj" />
     <ProjectReference Include="..\ScreenDrafts.Common.Domain\ScreenDrafts.Common.Domain.csproj" />
   </ItemGroup>
-
 </Project>

@@ -1,4 +1,3 @@
-
 namespace ScreenDrafts.Modules.Drafts.Features.People.LinkUser;
 
 internal sealed record LinkUserPersonRequest
@@ -7,4 +6,3 @@ internal sealed record LinkUserPersonRequest
   public string PublicId { get; init; } = default!;
   public Guid UserId { get; init; }
 }
-

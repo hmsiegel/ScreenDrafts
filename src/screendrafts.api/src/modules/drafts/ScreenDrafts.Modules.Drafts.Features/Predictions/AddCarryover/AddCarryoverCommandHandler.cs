@@ -2,19 +2,18 @@
 
 internal sealed class AddCarryoverCommandHandler(
   IPredictionSeasonRepository seasonRepository,
-  IPredictionContestantRepository contestantRepository)
-  : ICommandHandler<AddCarryoverCommand>
+  IPredictionContestantRepository contestantRepository
+) : ICommandHandler<AddCarryoverCommand>
 {
   private readonly IPredictionSeasonRepository _seasonRepository = seasonRepository;
   private readonly IPredictionContestantRepository _contestantRepository = contestantRepository;
 
-  public async Task<Result> Handle(
-    AddCarryoverCommand request,
-    CancellationToken cancellationToken)
+  public async Task<Result> Handle(AddCarryoverCommand request, CancellationToken cancellationToken)
   {
     var season = await _seasonRepository.GetByPublicIdAsync(
       request.SeasonPublicId,
-      cancellationToken);
+      cancellationToken
+    );
 
     if (season is null)
     {
@@ -23,7 +22,8 @@ internal sealed class AddCarryoverCommandHandler(
 
     var contestant = await _contestantRepository.GetByPublicIdAsync(
       request.ContestantPublicId,
-      cancellationToken);
+      cancellationToken
+    );
 
     if (contestant is null)
     {
@@ -37,7 +37,8 @@ internal sealed class AddCarryoverCommandHandler(
       contestant: contestant,
       points: request.Points,
       carryoverKind: kind,
-      reason: request.Reason);
+      reason: request.Reason
+    );
 
     season.AddCarryover(carryover);
 

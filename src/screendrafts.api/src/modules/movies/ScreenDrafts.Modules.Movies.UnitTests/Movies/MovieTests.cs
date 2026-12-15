@@ -49,7 +49,8 @@ public sealed class MovieTests : BaseTest
       tmdbId,
       igdbId,
       externalId,
-      mediaType);
+      mediaType
+    );
 
     // Assert
     result.IsFailure.Should().BeTrue();
@@ -74,19 +75,22 @@ public sealed class MovieTests : BaseTest
     var mediaType = MediaType.Movie;
 
     // Act
-    var exception = Assert.Throws<ArgumentException>(() => Media.Create(
-      publicId: publicId,
-      title: title,
-      year: year,
-      plot: plot,
-      image: image,
-      releaseDate: releaseDate,
-      youtubeTrailerUrl: youtubeTrailerUrl,
-      imdbId: imdbId,
-      tmdbId: tmdbId,
-      igdbId: igdbId,
-      externalId: externalId,
-      mediaType: mediaType));
+    var exception = Assert.Throws<ArgumentException>(() =>
+      Media.Create(
+        publicId: publicId,
+        title: title,
+        year: year,
+        plot: plot,
+        image: image,
+        releaseDate: releaseDate,
+        youtubeTrailerUrl: youtubeTrailerUrl,
+        imdbId: imdbId,
+        tmdbId: tmdbId,
+        igdbId: igdbId,
+        externalId: externalId,
+        mediaType: mediaType
+      )
+    );
 
     // Assert
     Assert.Equal(ExceptionMessage("year"), exception.Message);
@@ -122,7 +126,8 @@ public sealed class MovieTests : BaseTest
       tmdbId: tmdbId,
       igdbId: igdbId,
       externalId: externalId,
-      mediaType: mediaType);
+      mediaType: mediaType
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -234,7 +239,6 @@ public sealed class MovieTests : BaseTest
     var externalId = Faker.Random.AlphaNumeric(15);
     var mediaType = MediaType.Movie;
 
-
     // Act
     var movie = Media.Create(
       publicId,
@@ -248,7 +252,8 @@ public sealed class MovieTests : BaseTest
       tmdbId,
       igdbId,
       externalId,
-      mediaType);
+      mediaType
+    );
 
     var domainEvent = AssertDomainEventWasPublished<MediaCreatedDomainEvent>(movie.Value);
 
@@ -273,7 +278,8 @@ public sealed class MovieTests : BaseTest
       tmdbId: Faker.Random.Int(1, 10000),
       igdbId: null,
       externalId: null,
-      mediaType: MediaType.Movie);
+      mediaType: MediaType.Movie
+    );
 
     // Assert
     result.IsFailure.Should().BeTrue();
@@ -296,7 +302,8 @@ public sealed class MovieTests : BaseTest
       tmdbId: null,
       igdbId: null,
       externalId: null,
-      mediaType: MediaType.Movie);
+      mediaType: MediaType.Movie
+    );
 
     // Assert
     result.IsFailure.Should().BeTrue();
@@ -319,7 +326,8 @@ public sealed class MovieTests : BaseTest
       tmdbId: null,
       igdbId: null,
       externalId: null,
-      mediaType: MediaType.VideoGame);
+      mediaType: MediaType.VideoGame
+    );
 
     // Assert
     result.IsFailure.Should().BeTrue();
@@ -342,7 +350,8 @@ public sealed class MovieTests : BaseTest
       tmdbId: null,
       igdbId: Faker.Random.Int(1, 10000),
       externalId: null,
-      mediaType: MediaType.VideoGame);
+      mediaType: MediaType.VideoGame
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -366,7 +375,8 @@ public sealed class MovieTests : BaseTest
       tmdbId: Faker.Random.Int(1, 10000),
       igdbId: null,
       externalId: null,
-      mediaType: MediaType.ShortFilm);
+      mediaType: MediaType.ShortFilm
+    );
 
     // Assert
     result.IsFailure.Should().BeTrue();
@@ -389,7 +399,8 @@ public sealed class MovieTests : BaseTest
       tmdbId: Faker.Random.Int(1, 10000),
       igdbId: null,
       externalId: Faker.Random.AlphaNumeric(15),
-      mediaType: MediaType.ShortFilm);
+      mediaType: MediaType.ShortFilm
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -412,7 +423,8 @@ public sealed class MovieTests : BaseTest
       tmdbId: null,
       igdbId: null,
       externalId: null,
-      mediaType: MediaType.MusicVideo);
+      mediaType: MediaType.MusicVideo
+    );
 
     // Assert
     result.IsFailure.Should().BeTrue();
@@ -436,7 +448,8 @@ public sealed class MovieTests : BaseTest
       tmdbId: null,
       igdbId: null,
       externalId: null,
-      mediaType: MediaType.MusicVideo);
+      mediaType: MediaType.MusicVideo
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -458,7 +471,8 @@ public sealed class MovieTests : BaseTest
       tmdbId: null,
       igdbId: null,
       externalId: Faker.Random.AlphaNumeric(15),
-      mediaType: MediaType.MusicVideo);
+      mediaType: MediaType.MusicVideo
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -480,7 +494,8 @@ public sealed class MovieTests : BaseTest
       tmdbId: Faker.Random.Int(1, 10000),
       igdbId: null,
       externalId: null,
-      mediaType: MediaType.TvEpisode);
+      mediaType: MediaType.TvEpisode
+    );
 
     // Assert
     result.IsFailure.Should().BeTrue();
@@ -507,7 +522,8 @@ public sealed class MovieTests : BaseTest
       tvSeriesTmdbId: Faker.Random.Int(1, 10000),
       seasonNumber: 1,
       episodeNumber: 3,
-      tvSeriesTitle: Faker.Company.CompanyName());
+      tvSeriesTitle: Faker.Company.CompanyName()
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -516,5 +532,6 @@ public sealed class MovieTests : BaseTest
     result.Value.EpisodeNumber.Should().Be(3);
   }
 
-  private static string ExceptionMessage(string parameter) => $"Required input {parameter} was empty. (Parameter '{parameter}')";
+  private static string ExceptionMessage(string parameter) =>
+    $"Required input {parameter} was empty. (Parameter '{parameter}')";
 }

@@ -8,12 +8,12 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<SetCommunityLimitsRequest>
     Description(x =>
     {
       x.WithTags(DraftsOpenApi.Tags.DraftParts)
-      .WithName(DraftsOpenApi.Names.DraftParts_SetCommunityLimits)
-      .Produces(StatusCodes.Status204NoContent)
-      .Produces(StatusCodes.Status400BadRequest)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden)
-      .Produces(StatusCodes.Status404NotFound);
+        .WithName(DraftsOpenApi.Names.DraftParts_SetCommunityLimits)
+        .Produces(StatusCodes.Status204NoContent)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden)
+        .Produces(StatusCodes.Status404NotFound);
     });
     Policies(DraftsAuth.Permissions.DraftPartUpdate);
   }
@@ -24,10 +24,10 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<SetCommunityLimitsRequest>
     {
       DraftPartId = req.DraftPartId,
       MaxCommunityPicks = req.MaxCommunityPicks,
-      MaxCommunityVetoes = req.MaxCommunityVetoes
+      MaxCommunityVetoes = req.MaxCommunityVetoes,
     };
 
-    var result = await  Sender.Send(command, ct);
+    var result = await Sender.Send(command, ct);
 
     await this.SendNoContentAsync(result, ct);
   }

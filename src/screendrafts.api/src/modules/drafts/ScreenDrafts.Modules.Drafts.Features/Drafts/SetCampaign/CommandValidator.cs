@@ -4,10 +4,7 @@ internal sealed class CommandValidator : AbstractValidator<SetCampaignDraftComma
 {
   public CommandValidator()
   {
-    RuleFor(x => x.DraftId)
-      .NotEmpty().WithMessage("Draft ID must be provided.");
-    RuleFor(x => x.CampaignId)
-      .NotEmpty().WithMessage("Campaign ID must be provided.");
+    RuleFor(x => x.DraftId).NotEmpty().WithMessage("Draft ID must be provided.");
+    RuleFor(x => x.CampaignId).NotEmpty().WithMessage("Campaign ID must be provided.");
   }
 }
-

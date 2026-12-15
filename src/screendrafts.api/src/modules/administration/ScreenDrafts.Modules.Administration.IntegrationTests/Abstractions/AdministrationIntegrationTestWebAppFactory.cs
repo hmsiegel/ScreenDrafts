@@ -1,12 +1,17 @@
 ﻿namespace ScreenDrafts.Modules.Administration.IntegrationTests.Abstractions;
 
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Globalization", "CA1303:Do not pass literals as localized parameters", Justification = "<Pending>")]
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+  "Globalization",
+  "CA1303:Do not pass literals as localized parameters",
+  Justification = "<Pending>"
+)]
 public sealed class AdministrationIntegrationTestWebAppFactory : IntegrationTestWebAppFactory
 {
   private KeycloakContainer? _keycloakContainer;
   private bool _keycloakInitialized;
 
-  public AdministrationIntegrationTestWebAppFactory() : base()
+  public AdministrationIntegrationTestWebAppFactory()
+    : base()
   {
     EnsureKeyCloakInitialized();
   }
@@ -21,15 +26,18 @@ public sealed class AdministrationIntegrationTestWebAppFactory : IntegrationTest
     var realmFilePath = Path.Combine(AppContext.BaseDirectory, "screendrafts-realm-export.json");
     var realmFileExists = File.Exists(realmFilePath);
 
-    var builder = new KeycloakBuilder("quay.io/keycloak/keycloak:26.1.0")
-      .WithPortBinding(9000, true);
+    var builder = new KeycloakBuilder("quay.io/keycloak/keycloak:26.1.0").WithPortBinding(
+      9000,
+      true
+    );
 
     if (realmFileExists)
     {
       builder = builder
         .WithResourceMapping(
           new FileInfo(realmFilePath),
-          new FileInfo("/opt/keycloak/data/import/realm.json"))
+          new FileInfo("/opt/keycloak/data/import/realm.json")
+        )
         .WithCommand("--import-realm");
     }
 
@@ -85,9 +93,13 @@ public sealed class AdministrationIntegrationTestWebAppFactory : IntegrationTest
       "ScreenDrafts.Modules.Users.Infrastructure.Database.UsersDbContext",
     };
 
-    return [.. AppDomain.CurrentDomain.GetAssemblies()
-      .SelectMany(a => a.GetTypes())
-      .Where(t => needed.Contains(t.FullName, StringComparer.Ordinal))];
+    return
+    [
+      .. AppDomain
+        .CurrentDomain.GetAssemblies()
+        .SelectMany(a => a.GetTypes())
+        .Where(t => needed.Contains(t.FullName, StringComparer.Ordinal)),
+    ];
   }
 
   protected override async Task StopContainersAsync()
@@ -152,7 +164,8 @@ public sealed class AdministrationIntegrationTestWebAppFactory : IntegrationTest
 
       CREATE INDEX IF NOT EXISTS ix_user_roles_user_id
           ON administration.user_roles (user_id);
-      """);
+      """
+    );
   }
 
   protected override void Dispose(bool disposing)

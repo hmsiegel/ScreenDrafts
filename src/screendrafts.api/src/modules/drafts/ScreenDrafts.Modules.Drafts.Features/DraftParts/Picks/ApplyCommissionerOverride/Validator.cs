@@ -10,10 +10,6 @@ internal sealed class Validator : AbstractValidator<ApplyCommissionerOverrideCom
       .Must(id => PublicIdGuards.IsValidWithPrefix(id, PublicIdPrefixes.DraftPart))
       .WithMessage("Invalid DraftPartId.");
 
-    RuleFor(x => x.PlayOrder)
-      .GreaterThan(0)
-      .WithMessage("PlayOrder must be greater than 0.");
+    RuleFor(x => x.PlayOrder).GreaterThan(0).WithMessage("PlayOrder must be greater than 0.");
   }
 }
-
-

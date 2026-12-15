@@ -1,14 +1,12 @@
 ﻿global using System.ComponentModel.DataAnnotations.Schema;
 global using System.Globalization;
 global using System.Reflection;
-
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.Extensions.Configuration;
 global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.Extensions.DependencyInjection.Extensions;
 global using Microsoft.Extensions.Hosting;
 global using Microsoft.Extensions.Logging;
-
 global using ScreenDrafts.Common.Abstractions.Exceptions;
 global using ScreenDrafts.Common.Application.CsvFiles;
 global using ScreenDrafts.Common.Application.Logging;
@@ -29,5 +27,4 @@ global using ScreenDrafts.Modules.Users.Domain.Users.ValueObjects;
 global using ScreenDrafts.Modules.Users.Infrastructure.Database;
 global using ScreenDrafts.Seeding.Users.Common;
 global using ScreenDrafts.Seeding.Users.Seeders;
-
 global using Serilog;

@@ -2,8 +2,7 @@
 
 namespace ScreenDrafts.Modules.Reporting.Domain.Movies;
 
-public sealed class MovieHonorific(string name, int value)
-  : SmartEnum<MovieHonorific>(name, value)
+public sealed class MovieHonorific(string name, int value) : SmartEnum<MovieHonorific>(name, value)
 {
   public static readonly MovieHonorific None = new(nameof(None), 0);
 
@@ -26,13 +25,14 @@ public sealed class MovieHonorific(string name, int value)
   /// 5+ canoonical appearances
   /// </summary>
   public static readonly MovieHonorific HighFive = new(nameof(HighFive), 4);
-  public static MovieHonorific FromAppearanceCount(int count)
-    => count switch
+
+  public static MovieHonorific FromAppearanceCount(int count) =>
+    count switch
     {
       >= 5 => HighFive,
       4 => GrandSlam,
       3 => HatTrick,
       2 => MarqueeOfFame,
-      _ => None
+      _ => None,
     };
 }

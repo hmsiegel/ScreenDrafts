@@ -7,12 +7,12 @@ internal sealed class ListCategoriesQueryHandler(IDbConnectionFactory dbConnecti
 
   public async Task<Result<CategoryCollectionResponse>> Handle(
     ListCategoriesQuery ListCategoriesRequest,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken
+  )
   {
     await using var connection = await _dbConnectionFactory.OpenConnectionAsync(cancellationToken);
 
-    const string sql =
-      $"""
+    const string sql = $"""
         SELECT
           c.public_id AS {nameof(CategoryResponse.PublicId)},
           c.name AS {nameof(CategoryResponse.Name)},
@@ -26,19 +26,18 @@ internal sealed class ListCategoriesQueryHandler(IDbConnectionFactory dbConnecti
           c.name ASC
       """;
 
-    var categories = (await connection.QueryAsync<CategoryResponse>(
-      new CommandDefinition(
-        sql,
-        new { ListCategoriesRequest.IncludeDeleted },
-        cancellationToken: cancellationToken)
-    )).ToList();
+    var categories = (
+      await connection.QueryAsync<CategoryResponse>(
+        new CommandDefinition(
+          sql,
+          new { ListCategoriesRequest.IncludeDeleted },
+          cancellationToken: cancellationToken
+        )
+      )
+    ).ToList();
 
     var response = new CategoryCollectionResponse(categories);
 
     return Result.Success(response);
   }
 }
-
-
-
-

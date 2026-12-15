@@ -29,7 +29,9 @@ internal static class MediaCreditRoles
   /// </summary>
   internal static bool TryResolve(string? role, out IReadOnlyList<CreditSource> sources)
   {
-    if (string.IsNullOrWhiteSpace(role) || role.Trim().Equals(Any, StringComparison.OrdinalIgnoreCase))
+    if (
+      string.IsNullOrWhiteSpace(role) || role.Trim().Equals(Any, StringComparison.OrdinalIgnoreCase)
+    )
     {
       sources = [.. Sources.Values];
       return true;

@@ -9,8 +9,8 @@ public sealed class DrafterHonorificEarnedIntegrationEvent(
   string draftPartPublicId,
   int previousHonorificValue,
   int newHonorificValue,
-  int appearanceCount)
-  : IntegrationEvent(id, occurredOnUtc)
+  int appearanceCount
+) : IntegrationEvent(id, occurredOnUtc)
 {
   public Guid DrafterIdValue { get; set; } = drafterIdValue;
   public string DraftPartPublicId { get; set; } = draftPartPublicId;

@@ -6,6 +6,6 @@ namespace ScreenDrafts.Modules.Drafts.IntegrationTests.Doubles;
 /// </summary>
 internal sealed class FakeZoomSessionTokenService : IZoomSessionTokenService
 {
-  public string GenerateToken(string userIdentity, string sessionName, ZoomSessionRole role)
-    => $"fake-{role.ToString().ToLowerInvariant()}-token-{userIdentity}";
+  public string GenerateToken(string userIdentity, string sessionName, ZoomSessionRole role) =>
+    $"fake-{role.ToString().ToLowerInvariant()}-token-{userIdentity}";
 }

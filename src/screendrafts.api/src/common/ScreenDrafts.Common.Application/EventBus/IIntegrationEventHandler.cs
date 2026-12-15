@@ -1,7 +1,7 @@
 ﻿namespace ScreenDrafts.Common.Application.EventBus;
 
 public interface IIntegrationEventHandler<in TIntegrationEvent> : IIntegrationEventHandler
-      where TIntegrationEvent : IIntegrationEvent
+  where TIntegrationEvent : IIntegrationEvent
 {
   Task Handle(TIntegrationEvent integrationEvent, CancellationToken cancellationToken = default);
 }

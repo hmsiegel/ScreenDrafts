@@ -4,25 +4,30 @@ internal sealed class PlaySubDraftPickCommandHandler(
   IDraftPartRepository draftPartRepository,
   IMovieRepository movieRepository,
   ParticipantResolver participantResolver,
-  ISeriesPolicyProvider seriesPolicyProvider)
-  : ICommandHandler<PlaySubDraftPickCommand, PickId>
+  ISeriesPolicyProvider seriesPolicyProvider
+) : ICommandHandler<PlaySubDraftPickCommand, PickId>
 {
   private readonly IDraftPartRepository _draftPartRepository = draftPartRepository;
   private readonly IMovieRepository _movieRepository = movieRepository;
   private readonly ParticipantResolver _participantResolver = participantResolver;
   private readonly ISeriesPolicyProvider _seriesPolicyProvider = seriesPolicyProvider;
 
-  public async Task<Result<PickId>> Handle(PlaySubDraftPickCommand request, CancellationToken cancellationToken)
+  public async Task<Result<PickId>> Handle(
+    PlaySubDraftPickCommand request,
+    CancellationToken cancellationToken
+  )
   {
-    var draftPart = await _draftPartRepository.GetByPublicIdWithSubDraftsAsync(request.DraftPartPublicId, cancellationToken);
+    var draftPart = await _draftPartRepository.GetByPublicIdWithSubDraftsAsync(
+      request.DraftPartPublicId,
+      cancellationToken
+    );
 
     if (draftPart is null)
     {
       return Result.Failure<PickId>(DraftPartErrors.NotFound(request.DraftPartPublicId));
     }
 
-    var subDraft = draftPart.SubDrafts
-     .FirstOrDefault(s => s.PublicId == request.SubDraftPublicId);
+    var subDraft = draftPart.SubDrafts.FirstOrDefault(s => s.PublicId == request.SubDraftPublicId);
 
     if (subDraft is null)
     {
@@ -51,7 +56,8 @@ internal sealed class PlaySubDraftPickCommandHandler(
     var participantResult = await _participantResolver.ResolveAsync(
       participantPublicId: request.ParticipantPublicId,
       participantKind: request.ParticipantKind,
-      ct: cancellationToken);
+      ct: cancellationToken
+    );
 
     if (participantResult.IsFailure)
     {
@@ -74,7 +80,8 @@ internal sealed class PlaySubDraftPickCommandHandler(
       participantId: participant,
       canonicalPolicyValue: CanonicalPolicy.FromValue(series.CanonicalPolicy.Value),
       subDraftId: subDraft.Id,
-      actedByPublicId: request.ActedByPublicId);
+      actedByPublicId: request.ActedByPublicId
+    );
 
     if (pickResult.IsFailure)
     {

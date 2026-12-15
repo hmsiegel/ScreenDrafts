@@ -3,21 +3,23 @@
 internal sealed class RevertMovieHonorificCommandHandler(
   IDbConnectionFactory connectionFactory,
   IEventBus eventBus,
-  IDateTimeProvider dateTimeProvider)
-  : ICommandHandler<RevertMovieHonorificCommand>
+  IDateTimeProvider dateTimeProvider
+) : ICommandHandler<RevertMovieHonorificCommand>
 {
   private readonly IDbConnectionFactory _connectionFactory = connectionFactory;
   private readonly IEventBus _eventBus = eventBus;
   private readonly IDateTimeProvider _dateTimeProvider = dateTimeProvider;
 
-  public async Task<Result> Handle(RevertMovieHonorificCommand request, CancellationToken cancellationToken)
+  public async Task<Result> Handle(
+    RevertMovieHonorificCommand request,
+    CancellationToken cancellationToken
+  )
   {
     await using var connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);
 
     var currentTime = _dateTimeProvider.UtcNow;
 
-    const string deletePick =
-      """
+    const string deletePick = """
       DELETE FROM reporting.movie_canonical_picks
       WHERE movie_public_id = @MoviePublicId
         AND draft_part_public_id = @DraftPartPublicId;
@@ -26,12 +28,10 @@ internal sealed class RevertMovieHonorificCommandHandler(
     var deleted = await connection.ExecuteAsync(
       new CommandDefinition(
         deletePick,
-        new
-        {
-          request.MoviePublicId,
-          request.DraftPartPublicId
-        },
-        cancellationToken: cancellationToken));
+        new { request.MoviePublicId, request.DraftPartPublicId },
+        cancellationToken: cancellationToken
+      )
+    );
 
     if (deleted == 0)
     {
@@ -52,7 +52,8 @@ internal sealed class RevertMovieHonorificCommandHandler(
       request.DraftPartPublicId,
       currentTime,
       _eventBus,
-      cancellationToken);
+      cancellationToken
+    );
 
     return Result.Success();
   }

@@ -1,6 +1,10 @@
 namespace ScreenDrafts.Modules.Reporting.Features.Drafts.QueryStats;
 
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "Instantiated by Dapper.")]
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+  "Performance",
+  "CA1812:Avoid uninstantiated internal classes",
+  Justification = "Instantiated by Dapper."
+)]
 internal sealed class QueryVetoRow
 {
   public Guid VetoId { get; set; }

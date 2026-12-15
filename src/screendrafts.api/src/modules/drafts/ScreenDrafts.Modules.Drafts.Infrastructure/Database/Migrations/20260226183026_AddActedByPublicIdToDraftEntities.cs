@@ -5,51 +5,49 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace ScreenDrafts.Modules.Drafts.Infrastructure.Database.Migrations
 {
+  /// <inheritdoc />
+  public partial class AddActedByPublicIdToDraftEntities : Migration
+  {
     /// <inheritdoc />
-    public partial class AddActedByPublicIdToDraftEntities : Migration
+    protected override void Up(MigrationBuilder migrationBuilder)
     {
-        /// <inheritdoc />
-        protected override void Up(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.AddColumn<string>(
-                name: "acted_by_public_id",
-                schema: "drafts",
-                table: "vetoes",
-                type: "text",
-                nullable: true);
+      migrationBuilder.AddColumn<string>(
+        name: "acted_by_public_id",
+        schema: "drafts",
+        table: "vetoes",
+        type: "text",
+        nullable: true
+      );
 
-            migrationBuilder.AddColumn<string>(
-                name: "acted_by_public_id",
-                schema: "drafts",
-                table: "veto_overrides",
-                type: "text",
-                nullable: true);
+      migrationBuilder.AddColumn<string>(
+        name: "acted_by_public_id",
+        schema: "drafts",
+        table: "veto_overrides",
+        type: "text",
+        nullable: true
+      );
 
-            migrationBuilder.AddColumn<string>(
-                name: "acted_by_public_id",
-                schema: "drafts",
-                table: "picks",
-                type: "text",
-                nullable: true);
-        }
-
-        /// <inheritdoc />
-        protected override void Down(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.DropColumn(
-                name: "acted_by_public_id",
-                schema: "drafts",
-                table: "vetoes");
-
-            migrationBuilder.DropColumn(
-                name: "acted_by_public_id",
-                schema: "drafts",
-                table: "veto_overrides");
-
-            migrationBuilder.DropColumn(
-                name: "acted_by_public_id",
-                schema: "drafts",
-                table: "picks");
-        }
+      migrationBuilder.AddColumn<string>(
+        name: "acted_by_public_id",
+        schema: "drafts",
+        table: "picks",
+        type: "text",
+        nullable: true
+      );
     }
+
+    /// <inheritdoc />
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
+      migrationBuilder.DropColumn(name: "acted_by_public_id", schema: "drafts", table: "vetoes");
+
+      migrationBuilder.DropColumn(
+        name: "acted_by_public_id",
+        schema: "drafts",
+        table: "veto_overrides"
+      );
+
+      migrationBuilder.DropColumn(name: "acted_by_public_id", schema: "drafts", table: "picks");
+    }
+  }
 }

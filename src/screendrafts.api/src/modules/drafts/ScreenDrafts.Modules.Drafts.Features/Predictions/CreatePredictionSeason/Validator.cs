@@ -4,12 +4,8 @@ internal sealed class Validator : AbstractValidator<CreatePredictionSeasonReques
 {
   public Validator()
   {
-    RuleFor(x => x.Number)
-      .GreaterThan(0)
-      .WithMessage("Season number must be greater than 0.");
+    RuleFor(x => x.Number).GreaterThan(0).WithMessage("Season number must be greater than 0.");
 
-    RuleFor(x => x.StartsOn)
-      .NotEmpty()
-      .WithMessage("Start date is required.");
+    RuleFor(x => x.StartsOn).NotEmpty().WithMessage("Start date is required.");
   }
 }

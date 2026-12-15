@@ -1,8 +1,6 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Domain.Predictions.Enums;
 
-public sealed class PredictionSourceKind(
-  string name,
-  int value)
+public sealed class PredictionSourceKind(string name, int value)
   : SmartEnum<PredictionSourceKind>(name, value)
 {
   public static readonly PredictionSourceKind UI = new("UI", 0);

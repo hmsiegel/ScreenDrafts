@@ -52,7 +52,9 @@ internal sealed partial class CloudflareAnalyticsClient : IEdgeAnalyticsClient, 
     var days = Enumerable.Range(0, dayCount).Select(i => first.AddDays(i)).ToList();
 
     using var gate = new SemaphoreSlim(MaxParallelRequests);
-    var results = await Task.WhenAll(days.Select(day => FetchDayAsync(day, gate, cancellationToken)));
+    var results = await Task.WhenAll(
+      days.Select(day => FetchDayAsync(day, gate, cancellationToken))
+    );
 
     var failed = results.FirstOrDefault(r => r.IsFailure);
     if (failed is not null)
@@ -103,7 +105,8 @@ internal sealed partial class CloudflareAnalyticsClient : IEdgeAnalyticsClient, 
       query,
       row =>
       {
-        var path = row.GetProperty("dimensions").GetProperty("clientRequestPath").GetString() ?? "/";
+        var path = row.GetProperty("dimensions").GetProperty("clientRequestPath").GetString()
+          ?? "/";
         return new EdgePathGroup(path, row.GetProperty("count").GetInt64());
       },
       cancellationToken
@@ -173,7 +176,10 @@ internal sealed partial class CloudflareAnalyticsClient : IEdgeAnalyticsClient, 
     try
     {
       using var request = new HttpRequestMessage(HttpMethod.Post, "client/v4/graphql");
-      request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _options.ApiToken.Trim());
+      request.Headers.Authorization = new AuthenticationHeaderValue(
+        "Bearer",
+        _options.ApiToken.Trim()
+      );
       request.Content = new StringContent(
         System.Text.Json.JsonSerializer.Serialize(new { query }),
         Encoding.UTF8,
@@ -221,7 +227,12 @@ internal sealed partial class CloudflareAnalyticsClient : IEdgeAnalyticsClient, 
     {
       return Fail<T>("timed out");
     }
-    catch (Exception ex) when (ex is System.Text.Json.JsonException or KeyNotFoundException or InvalidOperationException)
+    catch (Exception ex)
+      when (ex
+          is System.Text.Json.JsonException
+            or KeyNotFoundException
+            or InvalidOperationException
+      )
     {
       return Fail<T>($"unexpected response shape ({ex.Message})");
     }

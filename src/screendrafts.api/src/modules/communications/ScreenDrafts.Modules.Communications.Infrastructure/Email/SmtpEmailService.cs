@@ -92,8 +92,7 @@ internal sealed partial class SmtpEmailService(
 
   private static byte[] LoadLogo()
   {
-    using var stream =
-      typeof(SmtpEmailService).Assembly.GetManifestResourceStream(LogoResourceName)
+    using var stream = typeof(SmtpEmailService).Assembly.GetManifestResourceStream(LogoResourceName)
       ?? throw new InvalidOperationException(
         $"Embedded resource '{LogoResourceName}' was not found."
       );

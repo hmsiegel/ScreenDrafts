@@ -8,12 +8,12 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<CreateDrafterRequest, stri
     Description(x =>
     {
       x.WithName(DraftsOpenApi.Names.Drafters_CreateDrafter)
-      .WithTags(DraftsOpenApi.Tags.Drafters)
-      .Produces<string>(StatusCodes.Status201Created)
-      .Produces(StatusCodes.Status400BadRequest)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden)
-      .Produces(StatusCodes.Status409Conflict);
+        .WithTags(DraftsOpenApi.Tags.Drafters)
+        .Produces<string>(StatusCodes.Status201Created)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden)
+        .Produces(StatusCodes.Status409Conflict);
     });
     Policies(DraftsAuth.Permissions.DrafterCreate);
   }
@@ -27,8 +27,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<CreateDrafterRequest, stri
     await this.SendCreatedAsync(
       result.Map(id => new CreatedResponse(id)),
       created => DrafterLocations.ById(created.PublicId),
-      ct);
+      ct
+    );
   }
 }
-
-

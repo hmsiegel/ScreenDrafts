@@ -10,4 +10,3 @@ internal sealed record DomainEventAuditLogResponse
   public string? EntityId { get; init; }
   public string Payload { get; init; } = default!;
 }
-

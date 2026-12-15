@@ -14,9 +14,12 @@ internal sealed class CampaignRepository(DraftsDbContext dbContext) : ICampaignR
     _dbContext.Campaigns.Remove(campaign);
   }
 
-  public Task<bool> ExistsByPublicIdAsync(string? campaignPublicId, CancellationToken cancellationToken)
+  public Task<bool> ExistsByPublicIdAsync(
+    string? campaignPublicId,
+    CancellationToken cancellationToken
+  )
   {
-      return _dbContext.Campaigns.AnyAsync(c => c.PublicId == campaignPublicId, cancellationToken);
+    return _dbContext.Campaigns.AnyAsync(c => c.PublicId == campaignPublicId, cancellationToken);
   }
 
   public bool ExistsBySlug(string slug)

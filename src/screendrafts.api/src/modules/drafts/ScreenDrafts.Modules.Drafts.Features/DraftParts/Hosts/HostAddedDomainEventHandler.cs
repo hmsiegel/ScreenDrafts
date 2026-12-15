@@ -3,19 +3,21 @@
 internal sealed class HostAddedDomainEventHandler(
   IDbConnectionFactory dbConnectionFactory,
   IEventBus eventBus,
-  IDateTimeProvider dateTimeProvider)
-  : DomainEventHandler<HostAddedDomainEvent>
+  IDateTimeProvider dateTimeProvider
+) : DomainEventHandler<HostAddedDomainEvent>
 {
   private readonly IDbConnectionFactory _dbConnectionFactory = dbConnectionFactory;
   private readonly IEventBus _eventBus = eventBus;
   private readonly IDateTimeProvider _dateTimeProvider = dateTimeProvider;
 
-  public override async Task Handle(HostAddedDomainEvent domainEvent, CancellationToken cancellationToken = default)
+  public override async Task Handle(
+    HostAddedDomainEvent domainEvent,
+    CancellationToken cancellationToken = default
+  )
   {
     await using var connection = await _dbConnectionFactory.OpenConnectionAsync(cancellationToken);
 
-    const string hostQuery =
-      """
+    const string hostQuery = """
       SELECT
         p.user_id AS UserId,
         CONCAT(p.first_name, ' ', p.last_name) AS FullName
@@ -31,15 +33,16 @@ internal sealed class HostAddedDomainEventHandler(
       new CommandDefinition(
         hostQuery,
         new { domainEvent.HostId },
-        cancellationToken: cancellationToken));
+        cancellationToken: cancellationToken
+      )
+    );
 
     if (host is null || host.UserId is null)
     {
       return;
     }
 
-    const string contextQuery =
-      """
+    const string contextQuery = """
       SELECT
         d.title AS DraftName
       FROM
@@ -54,15 +57,16 @@ internal sealed class HostAddedDomainEventHandler(
       new CommandDefinition(
         contextQuery,
         new { domainEvent.DraftPartId },
-        cancellationToken: cancellationToken));
+        cancellationToken: cancellationToken
+      )
+    );
 
     if (context is null)
     {
       return;
     }
 
-    const string coHostsQuery =
-      """
+    const string coHostsQuery = """
       SELECT
         CONCAT(p.first_name, ' ', p.last_name) AS FullName
       FROM
@@ -74,12 +78,15 @@ internal sealed class HostAddedDomainEventHandler(
         AND h.id != @HostId
       """;
 
-    var coHostNames = (await connection.QueryAsync<string>(
-      new CommandDefinition(
-        coHostsQuery,
-        new { domainEvent.DraftPartId, domainEvent.HostId },
-        cancellationToken: cancellationToken)))
-      .ToList();
+    var coHostNames = (
+      await connection.QueryAsync<string>(
+        new CommandDefinition(
+          coHostsQuery,
+          new { domainEvent.DraftPartId, domainEvent.HostId },
+          cancellationToken: cancellationToken
+        )
+      )
+    ).ToList();
 
     await _eventBus.PublishAsync(
       new DraftPartHostAddedIntegrationEvent(
@@ -87,10 +94,13 @@ internal sealed class HostAddedDomainEventHandler(
         occurredOnUtc: _dateTimeProvider.UtcNow,
         recipientUserId: host.UserId.Value,
         draftName: context.DraftName,
-        coHostNames: coHostNames),
-      cancellationToken);
+        coHostNames: coHostNames
+      ),
+      cancellationToken
+    );
   }
 
   private sealed record HostPersonRow(Guid? UserId, string FullName);
+
   private sealed record DraftPartContextRow(string DraftName);
 }

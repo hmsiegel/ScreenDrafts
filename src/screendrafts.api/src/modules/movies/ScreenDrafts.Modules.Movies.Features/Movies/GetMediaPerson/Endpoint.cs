@@ -1,6 +1,7 @@
 namespace ScreenDrafts.Modules.Movies.Features.Movies.GetMediaPerson;
 
-internal sealed class Endpoint : ScreenDraftsEndpoint<GetMediaPersonRequest, MediaPersonProfileResponse>
+internal sealed class Endpoint
+  : ScreenDraftsEndpoint<GetMediaPersonRequest, MediaPersonProfileResponse>
 {
   public override void Configure()
   {

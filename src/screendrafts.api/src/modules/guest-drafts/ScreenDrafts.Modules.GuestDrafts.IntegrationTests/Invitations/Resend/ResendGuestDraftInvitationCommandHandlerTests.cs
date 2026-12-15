@@ -1,4 +1,3 @@
-
 namespace ScreenDrafts.Modules.GuestDrafts.IntegrationTests.Invitations.Resend;
 
 public sealed class ResendGuestDraftInvitationCommandHandlerTests

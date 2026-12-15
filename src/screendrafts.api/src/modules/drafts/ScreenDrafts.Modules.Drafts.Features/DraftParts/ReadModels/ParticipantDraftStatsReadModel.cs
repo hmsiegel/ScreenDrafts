@@ -16,7 +16,7 @@ public sealed record ParticipantDraftStatsReadModel
   public int TotalVetoes => StartingVetoes + RolloverVeto + TriviaVeto;
   public int TotalVetoOverrides => RolloverVetoOverride + TriviaVetoOverride;
   public int VetoesRollingOver => TotalVetoes - VetoesUsed >= 1 ? 1 : 0;
-  public int VetoOverridesRollingOver => TotalVetoOverrides - VetoOverridesUsed >=1 ? 1 : 0;
+  public int VetoOverridesRollingOver => TotalVetoOverrides - VetoOverridesUsed >= 1 ? 1 : 0;
 
   public int PicksMade { get; init; }
   public int TimesVetoed { get; init; }

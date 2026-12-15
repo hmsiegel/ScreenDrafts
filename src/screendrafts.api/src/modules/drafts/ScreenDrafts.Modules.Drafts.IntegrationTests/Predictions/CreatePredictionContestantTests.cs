@@ -35,8 +35,10 @@ public sealed class CreatePredictionContestantTests(DraftsIntegrationTestWebAppF
 
     // Assert
     result.IsSuccess.Should().BeTrue();
-    var exists = await DbContext.PredictionContestants
-      .AnyAsync(c => c.PublicId == result.Value, TestContext.Current.CancellationToken);
+    var exists = await DbContext.PredictionContestants.AnyAsync(
+      c => c.PublicId == result.Value,
+      TestContext.Current.CancellationToken
+    );
     exists.Should().BeTrue();
   }
 
@@ -69,8 +71,7 @@ public sealed class CreatePredictionContestantTests(DraftsIntegrationTestWebAppF
 
     // Assert
     result.IsFailure.Should().BeTrue();
-    result.Errors.Should().ContainSingle(e =>
-      e.Code == "PredictionErrors.ContestantAlreadyExists");
+    result.Errors.Should().ContainSingle(e => e.Code == "PredictionErrors.ContestantAlreadyExists");
   }
 
   [Fact]
@@ -82,8 +83,14 @@ public sealed class CreatePredictionContestantTests(DraftsIntegrationTestWebAppF
     var personPublicId2 = await people.CreateAndSavePersonAsync();
 
     // Act
-    var result1 = await Sender.Send(new CreatePredictionContestantCommand { PersonPublicId = personPublicId1 }, TestContext.Current.CancellationToken);
-    var result2 = await Sender.Send(new CreatePredictionContestantCommand { PersonPublicId = personPublicId2 }, TestContext.Current.CancellationToken);
+    var result1 = await Sender.Send(
+      new CreatePredictionContestantCommand { PersonPublicId = personPublicId1 },
+      TestContext.Current.CancellationToken
+    );
+    var result2 = await Sender.Send(
+      new CreatePredictionContestantCommand { PersonPublicId = personPublicId2 },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result1.IsSuccess.Should().BeTrue();

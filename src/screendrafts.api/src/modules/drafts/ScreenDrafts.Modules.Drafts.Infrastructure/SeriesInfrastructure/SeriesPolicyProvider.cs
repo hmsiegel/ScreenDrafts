@@ -2,7 +2,8 @@
 
 namespace ScreenDrafts.Modules.Drafts.Infrastructure.SeriesInfrastructure;
 
-internal sealed class SeriesPolicyProvider(DraftsDbContext dbContext, IMemoryCache memoryCache) : ISeriesPolicyProvider
+internal sealed class SeriesPolicyProvider(DraftsDbContext dbContext, IMemoryCache memoryCache)
+  : ISeriesPolicyProvider
 {
   private readonly DraftsDbContext _dbContext = dbContext;
   private readonly IMemoryCache _memoryCache = memoryCache;
@@ -18,7 +19,10 @@ internal sealed class SeriesPolicyProvider(DraftsDbContext dbContext, IMemoryCac
       return cachedSeries;
     }
 
-    var series = await _dbContext.Series.FirstOrDefaultAsync(s => s.Id == seriesId, cancellationToken);
+    var series = await _dbContext.Series.FirstOrDefaultAsync(
+      s => s.Id == seriesId,
+      cancellationToken
+    );
 
     if (series != null)
     {

@@ -5,14 +5,16 @@ internal sealed class SearchHostQueryHandler(IDbConnectionFactory connectionFact
 {
   private readonly IDbConnectionFactory _connectionFactory = connectionFactory;
 
-  public async Task<Result<PagedResult<SearchHostResponse>>> Handle(SearchHostQuery request, CancellationToken cancellationToken)
+  public async Task<Result<PagedResult<SearchHostResponse>>> Handle(
+    SearchHostQuery request,
+    CancellationToken cancellationToken
+  )
   {
     await using var connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);
 
     var primaryRoleValue = HostRole.Primary.Value;
 
-    const string baseFrom =
-      """
+    const string baseFrom = """
       FROM drafts.hosts h
       JOIN drafts.people p ON h.person_id = p.id
       """;
@@ -22,18 +24,19 @@ internal sealed class SearchHostQueryHandler(IDbConnectionFactory connectionFact
 
     if (!string.IsNullOrWhiteSpace(request.Name))
     {
-      where.Append(" AND (p.first_name ILIKE @Name OR p.last_name ILIKE @Name OR p.display_name ILIKE @Name)");
+      where.Append(
+        " AND (p.first_name ILIKE @Name OR p.last_name ILIKE @Name OR p.display_name ILIKE @Name)"
+      );
       p.Add("Name", $"%{request.Name.Trim()}%");
     }
 
     if (request.HasBeenPrimary.HasValue)
     {
-      var existsClause = request.HasBeenPrimary.Value
-        ? ""
-        : "NOT ";
+      var existsClause = request.HasBeenPrimary.Value ? "" : "NOT ";
       where.Append(
         CultureInfo.InvariantCulture,
-        $" AND {existsClause}EXISTS (SELECT 1 FROM drafts.draft_hosts dh2 WHERE dh2.host_id = h.id AND dh2.role = @PrimaryRole)");
+        $" AND {existsClause}EXISTS (SELECT 1 FROM drafts.draft_hosts dh2 WHERE dh2.host_id = h.id AND dh2.role = @PrimaryRole)"
+      );
 
       p.Add("PrimaryRole", primaryRoleValue);
     }
@@ -43,27 +46,27 @@ internal sealed class SearchHostQueryHandler(IDbConnectionFactory connectionFact
     // S2077: countSql interpolates existsClause, one of exactly two hardcoded values ("" or "NOT ") from the bool check above; all values are bound via Dapper parameters.
 #pragma warning disable S2077
     var totalCount = await connection.ExecuteScalarAsync<int>(
-      new CommandDefinition(
-        countSql,
-        p,
-        cancellationToken: cancellationToken));
+      new CommandDefinition(countSql, p, cancellationToken: cancellationToken)
+    );
 #pragma warning restore S2077
 
     if (totalCount == 0)
     {
-      return Result.Success(new PagedResult<SearchHostResponse>
-      {
-        Items = [],
-        TotalCount = 0,
-        Page = request.Page,
-        PageSize = request.PageSize
-      });
+      return Result.Success(
+        new PagedResult<SearchHostResponse>
+        {
+          Items = [],
+          TotalCount = 0,
+          Page = request.Page,
+          PageSize = request.PageSize,
+        }
+      );
     }
 
     var orderBy = request.SortBy?.ToLowerInvariant() switch
     {
       "hostedcount" => "hosted_draft_part_count DESC",
-      _ => "p.last_name ASC, p.first_name ASC"
+      _ => "p.last_name ASC, p.first_name ASC",
     };
 
     var pageSize = Math.Min(request.PageSize, 100);
@@ -71,8 +74,7 @@ internal sealed class SearchHostQueryHandler(IDbConnectionFactory connectionFact
     p.Add("PageSize", pageSize);
     p.Add("Offset", offset);
 
-    var pageSql =
-      $"""
+    var pageSql = $"""
       SELECT
         h.public_id AS {nameof(SearchHostResponse.PublicId)},
         p.public_id AS {nameof(SearchHostResponse.PersonPublicId)}, 
@@ -90,20 +92,21 @@ internal sealed class SearchHostQueryHandler(IDbConnectionFactory connectionFact
 
     // S2077: pageSql interpolates orderBy, chosen from the fixed whitelist switch above (not user-controlled text).
 #pragma warning disable S2077
-    var items = (await connection.QueryAsync<SearchHostResponse>(
-      new CommandDefinition(
-        pageSql,
-        p,
-        cancellationToken: cancellationToken)))
-        .ToList();
+    var items = (
+      await connection.QueryAsync<SearchHostResponse>(
+        new CommandDefinition(pageSql, p, cancellationToken: cancellationToken)
+      )
+    ).ToList();
 #pragma warning restore S2077
 
-    return Result.Success(new PagedResult<SearchHostResponse>
-    {
-      Items = items,
-      TotalCount = totalCount,
-      Page = request.Page,
-      PageSize = request.PageSize
-    });
+    return Result.Success(
+      new PagedResult<SearchHostResponse>
+      {
+        Items = items,
+        TotalCount = totalCount,
+        Page = request.Page,
+        PageSize = request.PageSize,
+      }
+    );
   }
 }

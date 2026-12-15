@@ -1,6 +1,7 @@
 ﻿namespace ScreenDrafts.Common.Presentation.Http.Authorization;
 
-internal sealed class CustomClaimsTransformation(IServiceScopeFactory serviceScopeFactory) : IClaimsTransformation
+internal sealed class CustomClaimsTransformation(IServiceScopeFactory serviceScopeFactory)
+  : IClaimsTransformation
 {
   private readonly IServiceScopeFactory _serviceScopeFactory = serviceScopeFactory;
 

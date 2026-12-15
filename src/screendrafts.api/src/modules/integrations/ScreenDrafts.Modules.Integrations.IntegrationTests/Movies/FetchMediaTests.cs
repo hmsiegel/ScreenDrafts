@@ -81,6 +81,8 @@ public sealed class FetchMediaTests(IntegrationsIntegrationTestWebAppFactory fac
     // Assert
     var result = await act.Should().NotThrowAsync();
     result.Subject.IsFailure.Should().BeTrue();
-    result.Subject.Errors.Should().Contain(e => e.Code == MovieErrors.EpisodeFieldsAreRequired.Code);
+    result
+      .Subject.Errors.Should()
+      .Contain(e => e.Code == MovieErrors.EpisodeFieldsAreRequired.Code);
   }
 }

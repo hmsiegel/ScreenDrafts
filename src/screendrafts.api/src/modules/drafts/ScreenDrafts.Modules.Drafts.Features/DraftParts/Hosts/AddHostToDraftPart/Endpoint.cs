@@ -10,12 +10,12 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<AddHostToDraftPartRequest>
     Description(x =>
     {
       x.WithTags(DraftsOpenApi.Tags.Hosts)
-      .WithName(DraftsOpenApi.Names.DraftParts_AddHost)
-      .Produces(StatusCodes.Status204NoContent)
-      .Produces(StatusCodes.Status400BadRequest)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden)
-      .Produces(StatusCodes.Status404NotFound);
+        .WithName(DraftsOpenApi.Names.DraftParts_AddHost)
+        .Produces(StatusCodes.Status204NoContent)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden)
+        .Produces(StatusCodes.Status404NotFound);
     });
     Policies(DraftsAuth.Permissions.DraftPartUpdate);
   }
@@ -28,7 +28,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<AddHostToDraftPartRequest>
     {
       DraftPartId = req.DraftPartId,
       HostPublicId = req.HostPublicId,
-      HostRole = HostRole.FromValue(req.HostRole)
+      HostRole = HostRole.FromValue(req.HostRole),
     };
 
     var result = await Sender.Send(command, ct);

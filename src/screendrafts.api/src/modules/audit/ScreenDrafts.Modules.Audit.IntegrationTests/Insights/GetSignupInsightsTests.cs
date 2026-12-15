@@ -17,7 +17,10 @@ public sealed class GetSignupInsightsTests(AuditIntegrationTestWebAppFactory fac
     await WriteAuthLogAsync(Auth("LOGIN_ERROR", at, null));
 
     // Act
-    var result = await Sender.Send(new GetSignupInsightsQuery(7), TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new GetSignupInsightsQuery(7),
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -38,7 +41,10 @@ public sealed class GetSignupInsightsTests(AuditIntegrationTestWebAppFactory fac
     await WriteDomainEventLogAsync(Registered(at, userId, "a@example.com"));
 
     // Act
-    var result = await Sender.Send(new GetSignupInsightsQuery(7), TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new GetSignupInsightsQuery(7),
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.Value.TotalSignups.Should().Be(1);
@@ -53,7 +59,10 @@ public sealed class GetSignupInsightsTests(AuditIntegrationTestWebAppFactory fac
     await WriteDomainEventLogAsync(Registered(at, Guid.NewGuid(), "real@example.com"));
 
     // Act
-    var result = await Sender.Send(new GetSignupInsightsQuery(7), TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new GetSignupInsightsQuery(7),
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.Value.TotalSignups.Should().Be(1);
@@ -63,7 +72,10 @@ public sealed class GetSignupInsightsTests(AuditIntegrationTestWebAppFactory fac
   public async Task Handle_ReturnsOneRowPerDay_EvenWithNoEventsAsync()
   {
     // Act
-    var result = await Sender.Send(new GetSignupInsightsQuery(7), TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new GetSignupInsightsQuery(7),
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.Value.Days.Should().HaveCount(7);
@@ -74,10 +86,15 @@ public sealed class GetSignupInsightsTests(AuditIntegrationTestWebAppFactory fac
   public async Task Handle_IgnoresEventsOutsideTheRangeAsync()
   {
     // Arrange
-    await WriteDomainEventLogAsync(Registered(NoonUtc(daysAgo: 10), Guid.NewGuid(), "old@example.com"));
+    await WriteDomainEventLogAsync(
+      Registered(NoonUtc(daysAgo: 10), Guid.NewGuid(), "old@example.com")
+    );
 
     // Act
-    var result = await Sender.Send(new GetSignupInsightsQuery(7), TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new GetSignupInsightsQuery(7),
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.Value.TotalSignups.Should().Be(0);
@@ -87,7 +104,10 @@ public sealed class GetSignupInsightsTests(AuditIntegrationTestWebAppFactory fac
   public async Task Handle_UnsupportedRange_FallsBackToFourteenDaysAsync()
   {
     // Act
-    var result = await Sender.Send(new GetSignupInsightsQuery(99), TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new GetSignupInsightsQuery(99),
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result.Value.Days.Should().HaveCount(14);
@@ -104,7 +124,8 @@ public sealed class GetSignupInsightsTests(AuditIntegrationTestWebAppFactory fac
       "Users",
       null,
       userId.ToString(),
-      $$"""{"userId":"{{userId}}","email":"{{email}}"}""");
+      $$"""{"userId":"{{userId}}","email":"{{email}}"}"""
+    );
 
   private static AuthAuditLog Auth(string eventType, DateTimeOffset at, string? details) =>
     new(Guid.NewGuid(), at, eventType, "user-1", "screendrafts-ui", "127.0.0.1", details);

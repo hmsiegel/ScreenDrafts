@@ -14,11 +14,7 @@ public sealed class AddDrafterToTeamTests(DraftsIntegrationTestWebAppFactory fac
     var teamId = await teamFactory.CreateAndSaveTeamAsync();
     var drafterId = await teamFactory.CreateAndSaveDrafterAsync();
 
-    var command = new AddDrafterToTeamCommand
-    {
-      DrafterTeamId = teamId,
-      DrafterId = drafterId
-    };
+    var command = new AddDrafterToTeamCommand { DrafterTeamId = teamId, DrafterId = drafterId };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -37,13 +33,12 @@ public sealed class AddDrafterToTeamTests(DraftsIntegrationTestWebAppFactory fac
     var drafterId1 = await teamFactory.CreateAndSaveDrafterAsync();
     var drafterId2 = await teamFactory.CreateAndSaveDrafterAsync();
 
-    await Sender.Send(new AddDrafterToTeamCommand { DrafterTeamId = teamId, DrafterId = drafterId1 }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddDrafterToTeamCommand { DrafterTeamId = teamId, DrafterId = drafterId1 },
+      TestContext.Current.CancellationToken
+    );
 
-    var command = new AddDrafterToTeamCommand
-    {
-      DrafterTeamId = teamId,
-      DrafterId = drafterId2
-    };
+    var command = new AddDrafterToTeamCommand { DrafterTeamId = teamId, DrafterId = drafterId2 };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -63,7 +58,7 @@ public sealed class AddDrafterToTeamTests(DraftsIntegrationTestWebAppFactory fac
     var command = new AddDrafterToTeamCommand
     {
       DrafterTeamId = "nonexistent-team-id",
-      DrafterId = drafterId
+      DrafterId = drafterId,
     };
 
     // Act
@@ -84,7 +79,7 @@ public sealed class AddDrafterToTeamTests(DraftsIntegrationTestWebAppFactory fac
     var command = new AddDrafterToTeamCommand
     {
       DrafterTeamId = teamId,
-      DrafterId = "nonexistent-drafter-id"
+      DrafterId = "nonexistent-drafter-id",
     };
 
     // Act
@@ -103,18 +98,14 @@ public sealed class AddDrafterToTeamTests(DraftsIntegrationTestWebAppFactory fac
     var teamId = await teamFactory.CreateAndSaveTeamAsync();
     var drafterId = await teamFactory.CreateAndSaveDrafterAsync();
 
-    var command = new AddDrafterToTeamCommand
-    {
-      DrafterTeamId = teamId,
-      DrafterId = drafterId
-    };
+    var command = new AddDrafterToTeamCommand { DrafterTeamId = teamId, DrafterId = drafterId };
 
     // Act
     await Sender.Send(command, TestContext.Current.CancellationToken);
 
     // Assert
-    var team = await DbContext.DrafterTeams
-      .Include(t => t.Drafters)
+    var team = await DbContext
+      .DrafterTeams.Include(t => t.Drafters)
       .SingleAsync(t => t.PublicId == teamId, TestContext.Current.CancellationToken);
 
     team.Drafters.Should().HaveCount(1);

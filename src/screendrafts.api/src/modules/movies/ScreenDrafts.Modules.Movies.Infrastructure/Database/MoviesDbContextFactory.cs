@@ -16,9 +16,8 @@ internal sealed class MoviesDbContextFactory : IDesignTimeDbContextFactory<Movie
   {
     var optionsBuilder = new DbContextOptionsBuilder<MoviesDbContext>();
     optionsBuilder
-      .UseNpgsql(
-        ConnectionString,
-        npgsql => npgsql.MigrationsHistoryTable(HistoryRepository.DefaultTableName, "movies")
+      .UseNpgsql(ConnectionString, npgsql =>
+        npgsql.MigrationsHistoryTable(HistoryRepository.DefaultTableName, "movies")
       )
       .UseSnakeCaseNamingConvention();
     return new MoviesDbContext(optionsBuilder.Options);

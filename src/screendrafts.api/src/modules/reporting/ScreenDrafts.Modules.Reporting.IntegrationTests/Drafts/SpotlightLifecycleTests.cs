@@ -122,7 +122,9 @@ public sealed class SpotlightLifecycleTests(ReportingIntegrationTestWebAppFactor
 
     // Assert
     result.IsFailure.Should().BeTrue();
-    result.Errors.Should().Contain(e => e.Code == DraftReportingErrors.SpotlightNotFound(publicId).Code);
+    result
+      .Errors.Should()
+      .Contain(e => e.Code == DraftReportingErrors.SpotlightNotFound(publicId).Code);
   }
 
   // ── Deactivate ────────────────────────────────────────────────────────────
@@ -183,7 +185,9 @@ public sealed class SpotlightLifecycleTests(ReportingIntegrationTestWebAppFactor
 
     // Assert
     result.IsFailure.Should().BeTrue();
-    result.Errors.Should().Contain(e => e.Code == DraftReportingErrors.SpotlightNotFound(publicId).Code);
+    result
+      .Errors.Should()
+      .Contain(e => e.Code == DraftReportingErrors.SpotlightNotFound(publicId).Code);
   }
 
   // ── Delete ────────────────────────────────────────────────────────────────
@@ -253,6 +257,8 @@ public sealed class SpotlightLifecycleTests(ReportingIntegrationTestWebAppFactor
 
     // Assert
     result.IsFailure.Should().BeTrue();
-    result.Errors.Should().Contain(e => e.Code == DraftReportingErrors.SpotlightNotFound(publicId).Code);
+    result
+      .Errors.Should()
+      .Contain(e => e.Code == DraftReportingErrors.SpotlightNotFound(publicId).Code);
   }
 }

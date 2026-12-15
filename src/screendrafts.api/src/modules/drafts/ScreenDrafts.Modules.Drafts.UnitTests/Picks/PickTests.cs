@@ -131,4 +131,3 @@ public class PickTests : DraftsBaseTest
     pick.RevealedAt.Should().BeNull();
   }
 }
-

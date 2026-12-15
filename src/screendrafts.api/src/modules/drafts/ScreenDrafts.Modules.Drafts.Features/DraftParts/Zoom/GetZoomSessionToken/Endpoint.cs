@@ -1,6 +1,7 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Features.DraftParts.Zoom.GetZoomSessionToken;
 
-internal sealed class Endpoint : ScreenDraftsEndpoint<GetZoomSessionTokenRequest, ZoomSessionTokenResult>
+internal sealed class Endpoint
+  : ScreenDraftsEndpoint<GetZoomSessionTokenRequest, ZoomSessionTokenResult>
 {
   public override void Configure()
   {
@@ -8,12 +9,12 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<GetZoomSessionTokenRequest
     Description(b =>
     {
       b.WithTags(DraftsOpenApi.Tags.DraftParts)
-      .WithName(DraftsOpenApi.Names.DraftParts_GetZoomSessionToken)
-      .Produces<ZoomSessionTokenResult>(StatusCodes.Status200OK)
-      .Produces(StatusCodes.Status400BadRequest)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden)
-      .Produces(StatusCodes.Status404NotFound);
+        .WithName(DraftsOpenApi.Names.DraftParts_GetZoomSessionToken)
+        .Produces<ZoomSessionTokenResult>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden)
+        .Produces(StatusCodes.Status404NotFound);
     });
     Policies(DraftsAuth.Permissions.DraftPartRead);
   }
@@ -25,7 +26,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<GetZoomSessionTokenRequest
     var query = new GetZoomSessionTokenQuery
     {
       DraftPartPublicId = req.DraftPartId,
-      ParticipantPublicId = participantPublicId
+      ParticipantPublicId = participantPublicId,
     };
 
     var result = await Sender.Send(query, ct);

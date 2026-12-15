@@ -4,19 +4,14 @@ public sealed class Genre : Entity
 {
   private readonly List<MediaGenre> _mediaGenres = [];
 
-  private Genre(
-    string name,
-    int tmdbId,
-    Guid? id = null)
+  private Genre(string name, int tmdbId, Guid? id = null)
     : base(id ?? Guid.NewGuid())
   {
     Name = Guard.Against.NullOrWhiteSpace(name);
     TmdbId = tmdbId;
   }
 
-  private Genre()
-  {
-  }
+  private Genre() { }
 
   public IReadOnlyList<MediaGenre> MediaGenres => _mediaGenres.AsReadOnly();
 

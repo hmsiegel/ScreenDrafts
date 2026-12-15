@@ -6,8 +6,8 @@ internal sealed class HostsDraftsSeeder(
   ILogger<HostsDraftsSeeder> logger,
   ICsvFileService csvFileService,
   DraftsDbContext dbContext,
-  SqlInsertHelper sqlInsertHelper) : DraftBaseSeeder(
-    dbContext, logger, csvFileService), ICustomSeeder
+  SqlInsertHelper sqlInsertHelper
+) : DraftBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
 {
   public int Order => 6;
 
@@ -28,20 +28,22 @@ internal sealed class HostsDraftsSeeder(
     var csvHostsDrafts = await ReadRawLinesAsync(
       new SeedFile(FileNames.HostsDraftsSeeder, SeedFileType.RawLines),
       TableName,
-      cancellationToken);
+      cancellationToken
+    );
 
     await InsertFromLinesAsync(
       csvHostsDrafts,
       DbTableName,
       [ColumnNames.DraftPartId, ColumnNames.HostId, ColumnNames.Role],
       values =>
-      [
-        Guid.Parse(values[0].Trim()),
-        Guid.Parse(values[1].Trim()),
-        int.Parse(values[2].Trim(), CultureInfo.InvariantCulture)
-      ],
+        [
+          Guid.Parse(values[0].Trim()),
+          Guid.Parse(values[1].Trim()),
+          int.Parse(values[2].Trim(), CultureInfo.InvariantCulture),
+        ],
       _sqlInsertHelper,
-      cancellationToken);
+      cancellationToken
+    );
 
     LogInsertComplete(TableName, csvHostsDrafts.Length - 1);
   }

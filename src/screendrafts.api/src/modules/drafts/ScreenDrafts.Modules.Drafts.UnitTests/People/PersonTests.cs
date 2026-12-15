@@ -49,7 +49,12 @@ public class PersonTests : BaseTest
     var displayName = "Custom Display Name";
 
     // Act
-    var result = Domain.People.Person.Create(publicId, firstName, lastName, displayName: displayName);
+    var result = Domain.People.Person.Create(
+      publicId,
+      firstName,
+      lastName,
+      displayName: displayName
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -203,10 +208,9 @@ public class PersonTests : BaseTest
     // Arrange
     var firstName = "John";
     var lastName = "Doe";
-    var person = Domain.People.Person.Create(
-      Faker.Random.AlphaNumeric(10),
-      firstName,
-      lastName).Value;
+    var person = Domain
+      .People.Person.Create(Faker.Random.AlphaNumeric(10), firstName, lastName)
+      .Value;
 
     // Act & Assert
     person.FullName.Should().Be("John Doe");

@@ -8,4 +8,3 @@ internal sealed record HostedDraftPartResponse
   public required HostRole Role { get; init; }
   public required DraftPartStatus Status { get; init; }
 }
-

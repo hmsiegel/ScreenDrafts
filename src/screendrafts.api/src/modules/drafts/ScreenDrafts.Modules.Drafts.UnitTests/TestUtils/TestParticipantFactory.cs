@@ -8,7 +8,6 @@ namespace ScreenDrafts.Modules.Drafts.UnitTests.TestUtils;
 /// </summary>
 public static class TestParticipantFactory
 {
-
   /// <summary>
   /// Creates a ParticipantId from a Drafter.
   /// </summary>
@@ -32,7 +31,8 @@ public static class TestParticipantFactory
   /// </summary>
   public static DraftPartParticipant CreateDraftPartParticipant(
     DraftPart draftPart,
-    Drafter drafter)
+    Drafter drafter
+  )
   {
     var participantId = CreateParticipantId(drafter);
     return DraftPartParticipant.Create(draftPart, participantId);
@@ -43,7 +43,8 @@ public static class TestParticipantFactory
   /// </summary>
   public static DraftPartParticipant CreateDraftPartParticipant(
     DraftPart draftPart,
-    DrafterTeam drafterTeam)
+    DrafterTeam drafterTeam
+  )
   {
     var participantId = CreateParticipantId(drafterTeam);
     return DraftPartParticipant.Create(draftPart, participantId);
@@ -56,10 +57,13 @@ public static class TestParticipantFactory
   {
     ArgumentNullException.ThrowIfNull(faker);
 
-    var person = Domain.People.Person.Create(
-      faker.Random.AlphaNumeric(10),
-      faker.Name.FirstName(),
-      faker.Name.LastName()).Value;
+    var person = Domain
+      .People.Person.Create(
+        faker.Random.AlphaNumeric(10),
+        faker.Name.FirstName(),
+        faker.Name.LastName()
+      )
+      .Value;
 
     return Drafter.Create(person, faker.Random.AlphaNumeric(10)).Value;
   }
@@ -67,12 +71,11 @@ public static class TestParticipantFactory
   /// <summary>
   /// Creates a test DrafterTeam with drafters.
   /// </summary>
-  internal static DrafterTeam CreateTestDrafterTeam(
-    Faker faker,
-    List<Drafter>? drafters = null)
+  internal static DrafterTeam CreateTestDrafterTeam(Faker faker, List<Drafter>? drafters = null)
   {
-
-    var team = DrafterTeam.Create(faker.Commerce.ProductName(), faker.Random.AlphaNumeric(10)).Value;
+    var team = DrafterTeam
+      .Create(faker.Commerce.ProductName(), faker.Random.AlphaNumeric(10))
+      .Value;
 
     if (drafters != null)
     {

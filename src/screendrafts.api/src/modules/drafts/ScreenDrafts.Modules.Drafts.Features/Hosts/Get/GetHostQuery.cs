@@ -4,4 +4,3 @@ internal sealed record GetHostQuery : IQuery<GetHostResponse>
 {
   public required string HostPublicId { get; init; }
 }
-

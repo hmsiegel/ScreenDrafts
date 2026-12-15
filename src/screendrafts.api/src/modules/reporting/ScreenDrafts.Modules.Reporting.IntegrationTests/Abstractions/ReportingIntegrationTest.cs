@@ -1,7 +1,11 @@
 namespace ScreenDrafts.Modules.Reporting.IntegrationTests.Abstractions;
 
 [Collection(nameof(ReportingIntegrationTestCollection))]
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1051:Do not declare visible instance fields", Justification = "Reviewed")]
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+  "Design",
+  "CA1051:Do not declare visible instance fields",
+  Justification = "Reviewed"
+)]
 public abstract class ReportingIntegrationTest(ReportingIntegrationTestWebAppFactory factory)
   : BaseIntegrationTest<ReportingDbContext>(factory)
 {
@@ -24,7 +28,8 @@ public abstract class ReportingIntegrationTest(ReportingIntegrationTestWebAppFac
         reporting.veto_facts,
         reporting.pick_credit_facts
       RESTART IDENTITY CASCADE;
-      """);
+      """
+    );
 
     var cache = GetService<IDistributedCache>();
     await cache.RemoveAsync("reporting:stats:static", CancellationToken.None);
@@ -33,7 +38,13 @@ public abstract class ReportingIntegrationTest(ReportingIntegrationTestWebAppFac
     await cache.RemoveAsync("reporting:spotlight:active", CancellationToken.None);
 
     var cacheService = GetService<ICacheService>();
-    await cacheService.RemoveAsync(ReportingCacheKeys.RecordBookCanonicalCacheKey, CancellationToken.None);
-    await cacheService.RemoveAsync(ReportingCacheKeys.RecordBookAllCacheKey, CancellationToken.None);
+    await cacheService.RemoveAsync(
+      ReportingCacheKeys.RecordBookCanonicalCacheKey,
+      CancellationToken.None
+    );
+    await cacheService.RemoveAsync(
+      ReportingCacheKeys.RecordBookAllCacheKey,
+      CancellationToken.None
+    );
   }
 }

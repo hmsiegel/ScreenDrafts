@@ -6,7 +6,8 @@ public sealed record TriviaResultId(Guid Value) : AggregateRootId<Guid>
 
   public static TriviaResultId CreateUnique() => new(Guid.NewGuid());
 
-  public static TriviaResultId FromString(string value) => new(Guid.Parse(value, CultureInfo.InvariantCulture));
+  public static TriviaResultId FromString(string value) =>
+    new(Guid.Parse(value, CultureInfo.InvariantCulture));
 
   public static TriviaResultId Create(Guid value) => new(value);
 }

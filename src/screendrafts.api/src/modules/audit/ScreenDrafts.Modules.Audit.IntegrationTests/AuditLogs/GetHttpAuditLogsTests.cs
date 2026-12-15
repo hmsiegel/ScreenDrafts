@@ -82,7 +82,10 @@ public sealed class GetHttpAuditLogsTests(AuditIntegrationTestWebAppFactory fact
     // Assert
     result.IsSuccess.Should().BeTrue();
     result.Value.Items.Should().HaveCount(1);
-    result.Value.Items[0].EndpointName.Should().Be("ScreenDrafts.Modules.Drafts.Features.CreateDraft");
+    result
+      .Value.Items[0]
+      .EndpointName.Should()
+      .Be("ScreenDrafts.Modules.Drafts.Features.CreateDraft");
   }
 
   [Fact]
@@ -201,7 +204,8 @@ public sealed class GetHttpAuditLogsTests(AuditIntegrationTestWebAppFactory fact
       DurationMs: 42,
       RequestBody: null,
       ResponseBody: null,
-      IpAddress: "127.0.0.1");
+      IpAddress: "127.0.0.1"
+    );
 
     await WriteHttpLogAsync(log);
 
@@ -229,7 +233,8 @@ public sealed class GetHttpAuditLogsTests(AuditIntegrationTestWebAppFactory fact
     string? endpointName = null,
     string? route = null,
     int? statusCode = null,
-    DateTimeOffset? occurredOnUtc = null) =>
+    DateTimeOffset? occurredOnUtc = null
+  ) =>
     new(
       Id: Guid.NewGuid(),
       CorrelationId: Guid.NewGuid(),
@@ -242,5 +247,6 @@ public sealed class GetHttpAuditLogsTests(AuditIntegrationTestWebAppFactory fact
       DurationMs: 10,
       RequestBody: null,
       ResponseBody: null,
-      IpAddress: null);
+      IpAddress: null
+    );
 }

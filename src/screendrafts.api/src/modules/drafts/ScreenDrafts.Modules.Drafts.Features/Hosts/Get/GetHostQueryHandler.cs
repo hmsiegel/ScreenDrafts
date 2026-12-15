@@ -5,12 +5,14 @@ internal sealed class GetHostQueryHandler(IDbConnectionFactory dbConnectionFacto
 {
   private readonly IDbConnectionFactory _dbConnectionFactory = dbConnectionFactory;
 
-  public async Task<Result<GetHostResponse>> Handle(GetHostQuery request, CancellationToken cancellationToken)
+  public async Task<Result<GetHostResponse>> Handle(
+    GetHostQuery request,
+    CancellationToken cancellationToken
+  )
   {
     await using var connection = await _dbConnectionFactory.OpenConnectionAsync(cancellationToken);
 
-    const string hostSql =
-      $"""
+    const string hostSql = $"""
       SELECT
         h.public_id AS {nameof(HostRow.HostPublicId)},
         p.public_id AS {nameof(HostRow.PersonPublicId)},
@@ -26,15 +28,16 @@ internal sealed class GetHostQueryHandler(IDbConnectionFactory dbConnectionFacto
       new CommandDefinition(
         hostSql,
         new { request.HostPublicId },
-        cancellationToken: cancellationToken));
+        cancellationToken: cancellationToken
+      )
+    );
 
     if (host is null)
     {
       return Result.Failure<GetHostResponse>(HostErrors.NotFound(request.HostPublicId));
     }
 
-    const string draftPartsSql =
-      $"""
+    const string draftPartsSql = $"""
       SELECT
         dp.public_id AS {nameof(DraftPartPow.DraftPartPublicId)},
         d.public_id AS {nameof(DraftPartPow.DraftPublicId)},
@@ -53,24 +56,31 @@ internal sealed class GetHostQueryHandler(IDbConnectionFactory dbConnectionFacto
       new CommandDefinition(
         draftPartsSql,
         new { request.HostPublicId },
-        cancellationToken: cancellationToken));
+        cancellationToken: cancellationToken
+      )
+    );
 
-    return Result.Success(new GetHostResponse
-    {
-      PublicId = host.HostPublicId,
-      PublicPersonId = host.PersonPublicId,
-      FirstName = host.FirstName,
-      LastName = host.LastName,
-      DisplayName = host.DisplayName,
-      HostedDraftParts = [.. draftParts.Select(dp => new HostedDraftPartResponse
+    return Result.Success(
+      new GetHostResponse
       {
-        DraftPartPublicId = dp.DraftPartPublicId,
-        DraftPublicId = dp.DraftPublicId,
-        Label = dp.PartIndex > 1 ? $"{dp.DraftTitle} - Part {dp.PartIndex}" : dp.DraftTitle,
-        Role = dp.Role,
-        Status = dp.Status
-      })]
-    });
+        PublicId = host.HostPublicId,
+        PublicPersonId = host.PersonPublicId,
+        FirstName = host.FirstName,
+        LastName = host.LastName,
+        DisplayName = host.DisplayName,
+        HostedDraftParts =
+        [
+          .. draftParts.Select(dp => new HostedDraftPartResponse
+          {
+            DraftPartPublicId = dp.DraftPartPublicId,
+            DraftPublicId = dp.DraftPublicId,
+            Label = dp.PartIndex > 1 ? $"{dp.DraftTitle} - Part {dp.PartIndex}" : dp.DraftTitle,
+            Role = dp.Role,
+            Status = dp.Status,
+          }),
+        ],
+      }
+    );
   }
 
   private sealed record HostRow(
@@ -78,7 +88,8 @@ internal sealed class GetHostQueryHandler(IDbConnectionFactory dbConnectionFacto
     string PersonPublicId,
     string FirstName,
     string LastName,
-    string? DisplayName);
+    string? DisplayName
+  );
 
   private sealed record DraftPartPow(
     string DraftPartPublicId,
@@ -86,6 +97,6 @@ internal sealed class GetHostQueryHandler(IDbConnectionFactory dbConnectionFacto
     string DraftTitle,
     int PartIndex,
     HostRole Role,
-    DraftPartStatus Status);
+    DraftPartStatus Status
+  );
 }
-

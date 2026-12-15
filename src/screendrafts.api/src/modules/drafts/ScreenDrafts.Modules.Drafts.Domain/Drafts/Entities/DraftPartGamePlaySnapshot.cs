@@ -4,17 +4,21 @@ public readonly record struct DraftPartGamePlaySnapshot(
   int MinPosition,
   int MaxPosition,
   DraftType DraftType,
-  SeriesId SeriesId)
+  SeriesId SeriesId
+)
 {
   public static Result<DraftPartGamePlaySnapshot> Create(
     int minPosition,
     int maxPosition,
     DraftType draftType,
-    SeriesId seriesId)
+    SeriesId seriesId
+  )
   {
     if (minPosition < 0)
     {
-      return Result.Failure<DraftPartGamePlaySnapshot>(DraftPartErrors.MinimumPositionMustBeGreaterThanZero);
+      return Result.Failure<DraftPartGamePlaySnapshot>(
+        DraftPartErrors.MinimumPositionMustBeGreaterThanZero
+      );
     }
 
     if (maxPosition < 0 || maxPosition < minPosition)
@@ -32,6 +36,8 @@ public readonly record struct DraftPartGamePlaySnapshot(
       return Result.Failure<DraftPartGamePlaySnapshot>(DraftErrors.SeriesIdIsRequired);
     }
 
-    return Result.Success(new DraftPartGamePlaySnapshot(minPosition, maxPosition, draftType, seriesId));
+    return Result.Success(
+      new DraftPartGamePlaySnapshot(minPosition, maxPosition, draftType, seriesId)
+    );
   }
 }

@@ -22,8 +22,10 @@ public sealed class UpdateMovieHonorificTests(ReportingIntegrationTestWebAppFact
     // Assert
     result.IsSuccess.Should().BeTrue();
 
-    var pick = await DbContext.MovieCanonicalPicks
-      .FirstOrDefaultAsync(p => p.MoviePublicId == moviePublicId, TestContext.Current.CancellationToken);
+    var pick = await DbContext.MovieCanonicalPicks.FirstOrDefaultAsync(
+      p => p.MoviePublicId == moviePublicId,
+      TestContext.Current.CancellationToken
+    );
 
     pick.Should().NotBeNull();
     pick.DraftPartPublicId.Should().Be(command.DraftPartPublicId);
@@ -49,8 +51,10 @@ public sealed class UpdateMovieHonorificTests(ReportingIntegrationTestWebAppFact
     // Assert
     result.IsSuccess.Should().BeTrue();
 
-    var pickCount = await DbContext.MovieCanonicalPicks
-      .CountAsync(p => p.MoviePublicId == moviePublicId, TestContext.Current.CancellationToken);
+    var pickCount = await DbContext.MovieCanonicalPicks.CountAsync(
+      p => p.MoviePublicId == moviePublicId,
+      TestContext.Current.CancellationToken
+    );
 
     pickCount.Should().Be(1, "duplicate picks must be ignored");
   }
@@ -67,8 +71,10 @@ public sealed class UpdateMovieHonorificTests(ReportingIntegrationTestWebAppFact
     await SendPicksAsync(moviePublicId, count: 2);
 
     // Assert
-    var honorific = await DbContext.MovieHonorifics
-      .FirstOrDefaultAsync(h => h.MoviePublicId == moviePublicId, TestContext.Current.CancellationToken);
+    var honorific = await DbContext.MovieHonorifics.FirstOrDefaultAsync(
+      h => h.MoviePublicId == moviePublicId,
+      TestContext.Current.CancellationToken
+    );
 
     honorific.Should().NotBeNull();
     honorific.AppearanceHonorific.Should().Be(MovieHonorific.MarqueeOfFame);
@@ -87,8 +93,10 @@ public sealed class UpdateMovieHonorificTests(ReportingIntegrationTestWebAppFact
     await SendPicksAsync(moviePublicId, count: 3);
 
     // Assert
-    var honorific = await DbContext.MovieHonorifics
-      .FirstOrDefaultAsync(h => h.MoviePublicId == moviePublicId, TestContext.Current.CancellationToken);
+    var honorific = await DbContext.MovieHonorifics.FirstOrDefaultAsync(
+      h => h.MoviePublicId == moviePublicId,
+      TestContext.Current.CancellationToken
+    );
 
     honorific.Should().NotBeNull();
     honorific.AppearanceHonorific.Should().Be(MovieHonorific.HatTrick);
@@ -103,11 +111,16 @@ public sealed class UpdateMovieHonorificTests(ReportingIntegrationTestWebAppFact
   {
     // Arrange
     var moviePublicId = _faker.Random.AlphaNumeric(10);
-    await Sender.Send(BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 3), TestContext.Current.CancellationToken);
+    await Sender.Send(
+      BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 3),
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
-    var honorific = await DbContext.MovieHonorifics
-      .FirstOrDefaultAsync(h => h.MoviePublicId == moviePublicId, TestContext.Current.CancellationToken);
+    var honorific = await DbContext.MovieHonorifics.FirstOrDefaultAsync(
+      h => h.MoviePublicId == moviePublicId,
+      TestContext.Current.CancellationToken
+    );
 
     honorific.Should().NotBeNull();
     honorific.AppearanceHonorific.Should().Be(MovieHonorific.None);
@@ -123,12 +136,20 @@ public sealed class UpdateMovieHonorificTests(ReportingIntegrationTestWebAppFact
     // Arrange
     var moviePublicId = _faker.Random.AlphaNumeric(10);
 
-    await Sender.Send(BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 1), TestContext.Current.CancellationToken);
-    await Sender.Send(BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 1), TestContext.Current.CancellationToken);
+    await Sender.Send(
+      BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 1),
+      TestContext.Current.CancellationToken
+    );
+    await Sender.Send(
+      BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 1),
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
-    var honorific = await DbContext.MovieHonorifics
-      .FirstOrDefaultAsync(h => h.MoviePublicId == moviePublicId, TestContext.Current.CancellationToken);
+    var honorific = await DbContext.MovieHonorifics.FirstOrDefaultAsync(
+      h => h.MoviePublicId == moviePublicId,
+      TestContext.Current.CancellationToken
+    );
 
     honorific.Should().NotBeNull();
     honorific.PositionHonorific.Should().HaveFlag(MoviePositionHonorific.UnifiedNumber1);
@@ -144,14 +165,28 @@ public sealed class UpdateMovieHonorificTests(ReportingIntegrationTestWebAppFact
     // Arrange
     var moviePublicId = _faker.Random.AlphaNumeric(10);
 
-    await Sender.Send(BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 1), TestContext.Current.CancellationToken);
-    await Sender.Send(BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 2), TestContext.Current.CancellationToken);
-    await Sender.Send(BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 3), TestContext.Current.CancellationToken);
-    await Sender.Send(BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 4), TestContext.Current.CancellationToken);
+    await Sender.Send(
+      BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 1),
+      TestContext.Current.CancellationToken
+    );
+    await Sender.Send(
+      BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 2),
+      TestContext.Current.CancellationToken
+    );
+    await Sender.Send(
+      BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 3),
+      TestContext.Current.CancellationToken
+    );
+    await Sender.Send(
+      BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 4),
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
-    var honorific = await DbContext.MovieHonorifics
-      .FirstOrDefaultAsync(h => h.MoviePublicId == moviePublicId, TestContext.Current.CancellationToken);
+    var honorific = await DbContext.MovieHonorifics.FirstOrDefaultAsync(
+      h => h.MoviePublicId == moviePublicId,
+      TestContext.Current.CancellationToken
+    );
 
     honorific.Should().NotBeNull();
     honorific.PositionHonorific.Should().HaveFlag(MoviePositionHonorific.TheCycle);
@@ -167,13 +202,24 @@ public sealed class UpdateMovieHonorificTests(ReportingIntegrationTestWebAppFact
     // Arrange
     var moviePublicId = _faker.Random.AlphaNumeric(10);
 
-    await Sender.Send(BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 1), TestContext.Current.CancellationToken);
-    await Sender.Send(BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 2), TestContext.Current.CancellationToken);
-    await Sender.Send(BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 3), TestContext.Current.CancellationToken);
+    await Sender.Send(
+      BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 1),
+      TestContext.Current.CancellationToken
+    );
+    await Sender.Send(
+      BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 2),
+      TestContext.Current.CancellationToken
+    );
+    await Sender.Send(
+      BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 3),
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
-    var honorific = await DbContext.MovieHonorifics
-      .FirstOrDefaultAsync(h => h.MoviePublicId == moviePublicId, TestContext.Current.CancellationToken);
+    var honorific = await DbContext.MovieHonorifics.FirstOrDefaultAsync(
+      h => h.MoviePublicId == moviePublicId,
+      TestContext.Current.CancellationToken
+    );
 
     honorific.Should().NotBeNull();
     honorific.PositionHonorific.Should().NotHaveFlag(MoviePositionHonorific.TheCycle);
@@ -190,14 +236,20 @@ public sealed class UpdateMovieHonorificTests(ReportingIntegrationTestWebAppFact
     var moviePublicId = _faker.Random.AlphaNumeric(10);
 
     // first pick — no honorific change (stays None)
-    await Sender.Send(BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 1), TestContext.Current.CancellationToken);
+    await Sender.Send(
+      BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 1),
+      TestContext.Current.CancellationToken
+    );
 
     // second pick — appearance honorific changes to MarqueeOfFame
-    await Sender.Send(BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 1), TestContext.Current.CancellationToken);
+    await Sender.Send(
+      BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: 1),
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
-    var history = await DbContext.MoviesHonorificHistory
-      .Where(h => h.MoviePublicId == moviePublicId)
+    var history = await DbContext
+      .MoviesHonorificHistory.Where(h => h.MoviePublicId == moviePublicId)
       .ToListAsync(TestContext.Current.CancellationToken);
 
     history.Should().NotBeEmpty("a history record is written when the honorific changes");
@@ -211,7 +263,11 @@ public sealed class UpdateMovieHonorificTests(ReportingIntegrationTestWebAppFact
   {
     for (var i = 0; i < count; i++)
     {
-      var command = BuildCommand(moviePublicId, _faker.Random.AlphaNumeric(10), boardPosition: i + 1);
+      var command = BuildCommand(
+        moviePublicId,
+        _faker.Random.AlphaNumeric(10),
+        boardPosition: i + 1
+      );
       await Sender.Send(command, TestContext.Current.CancellationToken);
     }
   }
@@ -219,14 +275,15 @@ public sealed class UpdateMovieHonorificTests(ReportingIntegrationTestWebAppFact
   private static UpdateMovieHonorificCommand BuildCommand(
     string moviePublicId,
     string draftPartPublicId,
-    int boardPosition)
+    int boardPosition
+  )
   {
     return new UpdateMovieHonorificCommand
     {
       MoviePublicId = moviePublicId,
       MovieTitle = "Test Movie",
       DraftPartPublicId = draftPartPublicId,
-      BoardPosition = boardPosition
+      BoardPosition = boardPosition,
     };
   }
 }

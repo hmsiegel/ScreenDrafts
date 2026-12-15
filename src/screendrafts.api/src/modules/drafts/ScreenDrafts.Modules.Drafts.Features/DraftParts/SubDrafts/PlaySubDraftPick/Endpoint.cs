@@ -8,12 +8,12 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<PlaySubDraftPickRequest, C
     Description(x =>
     {
       x.WithTags(DraftsOpenApi.Tags.DraftParts)
-      .WithName(DraftsOpenApi.Names.SubDrafts_PlayPick)
-      .Produces<CreatedResponse>(StatusCodes.Status201Created)
-      .Produces(StatusCodes.Status400BadRequest)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden)
-      .Produces(StatusCodes.Status404NotFound);
+        .WithName(DraftsOpenApi.Names.SubDrafts_PlayPick)
+        .Produces<CreatedResponse>(StatusCodes.Status201Created)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden)
+        .Produces(StatusCodes.Status404NotFound);
     });
     Policies(DraftsAuth.Permissions.PickAdd);
   }
@@ -44,16 +44,19 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<PlaySubDraftPickRequest, C
       PlayOrder = req.PlayOrder,
       ParticipantPublicId = req.ParticipantPublicId,
       ParticipantKind = participantKind,
-      ActedByPublicId = actorPublicId
+      ActedByPublicId = actorPublicId,
     };
 
     var result = await Sender.Send(command, ct);
 
     await this.SendCreatedAsync(
       result.Map(id => new CreatedIdResponse(id.Value)),
-      created => DraftPartLocations.SubDraftById(
-        draftPartPublicId: req.DraftPartPublicId,
-        subDraftPublicId: req.SubDraftPublicId),
-       ct);
+      created =>
+        DraftPartLocations.SubDraftById(
+          draftPartPublicId: req.DraftPartPublicId,
+          subDraftPublicId: req.SubDraftPublicId
+        ),
+      ct
+    );
   }
 }

@@ -61,9 +61,7 @@ public sealed class SearchDraftsTests(GuestDraftsIntegrationTestWebAppFactory fa
     var owner = await CreateUserAsync();
     var participant = await CreateUserAsync();
     var draftPublicId = await CreateGuestDraftAsync(owner.UserPublicId);
-    (
-      await AddParticipantAsync(draftPublicId, owner.UserPublicId, participant.GuestDrafterPublicId)
-    )
+    (await AddParticipantAsync(draftPublicId, owner.UserPublicId, participant.GuestDrafterPublicId))
       .IsSuccess.Should()
       .BeTrue();
 
@@ -251,7 +249,13 @@ public sealed class SearchDraftsTests(GuestDraftsIntegrationTestWebAppFactory fa
       .IsSuccess.Should()
       .BeTrue();
 
-    (await SetGuestDraftStatusAsync(guestDraftPublicId, owner.UserPublicId, DraftStatusAction.Start))
+    (
+      await SetGuestDraftStatusAsync(
+        guestDraftPublicId,
+        owner.UserPublicId,
+        DraftStatusAction.Start
+      )
+    )
       .IsSuccess.Should()
       .BeTrue();
 

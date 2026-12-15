@@ -5,8 +5,10 @@ internal sealed class Validator : AbstractValidator<CreatePersonCommand>
   public Validator()
   {
     RuleFor(x => x)
-      .Must(x => x.UserId.HasValue ||
-      (!string.IsNullOrWhiteSpace(x.FirstName) && !string.IsNullOrWhiteSpace(x.LastName)))
+      .Must(x =>
+        x.UserId.HasValue
+        || (!string.IsNullOrWhiteSpace(x.FirstName) && !string.IsNullOrWhiteSpace(x.LastName))
+      )
       .WithMessage("Either UserId or both First and Last Name are required.");
 
     RuleFor(x => x.UserId)
@@ -25,4 +27,3 @@ internal sealed class Validator : AbstractValidator<CreatePersonCommand>
       .WithMessage("Last Name must be between 1 and 100 characters.");
   }
 }
-

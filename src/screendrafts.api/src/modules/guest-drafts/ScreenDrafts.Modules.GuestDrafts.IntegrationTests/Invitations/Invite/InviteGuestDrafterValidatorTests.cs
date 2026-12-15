@@ -1,6 +1,5 @@
-using ValidationResult = FluentValidation.Results.ValidationResult;
-
 using InviteValidator = ScreenDrafts.Modules.GuestDrafts.Features.Invitations.Invite.Validator;
+using ValidationResult = FluentValidation.Results.ValidationResult;
 
 namespace ScreenDrafts.Modules.GuestDrafts.IntegrationTests.Invitations.Invite;
 
@@ -24,8 +23,7 @@ public sealed class InviteGuestDrafterValidatorTests
     );
 
   [Fact]
-  public void Validate_ShouldPass_WhenAllFieldsAreValid() =>
-    Validate().IsValid.Should().BeTrue();
+  public void Validate_ShouldPass_WhenAllFieldsAreValid() => Validate().IsValid.Should().BeTrue();
 
   [Theory]
   [InlineData("")]
@@ -38,7 +36,9 @@ public sealed class InviteGuestDrafterValidatorTests
     var result = Validate(draftId: draftId);
 
     result.IsValid.Should().BeFalse();
-    result.Errors.Should().Contain(e => e.PropertyName == nameof(InviteGuestDrafterCommand.GuestDraftPublicId));
+    result
+      .Errors.Should()
+      .Contain(e => e.PropertyName == nameof(InviteGuestDrafterCommand.GuestDraftPublicId));
   }
 
   [Theory]

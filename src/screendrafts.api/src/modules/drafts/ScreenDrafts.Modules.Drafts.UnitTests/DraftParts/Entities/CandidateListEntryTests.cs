@@ -18,7 +18,8 @@ public class CandidateListEntryTests : DraftsBaseTest
       draftPartPublicId: draftPart.PublicId,
       tmdbId: tmdbId,
       movieId: null,
-      addedByPublicId: addedBy);
+      addedByPublicId: addedBy
+    );
 
     result.IsSuccess.Should().BeTrue();
   }
@@ -33,7 +34,8 @@ public class CandidateListEntryTests : DraftsBaseTest
       draftPartPublicId: draftPart.PublicId,
       tmdbId: Faker.Random.Int(1, 1_000_000),
       movieId: null,
-      addedByPublicId: "u_" + Faker.Random.AlphaNumeric(17));
+      addedByPublicId: "u_" + Faker.Random.AlphaNumeric(17)
+    );
 
     result.Value.IsPending.Should().BeTrue();
     result.Value.MovieId.Should().BeNull();
@@ -50,7 +52,8 @@ public class CandidateListEntryTests : DraftsBaseTest
       draftPartPublicId: draftPart.PublicId,
       tmdbId: Faker.Random.Int(1, 1_000_000),
       movieId: movieId,
-      addedByPublicId: "u_" + Faker.Random.AlphaNumeric(17));
+      addedByPublicId: "u_" + Faker.Random.AlphaNumeric(17)
+    );
 
     result.Value.IsPending.Should().BeFalse();
     result.Value.MovieId.Should().Be(movieId);
@@ -71,7 +74,8 @@ public class CandidateListEntryTests : DraftsBaseTest
       tmdbId: tmdbId,
       movieId: movieId,
       addedByPublicId: addedBy,
-      notes: notes);
+      notes: notes
+    );
 
     var entry = result.Value;
     entry.DraftPartId.Should().Be(draftPart.Id);
@@ -92,7 +96,8 @@ public class CandidateListEntryTests : DraftsBaseTest
       draftPartPublicId: draftPart.PublicId,
       tmdbId: Faker.Random.Int(1, 1_000_000),
       movieId: null,
-      addedByPublicId: "u_" + Faker.Random.AlphaNumeric(17));
+      addedByPublicId: "u_" + Faker.Random.AlphaNumeric(17)
+    );
 
     result.Value.Notes.Should().BeNull();
   }
@@ -110,7 +115,8 @@ public class CandidateListEntryTests : DraftsBaseTest
       movieId: null,
       addedByPublicId: "u_" + Faker.Random.AlphaNumeric(17),
       notes: null,
-      id: entryId);
+      id: entryId
+    );
 
     result.Value.Id.Should().Be(entryId);
   }
@@ -125,14 +131,16 @@ public class CandidateListEntryTests : DraftsBaseTest
       draftPartPublicId: draftPart.PublicId,
       tmdbId: Faker.Random.Int(1, 500_000),
       movieId: null,
-      addedByPublicId: "u_" + Faker.Random.AlphaNumeric(17));
+      addedByPublicId: "u_" + Faker.Random.AlphaNumeric(17)
+    );
 
     var result2 = CandidateListEntry.Create(
       draftPartId: draftPart.Id,
       draftPartPublicId: draftPart.PublicId,
       tmdbId: Faker.Random.Int(500_001, 1_000_000),
       movieId: null,
-      addedByPublicId: "u_" + Faker.Random.AlphaNumeric(17));
+      addedByPublicId: "u_" + Faker.Random.AlphaNumeric(17)
+    );
 
     result1.Value.Id.Should().NotBe(result2.Value.Id);
   }
@@ -148,7 +156,8 @@ public class CandidateListEntryTests : DraftsBaseTest
       draftPartPublicId: draftPart.PublicId,
       tmdbId: Faker.Random.Int(1, 1_000_000),
       movieId: null,
-      addedByPublicId: "u_" + Faker.Random.AlphaNumeric(17));
+      addedByPublicId: "u_" + Faker.Random.AlphaNumeric(17)
+    );
 
     result.Value.CreatedOnUtc.Should().BeOnOrAfter(before);
   }
@@ -220,11 +229,14 @@ public class CandidateListEntryTests : DraftsBaseTest
   private static CandidateListEntry CreatePendingEntry()
   {
     var draftPart = CreateDraftPart();
-    return CandidateListEntry.Create(
-      draftPartId: draftPart.Id,
-      draftPartPublicId: draftPart.PublicId,
-      tmdbId: Faker.Random.Int(1, 1_000_000),
-      movieId: null,
-      addedByPublicId: "u_" + Faker.Random.AlphaNumeric(17)).Value;
+    return CandidateListEntry
+      .Create(
+        draftPartId: draftPart.Id,
+        draftPartPublicId: draftPart.PublicId,
+        tmdbId: Faker.Random.Int(1, 1_000_000),
+        movieId: null,
+        addedByPublicId: "u_" + Faker.Random.AlphaNumeric(17)
+      )
+      .Value;
   }
 }

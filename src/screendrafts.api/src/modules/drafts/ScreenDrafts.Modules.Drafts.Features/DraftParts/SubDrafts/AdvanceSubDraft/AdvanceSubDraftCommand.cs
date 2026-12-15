@@ -5,4 +5,3 @@ internal sealed record AdvanceSubDraftCommand : ICommand
   public required string DraftPartPublicId { get; init; }
   public required string SubDraftPublicId { get; init; }
 }
-

@@ -1,4 +1,5 @@
 ﻿namespace ScreenDrafts.Gateway.Middleware;
+
 internal sealed class LogContextTraceLoggingMiddleware(RequestDelegate next)
 {
   private readonly RequestDelegate _next = next;

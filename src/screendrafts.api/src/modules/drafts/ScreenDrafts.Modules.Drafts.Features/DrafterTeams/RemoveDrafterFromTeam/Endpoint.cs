@@ -8,11 +8,11 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<RemoveDrafterFromTeamReque
     Description(x =>
     {
       x.WithTags(DraftsOpenApi.Tags.DrafterTeams)
-      .WithName(DraftsOpenApi.Names.DrafterTeams_RemoveDrafterFromTeam)
-      .Produces(StatusCodes.Status204NoContent)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden)
-      .Produces(StatusCodes.Status404NotFound);
+        .WithName(DraftsOpenApi.Names.DrafterTeams_RemoveDrafterFromTeam)
+        .Produces(StatusCodes.Status204NoContent)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden)
+        .Produces(StatusCodes.Status404NotFound);
     });
     Policies(DraftsAuth.Permissions.DrafterTeamMembers);
   }
@@ -22,7 +22,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<RemoveDrafterFromTeamReque
     var command = new RemoveDrafterFromTeamCommand
     {
       DrafterTeamId = req.DrafterTeamId,
-      DrafterId = req.DrafterId
+      DrafterId = req.DrafterId,
     };
 
     var result = await Sender.Send(command, ct);

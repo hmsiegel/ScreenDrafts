@@ -7,8 +7,8 @@ internal sealed partial class MovieImdbSeeder(
   ILogger<MovieImdbSeeder> logger,
   ICsvFileService csvFileService,
   ISender sender,
-  IPublicIdGenerator publicIdGenerator)
-  : MovieBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
+  IPublicIdGenerator publicIdGenerator
+) : MovieBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
 {
   public int Order => 1;
 
@@ -28,7 +28,8 @@ internal sealed partial class MovieImdbSeeder(
 
     var csvRows = ReadCsv<MovieCsvModel>(
       new SeedFile(FileNames.MovieSeeder, SeedFileType.Csv),
-      TableName);
+      TableName
+    );
 
     if (csvRows.Count == 0)
     {
@@ -42,42 +43,53 @@ internal sealed partial class MovieImdbSeeder(
 
     var tmdbIdList = tmdbRows.Select(r => r.TmdbId!.Value).ToList();
 
-    var igdbIds = csvRows
-      .Where(r => r.IgdbId.HasValue)
-      .Select(r => r.IgdbId!.Value)
-      .ToList();
+    var igdbIds = csvRows.Where(r => r.IgdbId.HasValue).Select(r => r.IgdbId!.Value).ToList();
 
     var imdbIds = csvRows
       .Where(r => !r.TmdbId.HasValue && !r.IgdbId.HasValue && !string.IsNullOrWhiteSpace(r.ImdbId))
       .Select(r => r.ImdbId!)
       .ToList();
 
-    var existingTmdbPairs = tmdbIdList.Count > 0
-      ? [.. (await _dbContext.Media
-          .Where(m => m.TmdbId.HasValue && tmdbIdList.Contains(m.TmdbId.Value))
-          .Select(m => new { m.TmdbId, MediaTypeValue = m.MediaType.Value })
-          .ToListAsync(cancellationToken))
-          .Select(m => (m.TmdbId!.Value, m.MediaTypeValue))]
-      : new HashSet<(int, int)>();
+    var existingTmdbPairs =
+      tmdbIdList.Count > 0
+        ?
+        [
+          .. (
+            await _dbContext
+              .Media.Where(m => m.TmdbId.HasValue && tmdbIdList.Contains(m.TmdbId.Value))
+              .Select(m => new { m.TmdbId, MediaTypeValue = m.MediaType.Value })
+              .ToListAsync(cancellationToken)
+          ).Select(m => (m.TmdbId!.Value, m.MediaTypeValue)),
+        ]
+        : new HashSet<(int, int)>();
 
-    var existingIgdbIds = igdbIds.Count > 0
-      ? await _dbContext.Media
-          .Where(m => m.IgdbId.HasValue && igdbIds.Contains(m.IgdbId.Value))
+    var existingIgdbIds =
+      igdbIds.Count > 0
+        ? await _dbContext
+          .Media.Where(m => m.IgdbId.HasValue && igdbIds.Contains(m.IgdbId.Value))
           .Select(m => m.IgdbId!.Value)
           .ToHashSetAsync(cancellationToken)
-      : [];
+        : [];
 
-    var existingImdbIds = imdbIds.Count > 0
-      ? await _dbContext.Media
-          .Where(m => m.ImdbId != null && imdbIds.Contains(m.ImdbId))
+    var existingImdbIds =
+      imdbIds.Count > 0
+        ? await _dbContext
+          .Media.Where(m => m.ImdbId != null && imdbIds.Contains(m.ImdbId))
           .Select(m => m.ImdbId!)
           .ToHashSetAsync(cancellationToken)
-      : [];
+        : [];
 
-    var newRows = csvRows.Where(r =>
-      (r.TmdbId.HasValue && !existingTmdbPairs.Contains((r.TmdbId.Value, r.MediaType))) ||
-      (r.IgdbId.HasValue && !existingIgdbIds.Contains(r.IgdbId.Value)) ||
-      (!r.TmdbId.HasValue && !r.IgdbId.HasValue && !string.IsNullOrWhiteSpace(r.ImdbId) && !existingImdbIds.Contains(r.ImdbId)))
+    var newRows = csvRows
+      .Where(r =>
+        (r.TmdbId.HasValue && !existingTmdbPairs.Contains((r.TmdbId.Value, r.MediaType)))
+        || (r.IgdbId.HasValue && !existingIgdbIds.Contains(r.IgdbId.Value))
+        || (
+          !r.TmdbId.HasValue
+          && !r.IgdbId.HasValue
+          && !string.IsNullOrWhiteSpace(r.ImdbId)
+          && !existingImdbIds.Contains(r.ImdbId)
+        )
+      )
       .ToList();
 
     if (newRows.Count == 0)
@@ -101,7 +113,7 @@ internal sealed partial class MovieImdbSeeder(
           ImdbId = row.ImdbId,
           TvSeriesTmdbId = row.TvSeriesTmdbId,
           SeasonNumber = row.SeasonNumber,
-          EpisodeNumber = row.EpisodeNumber
+          EpisodeNumber = row.EpisodeNumber,
         };
         var fetchResponse = await _sender.Send(fetchCommand, cancellationToken);
 
@@ -115,7 +127,6 @@ internal sealed partial class MovieImdbSeeder(
           Log_FailedToFetchMedia(id);
           continue;
         }
-
 
         var r = fetchResponse.Value;
         var publicId = _publicIdGenerator.GeneratePublicId(PublicIdPrefixes.Media);
@@ -141,26 +152,32 @@ internal sealed partial class MovieImdbSeeder(
           Actors = [.. r.Actors.Select(a => new PersonRequest(a.Name, a.ImdbId, a.TmdbId))],
           Writers = [.. r.Writers.Select(w => new PersonRequest(w.Name, w.ImdbId, w.TmdbId))],
           Producers = [.. r.Producers.Select(p => new PersonRequest(p.Name, p.ImdbId, p.TmdbId))],
-          ProductionCompanies = [.. r.ProductionCompanies.Select(pc => new ProductionCompanyRequest(pc.Name, pc.ImdbId, pc.TmdbId))]
+          ProductionCompanies =
+          [
+            .. r.ProductionCompanies.Select(pc => new ProductionCompanyRequest(
+              pc.Name,
+              pc.ImdbId,
+              pc.TmdbId
+            )),
+          ],
         };
-
 
         var addResult = await _sender.Send(addCommand, cancellationToken);
 
         if (addResult.IsFailure)
         {
-          var errorMessages = addResult.Errors
-            .SelectMany(e => e is ValidationError ve
+          var errorMessages = addResult.Errors.SelectMany(e =>
+            e is ValidationError ve
               ? ve.Errors.Select(innerError => $"{innerError.Code}: {innerError.Description}")
-              : [$"{e.Code}: {e.Description}"]);
+              : [$"{e.Code}: {e.Description}"]
+          );
 
           var id = row.TmdbId?.ToString(CultureInfo.InvariantCulture)
             ?? row.IgdbId?.ToString(CultureInfo.InvariantCulture)
             ?? row.ImdbId
             ?? "unknown";
 
-          Log_FailedToAddMedia(id, fetchResponse.Value.Title,
-            string.Join(", ", errorMessages));
+          Log_FailedToAddMedia(id, fetchResponse.Value.Title, string.Join(", ", errorMessages));
           continue;
         }
       }
@@ -176,12 +193,21 @@ internal sealed partial class MovieImdbSeeder(
 #pragma warning restore S3267
   }
 
-  [LoggerMessage(Level = LogLevel.Warning, Message = "Failed to fetch media details for ID: {id}. Skipping.")]
+  [LoggerMessage(
+    Level = LogLevel.Warning,
+    Message = "Failed to fetch media details for ID: {id}. Skipping."
+  )]
   private partial void Log_FailedToFetchMedia(string id);
 
-  [LoggerMessage(Level = LogLevel.Error, Message = "An error occurred while fetching media details for ID: {id}. Error message: {message}. Skipping.")]
+  [LoggerMessage(
+    Level = LogLevel.Error,
+    Message = "An error occurred while fetching media details for ID: {id}. Error message: {message}. Skipping."
+  )]
   private partial void Log_ErrorFetchingMedia(string message, string id);
 
-  [LoggerMessage(Level = LogLevel.Error, Message = "Failed to add media with ID: {id} - Title: {title}. Error: {errors}")]
+  [LoggerMessage(
+    Level = LogLevel.Error,
+    Message = "Failed to add media with ID: {id} - Title: {title}. Error: {errors}"
+  )]
   private partial void Log_FailedToAddMedia(string id, string title, string errors);
 }

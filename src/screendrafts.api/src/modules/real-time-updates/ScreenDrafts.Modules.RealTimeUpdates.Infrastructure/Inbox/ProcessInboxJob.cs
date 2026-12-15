@@ -20,12 +20,19 @@ internal sealed class ProcessInboxJob(
     integrationEventDispatcher;
   private readonly InboxOptions _inboxOptions = inboxOptions.Value;
 
-  public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken = default)
+  public async ValueTask Execute(
+    IJobExecutionContext context,
+    CancellationToken cancellationToken = default
+  )
   {
     InboxLoggingMessages.BeginningToProcessInboxMessages(_logger, ModuleName);
 
-    await using DbConnection connection = await _dbConnectionFactory.OpenConnectionAsync(CancellationToken.None);
-    await using DbTransaction transaction = await connection.BeginTransactionAsync(CancellationToken.None);
+    await using DbConnection connection = await _dbConnectionFactory.OpenConnectionAsync(
+      CancellationToken.None
+    );
+    await using DbTransaction transaction = await connection.BeginTransactionAsync(
+      CancellationToken.None
+    );
 
     IReadOnlyList<InboxMessageResponse> inboxMessages = await GetInboxMessagesAsync(
       connection,

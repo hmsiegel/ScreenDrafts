@@ -26,22 +26,26 @@ internal sealed class DrafterTeamRepository(DraftsDbContext dbContext) : IDrafte
 
   public async Task<List<DrafterTeam>> GetAllAsync(CancellationToken cancellationToken)
   {
-    return await _dbContext.DrafterTeams
-      .Include(x => x.Drafters)
-      .ToListAsync(cancellationToken);
+    return await _dbContext.DrafterTeams.Include(x => x.Drafters).ToListAsync(cancellationToken);
   }
 
-  public async Task<DrafterTeam?> GetByIdAsync(DrafterTeamId drafterTeamId, CancellationToken cancellationToken)
+  public async Task<DrafterTeam?> GetByIdAsync(
+    DrafterTeamId drafterTeamId,
+    CancellationToken cancellationToken
+  )
   {
-    return await _dbContext.DrafterTeams
-      .Include(x => x.Drafters)
+    return await _dbContext
+      .DrafterTeams.Include(x => x.Drafters)
       .SingleOrDefaultAsync(d => d.Id == drafterTeamId, cancellationToken);
   }
 
-  public async Task<DrafterTeam?> GetByPublicIdAsync(string publicId, CancellationToken cancellationToken)
+  public async Task<DrafterTeam?> GetByPublicIdAsync(
+    string publicId,
+    CancellationToken cancellationToken
+  )
   {
-    return await _dbContext.DrafterTeams
-      .Include(x => x.Drafters)
+    return await _dbContext
+      .DrafterTeams.Include(x => x.Drafters)
       .SingleOrDefaultAsync(d => d.PublicId == publicId, cancellationToken);
   }
 

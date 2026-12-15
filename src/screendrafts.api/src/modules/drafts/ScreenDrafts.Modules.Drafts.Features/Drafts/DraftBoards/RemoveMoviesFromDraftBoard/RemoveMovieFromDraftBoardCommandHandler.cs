@@ -4,17 +4,24 @@ internal sealed class RemoveMovieFromDraftBoardCommandHandler(
   IDraftBoardRepository draftBoardRepository,
   IDraftRepository draftRepository,
   DraftBoardParticipantResolver draftParticipantResolver,
-  ICacheService cacheService)
-  : ICommandHandler<RemoveMovieFromDraftBoardCommand>
+  ICacheService cacheService
+) : ICommandHandler<RemoveMovieFromDraftBoardCommand>
 {
   private readonly IDraftBoardRepository _draftBoardRepository = draftBoardRepository;
   private readonly IDraftRepository _draftRepository = draftRepository;
-  private readonly DraftBoardParticipantResolver _draftBoardParticipantResolver = draftParticipantResolver;
+  private readonly DraftBoardParticipantResolver _draftBoardParticipantResolver =
+    draftParticipantResolver;
   private readonly ICacheService _cacheService = cacheService;
 
-  public async Task<Result> Handle(RemoveMovieFromDraftBoardCommand request, CancellationToken cancellationToken)
+  public async Task<Result> Handle(
+    RemoveMovieFromDraftBoardCommand request,
+    CancellationToken cancellationToken
+  )
   {
-    var resolved = await _draftBoardParticipantResolver.ResolveAsync(request.UserPublicId, cancellationToken);
+    var resolved = await _draftBoardParticipantResolver.ResolveAsync(
+      request.UserPublicId,
+      cancellationToken
+    );
 
     if (resolved is null)
     {
@@ -31,7 +38,8 @@ internal sealed class RemoveMovieFromDraftBoardCommandHandler(
     var board = await _draftBoardRepository.GetByDraftAndParticipantAsync(
       draftId: draft.Id,
       participantId: resolved.Participant,
-      cancellationToken: cancellationToken);
+      cancellationToken: cancellationToken
+    );
 
     if (board is null)
     {
@@ -41,10 +49,9 @@ internal sealed class RemoveMovieFromDraftBoardCommandHandler(
     var removeResult = board.RemoveItem(request.TmdbId);
 
     await _cacheService.RemoveAsync(
-      key: DraftsCacheKeys.DraftBoard(
-        draftPublicId: request.DraftId,
-        userId: resolved.UserId),
-      cancellationToken: cancellationToken);
+      key: DraftsCacheKeys.DraftBoard(draftPublicId: request.DraftId, userId: resolved.UserId),
+      cancellationToken: cancellationToken
+    );
 
     _draftBoardRepository.Update(board);
 

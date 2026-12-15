@@ -2,10 +2,7 @@
 
 public sealed class PredictionContestant : Entity<ContestantId>
 {
-  private PredictionContestant(
-    string publicId,
-    Person person,
-    ContestantId? id = null)
+  private PredictionContestant(string publicId, Person person, ContestantId? id = null)
     : base(id ?? ContestantId.CreateUnique())
   {
     PublicId = publicId;
@@ -14,23 +11,18 @@ public sealed class PredictionContestant : Entity<ContestantId>
     DisplayName = person.DisplayName!;
   }
 
-  private PredictionContestant()
-  {
-  }
+  private PredictionContestant() { }
 
   public string PublicId { get; private set; } = default!;
   public Person Person { get; private set; } = default!;
-  public PersonId? PersonId { get; private set; }     // link to People if available
+  public PersonId? PersonId { get; private set; } // link to People if available
   public string DisplayName { get; private set; } = "";
   public bool IsActive { get; private set; } = true;
 
   public static PredictionContestant Create(Person person, string publicId, ContestantId? id = null)
   {
     ArgumentNullException.ThrowIfNull(person);
-    return new PredictionContestant(
-      person: person,
-      publicId: publicId,
-      id: id);
+    return new PredictionContestant(person: person, publicId: publicId, id: id);
   }
 
   public void Deactivate()

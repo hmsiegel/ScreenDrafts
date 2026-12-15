@@ -33,17 +33,17 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
   // Step 1: CreateDraft
   // ───────────────────────────────────────────────────────────────────────────
 
-  protected async Task<string> CreateDraftAsync(
-    string title,
-    int draftType,
-    string seriesId)
+  protected async Task<string> CreateDraftAsync(string title, int draftType, string seriesId)
   {
-    var result = await Sender.Send(new CreateDraftCommand
-    {
-      Title = title,
-      DraftType = draftType,
-      SeriesId = seriesId
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateDraftCommand
+      {
+        Title = title,
+        DraftType = draftType,
+        SeriesId = seriesId,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     result.IsSuccess.Should().BeTrue($"CreateDraft '{title}' must succeed");
     return result.Value;
@@ -57,12 +57,13 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
     string draftPublicId,
     int partIndex,
     int minPosition,
-    int maxPosition)
+    int maxPosition
+  )
   {
     // CreateDraft auto-creates part index 1 (min=1, max=7) when no Parts are supplied.
     // Reuse/reconfigure that auto-created part instead of colliding with it.
-    var existingPart = await DbContext.Drafts
-      .Where(d => d.PublicId == draftPublicId)
+    var existingPart = await DbContext
+      .Drafts.Where(d => d.PublicId == draftPublicId)
       .SelectMany(d => d.Parts)
       .FirstOrDefaultAsync(p => p.PartIndex == partIndex, TestContext.Current.CancellationToken);
 
@@ -71,20 +72,25 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
       if (existingPart.MinPosition != minPosition || existingPart.MaxPosition != maxPosition)
       {
         var updateResult = existingPart.SetPartPositions(minPosition, maxPosition);
-        updateResult.IsSuccess.Should().BeTrue($"updating part index={partIndex} positions must succeed");
+        updateResult
+          .IsSuccess.Should()
+          .BeTrue($"updating part index={partIndex} positions must succeed");
         await DbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
       }
 
       return existingPart.PublicId;
     }
 
-    var result = await Sender.Send(new CreateDraftPartCommand
-    {
-      DraftPublicId = draftPublicId,
-      PartIndex = partIndex,
-      MinimumPosition = minPosition,
-      MaximumPosition = maxPosition
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateDraftPartCommand
+      {
+        DraftPublicId = draftPublicId,
+        PartIndex = partIndex,
+        MinimumPosition = minPosition,
+        MaximumPosition = maxPosition,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     result.IsSuccess.Should().BeTrue($"CreateDraftPart index={partIndex} must succeed");
     return result.Value;
@@ -96,24 +102,30 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
 
   protected async Task AddDrafterParticipantAsync(string draftPartPublicId, string drafterPublicId)
   {
-    var result = await Sender.Send(new AddParticipantToDraftPartCommand
-    {
-      DraftPartId = draftPartPublicId,
-      ParticipantPublicId = drafterPublicId,
-      ParticipantKind = ParticipantKind.Drafter
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new AddParticipantToDraftPartCommand
+      {
+        DraftPartId = draftPartPublicId,
+        ParticipantPublicId = drafterPublicId,
+        ParticipantKind = ParticipantKind.Drafter,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     result.IsSuccess.Should().BeTrue($"AddParticipant drafter={drafterPublicId} must succeed");
   }
 
   protected async Task AddTeamParticipantAsync(string draftPartPublicId, string teamPublicId)
   {
-    var result = await Sender.Send(new AddParticipantToDraftPartCommand
-    {
-      DraftPartId = draftPartPublicId,
-      ParticipantPublicId = teamPublicId,
-      ParticipantKind = ParticipantKind.Team
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new AddParticipantToDraftPartCommand
+      {
+        DraftPartId = draftPartPublicId,
+        ParticipantPublicId = teamPublicId,
+        ParticipantKind = ParticipantKind.Team,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     result.IsSuccess.Should().BeTrue($"AddParticipant team={teamPublicId} must succeed");
   }
@@ -121,12 +133,15 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
   protected async Task AddCommunityParticipantAsync(string draftPartPublicId)
   {
     var communityId = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
-    await Sender.Send(new AddParticipantToDraftPartCommand
-    {
-      DraftPartId = draftPartPublicId,
-      ParticipantPublicId = communityId,
-      ParticipantKind = ParticipantKind.Community
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddParticipantToDraftPartCommand
+      {
+        DraftPartId = draftPartPublicId,
+        ParticipantPublicId = communityId,
+        ParticipantKind = ParticipantKind.Community,
+      },
+      TestContext.Current.CancellationToken
+    );
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -135,24 +150,30 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
 
   protected async Task AddPrimaryHostAsync(string draftPartPublicId, string hostPublicId)
   {
-    var result = await Sender.Send(new AddHostToDraftPartCommand
-    {
-      DraftPartId = draftPartPublicId,
-      HostPublicId = hostPublicId,
-      HostRole = HostRole.Primary
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new AddHostToDraftPartCommand
+      {
+        DraftPartId = draftPartPublicId,
+        HostPublicId = hostPublicId,
+        HostRole = HostRole.Primary,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     result.IsSuccess.Should().BeTrue($"AddHost primary={hostPublicId} must succeed");
   }
 
   protected async Task AddCoHostAsync(string draftPartPublicId, string hostPublicId)
   {
-    var result = await Sender.Send(new AddHostToDraftPartCommand
-    {
-      DraftPartId = draftPartPublicId,
-      HostPublicId = hostPublicId,
-      HostRole = HostRole.CoHost
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new AddHostToDraftPartCommand
+      {
+        DraftPartId = draftPartPublicId,
+        HostPublicId = hostPublicId,
+        HostRole = HostRole.CoHost,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     result.IsSuccess.Should().BeTrue($"AddHost co-host={hostPublicId} must succeed");
   }
@@ -161,13 +182,19 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
   // Step 5: SetDraftPositions
   // ───────────────────────────────────────────────────────────────────────────
 
-  internal async Task SetPositionsAsync(string draftPartPublicId, IEnumerable<DraftPositionRequest> positions)
+  internal async Task SetPositionsAsync(
+    string draftPartPublicId,
+    IEnumerable<DraftPositionRequest> positions
+  )
   {
-    var result = await Sender.Send(new SetDraftPositionsCommand
-    {
-      DraftPartId = draftPartPublicId,
-      Positions = positions.ToList()
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new SetDraftPositionsCommand
+      {
+        DraftPartId = draftPartPublicId,
+        Positions = positions.ToList(),
+      },
+      TestContext.Current.CancellationToken
+    );
 
     result.IsSuccess.Should().BeTrue("SetDraftPositions must succeed");
   }
@@ -180,17 +207,23 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
     string draftPartPublicId,
     string positionPublicId,
     string participantPublicId,
-    ParticipantKind kind)
+    ParticipantKind kind
+  )
   {
-    var result = await Sender.Send(new AssignParticipantToDraftPositionCommand
-    {
-      DraftPartId = draftPartPublicId,
-      PositionPublicId = positionPublicId,
-      ParticipantPublicId = participantPublicId,
-      ParticipantKind = kind
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new AssignParticipantToDraftPositionCommand
+      {
+        DraftPartId = draftPartPublicId,
+        PositionPublicId = positionPublicId,
+        ParticipantPublicId = participantPublicId,
+        ParticipantKind = kind,
+      },
+      TestContext.Current.CancellationToken
+    );
 
-    result.IsSuccess.Should().BeTrue($"AssignParticipantToPosition {participantPublicId} must succeed");
+    result
+      .IsSuccess.Should()
+      .BeTrue($"AssignParticipantToPosition {participantPublicId} must succeed");
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -199,12 +232,15 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
 
   protected async Task StartDraftPartAsync(string draftPublicId, int partIndex = 1)
   {
-    var result = await Sender.Send(new SetDraftPartStatusCommand
-    {
-      DraftPublicId = draftPublicId,
-      PartIndex = partIndex,
-      Action = DraftPartStatusAction.Start
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new SetDraftPartStatusCommand
+      {
+        DraftPublicId = draftPublicId,
+        PartIndex = partIndex,
+        Action = DraftPartStatusAction.Start,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     result.IsSuccess.Should().BeTrue($"StartDraftPart part={partIndex} must succeed");
   }
@@ -215,20 +251,26 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
 
   protected async Task AssignTriviaAsync(
     string draftPartPublicId,
-    IEnumerable<(string participantPublicId, ParticipantKind kind, int placement, int questionsWon)> results)
+    IEnumerable<(
+      string participantPublicId,
+      ParticipantKind kind,
+      int placement,
+      int questionsWon
+    )> results
+  )
   {
     var entries = results.Select(r => new TriviaResultEntry
     {
       ParticipantPublicId = r.participantPublicId,
       Kind = r.kind,
       Position = r.placement,
-      QuestionsWon = r.questionsWon
+      QuestionsWon = r.questionsWon,
     });
 
     var cmd = new AssignTriviaResultsCommand
     {
       DraftPartPublicId = draftPartPublicId,
-      Results = entries
+      Results = entries,
     };
 
     var result = await Sender.Send(cmd, TestContext.Current.CancellationToken);
@@ -246,21 +288,28 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
     string participantPublicId,
     ParticipantKind kind,
     string moviePublicId,
-    string? actedByPublicId = null)
+    string? actedByPublicId = null
+  )
   {
-    var result = await Sender.Send(new PlayPickCommand
-    {
-      DraftPartId = draftPartPublicId,
-      Position = position,
-      PlayOrder = playOrder,
-      ParticipantPublicId = participantPublicId,
-      ParticipantKind = kind,
-      MoviePublicId = moviePublicId,
-      ActedByPublicId = actedByPublicId ?? participantPublicId
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new PlayPickCommand
+      {
+        DraftPartId = draftPartPublicId,
+        Position = position,
+        PlayOrder = playOrder,
+        ParticipantPublicId = participantPublicId,
+        ParticipantKind = kind,
+        MoviePublicId = moviePublicId,
+        ActedByPublicId = actedByPublicId ?? participantPublicId,
+      },
+      TestContext.Current.CancellationToken
+    );
 
-    result.IsSuccess.Should().BeTrue(
-      $"PlayPick playOrder={playOrder} position={position} movie={moviePublicId} must succeed");
+    result
+      .IsSuccess.Should()
+      .BeTrue(
+        $"PlayPick playOrder={playOrder} position={position} movie={moviePublicId} must succeed"
+      );
   }
 
   protected async Task ApplyVetoAsync(
@@ -268,19 +317,24 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
     int playOrder,
     string participantPublicId,
     ParticipantKind kind,
-    string? actorPublicId = null)
+    string? actorPublicId = null
+  )
   {
-    var result = await Sender.Send(new ApplyVetoCommand
-    {
-      DraftPartId = draftPartPublicId,
-      PlayOrder = playOrder,
-      ParticipantPublicId = participantPublicId,
-      ParticipantKind = kind,
-      ActorPublicId = actorPublicId ?? participantPublicId
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new ApplyVetoCommand
+      {
+        DraftPartId = draftPartPublicId,
+        PlayOrder = playOrder,
+        ParticipantPublicId = participantPublicId,
+        ParticipantKind = kind,
+        ActorPublicId = actorPublicId ?? participantPublicId,
+      },
+      TestContext.Current.CancellationToken
+    );
 
-    result.IsSuccess.Should().BeTrue(
-      $"ApplyVeto playOrder={playOrder} by={participantPublicId} must succeed");
+    result
+      .IsSuccess.Should()
+      .BeTrue($"ApplyVeto playOrder={playOrder} by={participantPublicId} must succeed");
   }
 
   protected async Task ApplyVetoOverrideAsync(
@@ -288,47 +342,58 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
     int playOrder,
     string participantPublicId,
     ParticipantKind kind,
-    string? actorPublicId = null)
+    string? actorPublicId = null
+  )
   {
-    var result = await Sender.Send(new ApplyVetoOverrideCommand
-    {
-      DraftPartId = draftPartPublicId,
-      PlayOrder = playOrder,
-      ParticipantIdValue = participantPublicId,
-      ParticipantKind = kind,
-      ActorPublicId = actorPublicId ?? participantPublicId
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new ApplyVetoOverrideCommand
+      {
+        DraftPartId = draftPartPublicId,
+        PlayOrder = playOrder,
+        ParticipantIdValue = participantPublicId,
+        ParticipantKind = kind,
+        ActorPublicId = actorPublicId ?? participantPublicId,
+      },
+      TestContext.Current.CancellationToken
+    );
 
-    result.IsSuccess.Should().BeTrue(
-      $"ApplyVetoOverride playOrder={playOrder} by={participantPublicId} must succeed");
+    result
+      .IsSuccess.Should()
+      .BeTrue($"ApplyVetoOverride playOrder={playOrder} by={participantPublicId} must succeed");
   }
 
   protected async Task ApplyCommunityVetoAsync(string draftPartPublicId, int playOrder)
   {
     var communityId = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
-    var result = await Sender.Send(new ApplyVetoCommand
-    {
-      DraftPartId = draftPartPublicId,
-      PlayOrder = playOrder,
-      ParticipantPublicId = communityId,
-      ParticipantKind = ParticipantKind.Community,
-      ActorPublicId = communityId
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new ApplyVetoCommand
+      {
+        DraftPartId = draftPartPublicId,
+        PlayOrder = playOrder,
+        ParticipantPublicId = communityId,
+        ParticipantKind = ParticipantKind.Community,
+        ActorPublicId = communityId,
+      },
+      TestContext.Current.CancellationToken
+    );
 
-    result.IsSuccess.Should().BeTrue(
-      $"ApplyCommunityVeto playOrder={playOrder} must succeed");
+    result.IsSuccess.Should().BeTrue($"ApplyCommunityVeto playOrder={playOrder} must succeed");
   }
 
   protected async Task ApplyCommissionerOverrideAsync(string draftPartPublicId, int playOrder)
   {
-    var result = await Sender.Send(new ApplyCommissionerOverrideCommand
-    {
-      DraftPartId = draftPartPublicId,
-      PlayOrder = playOrder
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new ApplyCommissionerOverrideCommand
+      {
+        DraftPartId = draftPartPublicId,
+        PlayOrder = playOrder,
+      },
+      TestContext.Current.CancellationToken
+    );
 
-    result.IsSuccess.Should().BeTrue(
-      $"ApplyCommissionerOverride playOrder={playOrder} must succeed");
+    result
+      .IsSuccess.Should()
+      .BeTrue($"ApplyCommissionerOverride playOrder={playOrder} must succeed");
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -337,12 +402,15 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
 
   protected async Task CompleteDraftPartAsync(string draftPublicId, int partIndex = 1)
   {
-    var result = await Sender.Send(new SetDraftPartStatusCommand
-    {
-      DraftPublicId = draftPublicId,
-      PartIndex = partIndex,
-      Action = DraftPartStatusAction.Complete
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new SetDraftPartStatusCommand
+      {
+        DraftPublicId = draftPublicId,
+        PartIndex = partIndex,
+        Action = DraftPartStatusAction.Complete,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     result.IsSuccess.Should().BeTrue($"CompleteDraftPart part={partIndex} must succeed");
   }
@@ -353,18 +421,24 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
 
   protected async Task CreatePoolAsync(string draftPublicId)
   {
-    var result = await Sender.Send(new CreateDraftPoolCommand { PublicId = draftPublicId }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateDraftPoolCommand { PublicId = draftPublicId },
+      TestContext.Current.CancellationToken
+    );
     result.IsSuccess.Should().BeTrue("CreateDraftPool must succeed");
   }
 
   protected async Task AddMovieToPoolAsync(string draftPublicId, int tmdbId)
   {
-    var result = await Sender.Send(new AddMovieToDraftPoolCommand
-    {
-      PublicId = draftPublicId,
-      TmdbId = tmdbId,
-      MediaType = MediaType.Movie
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new AddMovieToDraftPoolCommand
+      {
+        PublicId = draftPublicId,
+        TmdbId = tmdbId,
+        MediaType = MediaType.Movie,
+      },
+      TestContext.Current.CancellationToken
+    );
     result.IsSuccess.Should().BeTrue($"AddMovieToPool tmdbId={tmdbId} must succeed");
   }
 
@@ -374,45 +448,58 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
 
   protected async Task<string> CreatePersonAsync(string firstName, string lastName)
   {
-    var result = await Sender.Send(new CreatePersonCommand
-    {
-      FirstName = firstName,
-      LastName = lastName,
-      PublicId = $"p_{Guid.NewGuid():N}"
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreatePersonCommand
+      {
+        FirstName = firstName,
+        LastName = lastName,
+        PublicId = $"p_{Guid.NewGuid():N}",
+      },
+      TestContext.Current.CancellationToken
+    );
     result.IsSuccess.Should().BeTrue($"CreatePerson {firstName} {lastName} must succeed");
     return result.Value;
   }
 
   protected async Task<string> CreateDrafterAsync(string personPublicId)
   {
-    var result = await Sender.Send(new CreateDrafterCommand(personPublicId), TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateDrafterCommand(personPublicId),
+      TestContext.Current.CancellationToken
+    );
     result.IsSuccess.Should().BeTrue($"CreateDrafter person={personPublicId} must succeed");
     return result.Value;
   }
 
   protected async Task<string> CreateHostAsync(string personPublicId)
   {
-    var result = await Sender.Send(new CreateHostCommand { PersonPublicId = personPublicId }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateHostCommand { PersonPublicId = personPublicId },
+      TestContext.Current.CancellationToken
+    );
     result.IsSuccess.Should().BeTrue($"CreateHost person={personPublicId} must succeed");
     return result.Value;
   }
 
   protected async Task<string> CreateTeamAsync(string name)
   {
-    var result = await Sender.Send(new CreateDrafterTeamCommand { Name = name }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateDrafterTeamCommand { Name = name },
+      TestContext.Current.CancellationToken
+    );
     result.IsSuccess.Should().BeTrue($"CreateDrafterTeam '{name}' must succeed");
     return result.Value;
   }
 
   protected async Task AddDrafterToTeamAsync(string teamPublicId, string drafterPublicId)
   {
-    var result = await Sender.Send(new AddDrafterToTeamCommand
-    {
-      DrafterTeamId = teamPublicId,
-      DrafterId = drafterPublicId
-    }, TestContext.Current.CancellationToken);
-    result.IsSuccess.Should().BeTrue($"AddDrafterToTeam team={teamPublicId} drafter={drafterPublicId} must succeed");
+    var result = await Sender.Send(
+      new AddDrafterToTeamCommand { DrafterTeamId = teamPublicId, DrafterId = drafterPublicId },
+      TestContext.Current.CancellationToken
+    );
+    result
+      .IsSuccess.Should()
+      .BeTrue($"AddDrafterToTeam team={teamPublicId} drafter={drafterPublicId} must succeed");
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -421,18 +508,22 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
 
   protected async Task<string> CreateSeriesAsync(
     string name = "Regular",
-    int continuityScope = 0 /* None */)
+    int continuityScope = 0 /* None */
+  )
   {
-    var result = await Sender.Send(new CreateSeriesCommand
-    {
-      Name = name,
-      Kind = SeriesKind.Regular.Value,
-      CanonicalPolicy = CanonicalPolicy.Always.Value,
-      ContinuityScope = continuityScope,
-      ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
-      AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.Standard.Value
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateSeriesCommand
+      {
+        Name = name,
+        Kind = SeriesKind.Regular.Value,
+        CanonicalPolicy = CanonicalPolicy.Always.Value,
+        ContinuityScope = continuityScope,
+        ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
+        AllowedDraftTypes = (int)DraftTypeMask.All,
+        DefaultDraftType = DraftType.Standard.Value,
+      },
+      TestContext.Current.CancellationToken
+    );
     return result.Value;
   }
 
@@ -448,10 +539,13 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
   protected async Task SetRollingInVetoesAsync(
     string draftPartPublicId,
     string drafterPublicId,
-    int count)
+    int count
+  )
   {
     var connectionFactory = ServiceScope.ServiceProvider.GetRequiredService<IDbConnectionFactory>();
-    await using var connection = await connectionFactory.OpenConnectionAsync(TestContext.Current.CancellationToken);
+    await using var connection = await connectionFactory.OpenConnectionAsync(
+      TestContext.Current.CancellationToken
+    );
 
     await connection.ExecuteAsync(
       """
@@ -465,7 +559,13 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
         AND dpp.participant_id_value = d.id
         AND dpp.participant_kind_value = 0
       """,
-      new { Count = count, DraftPartPublicId = draftPartPublicId, DrafterPublicId = drafterPublicId });
+      new
+      {
+        Count = count,
+        DraftPartPublicId = draftPartPublicId,
+        DrafterPublicId = drafterPublicId,
+      }
+    );
 
     DbContext.ChangeTracker.Clear();
   }
@@ -476,10 +576,13 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
   protected async Task SetRollingInVetoOverridesAsync(
     string draftPartPublicId,
     string drafterPublicId,
-    int count)
+    int count
+  )
   {
     var connectionFactory = ServiceScope.ServiceProvider.GetRequiredService<IDbConnectionFactory>();
-    await using var connection = await connectionFactory.OpenConnectionAsync(TestContext.Current.CancellationToken);
+    await using var connection = await connectionFactory.OpenConnectionAsync(
+      TestContext.Current.CancellationToken
+    );
 
     await connection.ExecuteAsync(
       """
@@ -493,7 +596,13 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
         AND dpp.participant_id_value = d.id
         AND dpp.participant_kind_value = 0
       """,
-      new { Count = count, DraftPartPublicId = draftPartPublicId, DrafterPublicId = drafterPublicId });
+      new
+      {
+        Count = count,
+        DraftPartPublicId = draftPartPublicId,
+        DrafterPublicId = drafterPublicId,
+      }
+    );
 
     DbContext.ChangeTracker.Clear();
   }
@@ -505,15 +614,18 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
   /// <summary>
   /// After SetDraftPositions, look up the publicId of the position with the given name.
   /// </summary>
-  protected async Task<string> GetPositionPublicIdByNameAsync(string draftPartPublicId, string positionName)
+  protected async Task<string> GetPositionPublicIdByNameAsync(
+    string draftPartPublicId,
+    string positionName
+  )
   {
-    var partId = await DbContext.DraftParts
-      .Where(dp => dp.PublicId == draftPartPublicId)
+    var partId = await DbContext
+      .DraftParts.Where(dp => dp.PublicId == draftPartPublicId)
       .Select(dp => dp.Id)
       .FirstAsync(TestContext.Current.CancellationToken);
 
-    return await DbContext.DraftPositions
-      .Where(pos => pos.GameBoard.DraftPartId == partId && pos.Name == positionName)
+    return await DbContext
+      .DraftPositions.Where(pos => pos.GameBoard.DraftPartId == partId && pos.Name == positionName)
       .Select(pos => pos.PublicId)
       .FirstAsync(TestContext.Current.CancellationToken);
   }
@@ -524,8 +636,8 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
 
   protected async Task<string> GetDrafterPublicIdByPersonAsync(string personPublicId)
   {
-    return await DbContext.Drafters
-      .AsAsyncEnumerable()
+    return await DbContext
+      .Drafters.AsAsyncEnumerable()
       .Where(d => d.Person.PublicId == personPublicId)
       .Select(d => d.PublicId)
       .FirstAsync(TestContext.Current.CancellationToken);
@@ -537,8 +649,8 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
 
   protected async Task<string> GetDraftPartPublicIdAsync(string draftPublicId, int partIndex = 1)
   {
-    return await DbContext.Drafts
-      .Where(d => d.PublicId == draftPublicId)
+    return await DbContext
+      .Drafts.Where(d => d.PublicId == draftPublicId)
       .SelectMany(d => d.Parts)
       .Where(p => p.PartIndex == partIndex)
       .Select(p => p.PublicId)
@@ -551,16 +663,16 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
 
   protected async Task<string> GetMoviePublicIdByImdbIdAsync(string imdbId)
   {
-    return await DbContext.Movies
-      .Where(m => m.ImdbId == imdbId)
+    return await DbContext
+      .Movies.Where(m => m.ImdbId == imdbId)
       .Select(m => m.PublicId)
       .FirstAsync(TestContext.Current.CancellationToken);
   }
 
   protected async Task<string> GetMoviePublicIdByTitleAsync(string title)
   {
-    return await DbContext.Movies
-      .Where(m => m.MovieTitle == title)
+    return await DbContext
+      .Movies.Where(m => m.MovieTitle == title)
       .Select(m => m.PublicId)
       .FirstAsync(TestContext.Current.CancellationToken);
   }
@@ -572,40 +684,53 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
   protected async Task AssertPickAtPositionAsync(
     string draftPartPublicId,
     int position,
-    string expectedMoviePublicId)
+    string expectedMoviePublicId
+  )
   {
-    var pick = await DbContext.Picks
-      .Include(p => p.Movie)
+    var pick = await DbContext
+      .Picks.Include(p => p.Movie)
       .Include("_vetoes")
-      .FirstOrDefaultAsync(p =>
-        p.DraftPart.PublicId == draftPartPublicId &&
-        p.Position == position &&
-        !p.Vetoes.Any(v => !v.IsOverridden), TestContext.Current.CancellationToken);
+      .FirstOrDefaultAsync(
+        p =>
+          p.DraftPart.PublicId == draftPartPublicId
+          && p.Position == position
+          && !p.Vetoes.Any(v => !v.IsOverridden),
+        TestContext.Current.CancellationToken
+      );
 
     pick.Should().NotBeNull($"Expected a valid pick at position {position}");
-    pick.Movie.PublicId.Should().Be(expectedMoviePublicId,
-      $"Position {position} should have movie {expectedMoviePublicId}");
+    pick.Movie.PublicId.Should()
+      .Be(expectedMoviePublicId, $"Position {position} should have movie {expectedMoviePublicId}");
   }
 
   protected async Task AssertPickVetoedAsync(string draftPartPublicId, int playOrder)
   {
-    var pick = await DbContext.Picks
-      .Include("_vetoes")
-      .FirstAsync(p => p.DraftPart.PublicId == draftPartPublicId && p.PlayOrder == playOrder, TestContext.Current.CancellationToken);
+    var pick = await DbContext
+      .Picks.Include("_vetoes")
+      .FirstAsync(
+        p => p.DraftPart.PublicId == draftPartPublicId && p.PlayOrder == playOrder,
+        TestContext.Current.CancellationToken
+      );
 
     pick.CurrentVeto.Should().NotBeNull($"Pick playOrder={playOrder} should be vetoed");
-    pick.CurrentVeto.IsOverridden.Should().BeFalse($"Veto on playOrder={playOrder} should not be overridden");
+    pick.CurrentVeto.IsOverridden.Should()
+      .BeFalse($"Veto on playOrder={playOrder} should not be overridden");
   }
 
   protected async Task AssertVetoOverriddenAsync(string draftPartPublicId, int playOrder)
   {
-    var pick = await DbContext.Picks
-      .Include("_vetoes.VetoOverride")
-      .FirstAsync(p => p.DraftPart.PublicId == draftPartPublicId && p.PlayOrder == playOrder, TestContext.Current.CancellationToken);
+    var pick = await DbContext
+      .Picks.Include("_vetoes.VetoOverride")
+      .FirstAsync(
+        p => p.DraftPart.PublicId == draftPartPublicId && p.PlayOrder == playOrder,
+        TestContext.Current.CancellationToken
+      );
 
     pick.CurrentVeto.Should().NotBeNull($"Pick playOrder={playOrder} should have a veto");
-    pick.CurrentVeto.IsOverridden.Should().BeTrue($"Veto on playOrder={playOrder} should be overridden");
-    pick.CurrentVeto.VetoOverride.Should().NotBeNull($"VetoOverride record should exist on playOrder={playOrder}");
+    pick.CurrentVeto.IsOverridden.Should()
+      .BeTrue($"Veto on playOrder={playOrder} should be overridden");
+    pick.CurrentVeto.VetoOverride.Should()
+      .NotBeNull($"VetoOverride record should exist on playOrder={playOrder}");
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -626,10 +751,13 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
     var capturedEvents = EventBusCapture.CapturedEvents.ToList();
 
     // Target only the two consumer modules — avoid dispatching to Drafts, Reporting, etc.
-    var targetAssemblies = AppDomain.CurrentDomain.GetAssemblies()
-      .Where(static a => a.GetName().Name is
-        "ScreenDrafts.Modules.Communications.Features" or
-        "ScreenDrafts.Modules.RealTimeUpdates.Features")
+    var targetAssemblies = AppDomain
+      .CurrentDomain.GetAssemblies()
+      .Where(static a =>
+        a.GetName().Name
+          is "ScreenDrafts.Modules.Communications.Features"
+            or "ScreenDrafts.Modules.RealTimeUpdates.Features"
+      )
       .ToList();
 
     foreach (var integrationEvent in capturedEvents)
@@ -641,7 +769,8 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
         var handlers = IntegrationEventHandlersFactory.GetHandlers(
           integrationEvent.GetType(),
           scope.ServiceProvider,
-          assembly);
+          assembly
+        );
 
         foreach (var handler in handlers)
         {
@@ -662,10 +791,13 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
   protected async Task SeedEmailRecipientAsync(
     string emailAddress,
     string fullName,
-    bool isPatreon = false)
+    bool isPatreon = false
+  )
   {
     var connectionFactory = ServiceScope.ServiceProvider.GetRequiredService<IDbConnectionFactory>();
-    await using var connection = await connectionFactory.OpenConnectionAsync(TestContext.Current.CancellationToken);
+    await using var connection = await connectionFactory.OpenConnectionAsync(
+      TestContext.Current.CancellationToken
+    );
 
     await connection.ExecuteAsync(
       """
@@ -681,8 +813,9 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
         UserId = Guid.NewGuid(),
         EmailAddress = emailAddress,
         FullName = fullName,
-        IsPatreon = isPatreon
-      });
+        IsPatreon = isPatreon,
+      }
+    );
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -697,13 +830,18 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
   /// </summary>
   protected void AssertDraftCreatedEmailSent(string draftTitle, string recipientEmail)
   {
-    EmailCapture.SentEmails.Should().NotBeEmpty(
-      "DispatchIntegrationEventsAsync must be called before asserting emails");
+    EmailCapture
+      .SentEmails.Should()
+      .NotBeEmpty("DispatchIntegrationEventsAsync must be called before asserting emails");
 
-    EmailCapture.SentEmails.Should().Contain(
-      e => e.ToAddress == recipientEmail &&
-           e.Subject.Contains(draftTitle, StringComparison.OrdinalIgnoreCase),
-      $"Expected a draft-created email for '{draftTitle}' sent to '{recipientEmail}'");
+    EmailCapture
+      .SentEmails.Should()
+      .Contain(
+        e =>
+          e.ToAddress == recipientEmail
+          && e.Subject.Contains(draftTitle, StringComparison.OrdinalIgnoreCase),
+        $"Expected a draft-created email for '{draftTitle}' sent to '{recipientEmail}'"
+      );
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -716,9 +854,12 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
   /// </summary>
   protected void AssertPickListUpdatedBroadcast()
   {
-    HubCapture.SentMessages.Should().Contain(
-      m => m.Method == "PickAdded",
-      "A PickAddedIntegrationEvent should trigger a PickAdded SignalR broadcast");
+    HubCapture
+      .SentMessages.Should()
+      .Contain(
+        m => m.Method == "PickAdded",
+        "A PickAddedIntegrationEvent should trigger a PickAdded SignalR broadcast"
+      );
   }
 
   /// <summary>
@@ -726,8 +867,9 @@ public abstract class DraftScenarioBase(DraftsIntegrationTestWebAppFactory facto
   /// </summary>
   protected void AssertPickListUpdatedBroadcastCount(int expectedCount)
   {
-    HubCapture.SentMessages.Count(m => m.Method == "PickAdded")
-      .Should().Be(expectedCount,
-        $"Expected exactly {expectedCount} PickAdded broadcast(s)");
+    HubCapture
+      .SentMessages.Count(m => m.Method == "PickAdded")
+      .Should()
+      .Be(expectedCount, $"Expected exactly {expectedCount} PickAdded broadcast(s)");
   }
 }

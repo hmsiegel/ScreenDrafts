@@ -8,17 +8,25 @@ public class AdministrationIntegrationEventDispatcher : IAdministrationIntegrati
   {
     ArgumentNullException.ThrowIfNull(integrationEvent);
 
-    Log.Information("Dispatching integration event {IntegrationEventId} of type {IntegrationEventType}",
-      integrationEvent.Id, integrationEvent.GetType().FullName);
+    Log.Information(
+      "Dispatching integration event {IntegrationEventId} of type {IntegrationEventType}",
+      integrationEvent.Id,
+      integrationEvent.GetType().FullName
+    );
 
-    var handlers = IntegrationEventHandlersFactory.GetHandlers(
-      integrationEvent.GetType(),
-      provider,
-      typeof(AdministrationIntegrationEventDispatcher).Assembly)
+    var handlers = IntegrationEventHandlersFactory
+      .GetHandlers(
+        integrationEvent.GetType(),
+        provider,
+        typeof(AdministrationIntegrationEventDispatcher).Assembly
+      )
       .ToList(); // Materialize the collection
 
-    Log.Information("Found {HandlersCount} handlers for integration event {IntegrationEventId}",
-      handlers.Count, integrationEvent.Id); // Use .Count property instead of .Count()
+    Log.Information(
+      "Found {HandlersCount} handlers for integration event {IntegrationEventId}",
+      handlers.Count,
+      integrationEvent.Id
+    ); // Use .Count property instead of .Count()
 
     foreach (var handler in handlers)
     {

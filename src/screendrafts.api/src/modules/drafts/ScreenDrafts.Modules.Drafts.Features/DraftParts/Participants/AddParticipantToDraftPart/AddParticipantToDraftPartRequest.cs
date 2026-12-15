@@ -8,5 +8,3 @@ internal sealed record AddParticipantToDraftPartRequest
   public string? ParticipantPublicId { get; init; }
   public int ParticipantKind { get; init; }
 }
-
-

@@ -21,11 +21,10 @@ public sealed class UpsertDraftSummaryTests(ReportingIntegrationTestWebAppFactor
     // Assert
     result.IsSuccess.Should().BeTrue();
 
-    var summary = await DbContext.DraftSummaries
-      .FirstOrDefaultAsync(
-        s => s.DraftId == command.DraftId && s.DraftPartPublicId == command.DraftPartPublicId,
-        TestContext.Current.CancellationToken
-      );
+    var summary = await DbContext.DraftSummaries.FirstOrDefaultAsync(
+      s => s.DraftId == command.DraftId && s.DraftPartPublicId == command.DraftPartPublicId,
+      TestContext.Current.CancellationToken
+    );
 
     summary.Should().NotBeNull();
     summary.Title.Should().Be(command.Title);
@@ -47,10 +46,22 @@ public sealed class UpsertDraftSummaryTests(ReportingIntegrationTestWebAppFactor
     var draftPublicId = _faker.Random.AlphaNumeric(10);
     var draftPartPublicId = _faker.Random.AlphaNumeric(10);
 
-    var initialCommand = BuildCommand(draftId, draftPublicId, draftPartPublicId, totalParts: 1, totalPicks: 5);
+    var initialCommand = BuildCommand(
+      draftId,
+      draftPublicId,
+      draftPartPublicId,
+      totalParts: 1,
+      totalPicks: 5
+    );
     await Sender.Send(initialCommand, TestContext.Current.CancellationToken);
 
-    var updateCommand = BuildCommand(draftId, draftPublicId, draftPartPublicId, totalParts: 2, totalPicks: 14);
+    var updateCommand = BuildCommand(
+      draftId,
+      draftPublicId,
+      draftPartPublicId,
+      totalParts: 2,
+      totalPicks: 14
+    );
 
     // Act
     var result = await Sender.Send(updateCommand, TestContext.Current.CancellationToken);
@@ -58,8 +69,8 @@ public sealed class UpsertDraftSummaryTests(ReportingIntegrationTestWebAppFactor
     // Assert
     result.IsSuccess.Should().BeTrue();
 
-    var summaries = await DbContext.DraftSummaries
-      .Where(s => s.DraftId == draftId && s.DraftPartPublicId == draftPartPublicId)
+    var summaries = await DbContext
+      .DraftSummaries.Where(s => s.DraftId == draftId && s.DraftPartPublicId == draftPartPublicId)
       .ToListAsync(TestContext.Current.CancellationToken);
 
     summaries.Should().HaveCount(1, "no duplicate should be created");
@@ -84,11 +95,10 @@ public sealed class UpsertDraftSummaryTests(ReportingIntegrationTestWebAppFactor
     // Assert
     result.IsSuccess.Should().BeTrue();
 
-    var count = await DbContext.DraftSummaries
-      .CountAsync(
-        s => s.DraftId == command.DraftId && s.DraftPartPublicId == command.DraftPartPublicId,
-        TestContext.Current.CancellationToken
-      );
+    var count = await DbContext.DraftSummaries.CountAsync(
+      s => s.DraftId == command.DraftId && s.DraftPartPublicId == command.DraftPartPublicId,
+      TestContext.Current.CancellationToken
+    );
 
     count.Should().Be(1);
   }

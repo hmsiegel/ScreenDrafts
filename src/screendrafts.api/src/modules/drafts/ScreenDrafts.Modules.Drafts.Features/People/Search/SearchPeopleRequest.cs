@@ -14,4 +14,3 @@ internal sealed record SearchPeopleRequest
   [FromQuery(Name = "role")]
   public string? Role { get; init; }
 }
-

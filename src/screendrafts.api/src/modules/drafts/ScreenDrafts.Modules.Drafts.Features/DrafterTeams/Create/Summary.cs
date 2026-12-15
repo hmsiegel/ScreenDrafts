@@ -10,6 +10,9 @@ internal sealed class Summary : Summary<Endpoint>
     Description = "Creates a new drafter team with the specified name.";
     Response<string>(StatusCodes.Status201Created, "The drafter team was created successfully.");
     Response(StatusCodes.Status400BadRequest, "The request was invalid.");
-    Response(StatusCodes.Status403Forbidden, "The user does not have permission to create a drafter team.");
+    Response(
+      StatusCodes.Status403Forbidden,
+      "The user does not have permission to create a drafter team."
+    );
   }
 }

@@ -6,7 +6,8 @@ public sealed class MediaCreatedDomainEvent(
   int? tmdbId,
   int? igdbId,
   string publicId,
-  MediaType mediaType) : DomainEvent
+  MediaType mediaType
+) : DomainEvent
 {
   public Guid MediaId { get; init; } = mediaId;
   public string PublicId { get; init; } = publicId;

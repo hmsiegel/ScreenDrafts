@@ -9,7 +9,7 @@ internal sealed class Summary : ScreenDraftsSummary<Endpoint, EditCampaignReques
     ExampleRequest = new EditCampaignRequest
     {
       Name = "New Campaign Name",
-      Slug = "new-campaign-slug"
+      Slug = "new-campaign-slug",
     };
     Response(StatusCodes.Status204NoContent, "Campaign edited successfully.");
     Response(StatusCodes.Status400BadRequest, "Invalid EditCampaignRequest.");
@@ -18,4 +18,3 @@ internal sealed class Summary : ScreenDraftsSummary<Endpoint, EditCampaignReques
     Response(StatusCodes.Status404NotFound, "Campaign not found.");
   }
 }
-

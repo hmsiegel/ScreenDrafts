@@ -48,13 +48,12 @@ public sealed class AddGuestDraftMovieTests(GuestDraftsIntegrationTestWebAppFact
       Title = Faker.Company.CompanyName(),
       MediaType = MediaType.Movie,
     };
-    (await Sender.Send(firstCommand, TestContext.Current.CancellationToken)).IsSuccess.Should().BeTrue();
+    (await Sender.Send(firstCommand, TestContext.Current.CancellationToken))
+      .IsSuccess.Should()
+      .BeTrue();
 
     // Act
-    var secondCommand = firstCommand with
-    {
-      Id = Guid.NewGuid(),
-    };
+    var secondCommand = firstCommand with { Id = Guid.NewGuid() };
     var result = await Sender.Send(secondCommand, TestContext.Current.CancellationToken);
 
     // Assert

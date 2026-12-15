@@ -8,12 +8,8 @@ internal sealed class UserPermissionConfiguration : IEntityTypeConfiguration<Use
 
     builder.HasKey(x => new { x.UserId, x.PermissionCode });
 
-    builder.Property(x => x.UserId)
-      .HasColumnName("user_id")
-      .IsRequired();
+    builder.Property(x => x.UserId).HasColumnName("user_id").IsRequired();
 
-    builder.Property(x => x.PermissionCode)
-      .HasColumnName("permission_code")
-      .IsRequired();
+    builder.Property(x => x.PermissionCode).HasColumnName("permission_code").IsRequired();
   }
 }

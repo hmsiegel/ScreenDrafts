@@ -1,7 +1,6 @@
 ﻿namespace ScreenDrafts.Modules.Reporting.Features.Behaviors;
 
-public sealed class ReportingUnitOfWorkBehavior<TRequest, TResponse>
-  (IUnitOfWork unitOfWork)
+public sealed class ReportingUnitOfWorkBehavior<TRequest, TResponse>(IUnitOfWork unitOfWork)
   : IPipelineBehavior<TRequest, TResponse>
   where TRequest : IBaseCommand
 {
@@ -10,7 +9,8 @@ public sealed class ReportingUnitOfWorkBehavior<TRequest, TResponse>
   public async Task<TResponse> Handle(
     TRequest request,
     RequestHandlerDelegate<TResponse> next,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken
+  )
   {
     ArgumentNullException.ThrowIfNull(next);
 

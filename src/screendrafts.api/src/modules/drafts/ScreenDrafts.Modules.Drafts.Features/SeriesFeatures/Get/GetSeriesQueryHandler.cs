@@ -1,15 +1,18 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Features.SeriesFeatures.Get;
 
-internal sealed partial class GetSeriesQueryHandler(IDbConnectionFactory dbConnectionFactory) : IQueryHandler<GetSeriesQuery, SeriesResponse>
+internal sealed partial class GetSeriesQueryHandler(IDbConnectionFactory dbConnectionFactory)
+  : IQueryHandler<GetSeriesQuery, SeriesResponse>
 {
   private readonly IDbConnectionFactory _dbConnectionFactory = dbConnectionFactory;
 
-  public async Task<Result<SeriesResponse>> Handle(GetSeriesQuery GetSeriesFeatureRequest, CancellationToken cancellationToken)
+  public async Task<Result<SeriesResponse>> Handle(
+    GetSeriesQuery GetSeriesFeatureRequest,
+    CancellationToken cancellationToken
+  )
   {
     await using var connection = await _dbConnectionFactory.OpenConnectionAsync(cancellationToken);
 
-    const string sql =
-      $"""
+    const string sql = $"""
         SELECT
           s.publicId AS {nameof(SeriesResponse.PublicId)},
           s.name AS {nameof(SeriesResponse.Name)},
@@ -25,18 +28,16 @@ internal sealed partial class GetSeriesQueryHandler(IDbConnectionFactory dbConne
           s.publicId = @PublicId
       """;
 
-    var row = await connection.QuerySingleOrDefaultAsync<SeriesRow>(new CommandDefinition(
-      sql,
-      new { GetSeriesFeatureRequest.PublicId },
-      cancellationToken: cancellationToken));
+    var row = await connection.QuerySingleOrDefaultAsync<SeriesRow>(
+      new CommandDefinition(
+        sql,
+        new { GetSeriesFeatureRequest.PublicId },
+        cancellationToken: cancellationToken
+      )
+    );
 
     return row is not null
       ? Result.Success(QueryMapping.Map(row))
       : Result.Failure<SeriesResponse>(CampaignErrors.NotFound(GetSeriesFeatureRequest.PublicId));
   }
 }
-
-
-
-
-

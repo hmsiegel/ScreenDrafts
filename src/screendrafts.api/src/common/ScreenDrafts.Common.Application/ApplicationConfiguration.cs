@@ -5,7 +5,8 @@ public static class ApplicationConfiguration
   public static IServiceCollection AddApplication(
     this IServiceCollection services,
     Assembly[] moduleAssemblies,
-    IConfiguration configuration)
+    IConfiguration configuration
+  )
   {
     ArgumentNullException.ThrowIfNull(configuration);
     var mediatrSettings = configuration.GetSection("MediatR").Get<MediatRSettings>();

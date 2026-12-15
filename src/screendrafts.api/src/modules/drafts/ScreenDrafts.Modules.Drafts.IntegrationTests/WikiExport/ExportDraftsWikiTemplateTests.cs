@@ -361,8 +361,7 @@ public sealed class ExportDraftsWikiTemplateTests(DraftsIntegrationTestWebAppFac
     var page = await ExportDraftPageAsync(draft);
 
     // landed + saved (veto overridden) count; finally-vetoed and commissioner-overridden do not.
-    page
-      .Should()
+    page.Should()
       .Contain(
         "'''Intro Draft''' is the 390th episode of [[Screen Drafts]]. "
           + "[[Alice Anderson]] and [[Bob Brown]] drafted 2 movies."
@@ -381,8 +380,7 @@ public sealed class ExportDraftsWikiTemplateTests(DraftsIntegrationTestWebAppFac
 
     var page = await ExportDraftPageAsync(draft);
 
-    page
-      .Should()
+    page.Should()
       .Contain(
         "'''Unnumbered''' is an episode of [[Screen Drafts]]. [[Alice Anderson]] drafted 2 movies."
       );
@@ -399,7 +397,8 @@ public sealed class ExportDraftsWikiTemplateTests(DraftsIntegrationTestWebAppFac
 
     var page = await ExportDraftPageAsync(draft);
 
-    page.Should().Contain("The following films were drafted:\n\n7. [[Film A]] by [[Alice Anderson]]");
+    page.Should()
+      .Contain("The following films were drafted:\n\n7. [[Film A]] by [[Alice Anderson]]");
     page.Should().NotContain("==Part ");
   }
 

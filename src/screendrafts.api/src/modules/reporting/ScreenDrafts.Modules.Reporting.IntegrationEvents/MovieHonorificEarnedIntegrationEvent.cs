@@ -12,8 +12,8 @@ public sealed class MovieHonorificEarnedIntegrationEvent(
   int newAppearanceHonorificValue,
   int previousPositionHonorificValue,
   int newPositionHonorificValue,
-  int appearanceCount)
-  : IntegrationEvent(id, occurredOnUtc)
+  int appearanceCount
+) : IntegrationEvent(id, occurredOnUtc)
 {
   public string MoviePublicId { get; set; } = moviePublicId;
   public string MovieTitle { get; set; } = movieTitle;

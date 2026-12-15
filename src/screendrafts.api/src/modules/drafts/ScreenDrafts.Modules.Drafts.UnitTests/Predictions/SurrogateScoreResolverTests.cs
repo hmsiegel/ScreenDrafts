@@ -7,8 +7,8 @@ public sealed class SurrogateScoreResolverTests : DraftsBaseTest
     PredictionSeason season,
     PredictionContestant contestant,
     DraftPartPredictionRule rules,
-    IEnumerable<int> tmdbIds) =>
-    PredictionFactory.CreateLockedSet(draftPart, season, contestant, rules, tmdbIds);
+    IEnumerable<int> tmdbIds
+  ) => PredictionFactory.CreateLockedSet(draftPart, season, contestant, rules, tmdbIds);
 
   // ========================================
   // UseHigherScore Policy
@@ -24,13 +24,41 @@ public sealed class SurrogateScoreResolverTests : DraftsBaseTest
     var surrogateContestant = PredictionFactory.CreateContestant();
     var rules = PredictionFactory.CreateUnorderedAllRule(draftPart, requiredCount: 3);
 
-    var primarySet = CreateLockedSetWithPoints(draftPart, season, primaryContestant, rules, [1, 2, 999]);
-    var surrogateSet = CreateLockedSetWithPoints(draftPart, season, surrogateContestant, rules, [1, 2, 3]);
+    var primarySet = CreateLockedSetWithPoints(
+      draftPart,
+      season,
+      primaryContestant,
+      rules,
+      [1, 2, 999]
+    );
+    var surrogateSet = CreateLockedSetWithPoints(
+      draftPart,
+      season,
+      surrogateContestant,
+      rules,
+      [1, 2, 3]
+    );
 
-    var assignment = SurrogateAssignment.Create(primarySet, surrogateSet, MergePolicy.UseHigherScore);
+    var assignment = SurrogateAssignment.Create(
+      primarySet,
+      surrogateSet,
+      MergePolicy.UseHigherScore
+    );
 
-    var primaryResult = PredictionResult.Create(primarySet, correctCount: 1, shootTheMoon: false, pointsAwarded: 1, scoredAtUtc: DateTime.UtcNow);
-    var surrogateResult = PredictionResult.Create(surrogateSet, correctCount: 3, shootTheMoon: true, pointsAwarded: 6, scoredAtUtc: DateTime.UtcNow);
+    var primaryResult = PredictionResult.Create(
+      primarySet,
+      correctCount: 1,
+      shootTheMoon: false,
+      pointsAwarded: 1,
+      scoredAtUtc: DateTime.UtcNow
+    );
+    var surrogateResult = PredictionResult.Create(
+      surrogateSet,
+      correctCount: 3,
+      shootTheMoon: true,
+      pointsAwarded: 6,
+      scoredAtUtc: DateTime.UtcNow
+    );
 
     // Act
     var resolved = SurrogateScoreResolver.Resolve(assignment, primaryResult, surrogateResult);
@@ -49,13 +77,41 @@ public sealed class SurrogateScoreResolverTests : DraftsBaseTest
     var surrogateContestant = PredictionFactory.CreateContestant();
     var rules = PredictionFactory.CreateUnorderedAllRule(draftPart, requiredCount: 3);
 
-    var primarySet = CreateLockedSetWithPoints(draftPart, season, primaryContestant, rules, [1, 2, 3]);
-    var surrogateSet = CreateLockedSetWithPoints(draftPart, season, surrogateContestant, rules, [1, 999, 998]);
+    var primarySet = CreateLockedSetWithPoints(
+      draftPart,
+      season,
+      primaryContestant,
+      rules,
+      [1, 2, 3]
+    );
+    var surrogateSet = CreateLockedSetWithPoints(
+      draftPart,
+      season,
+      surrogateContestant,
+      rules,
+      [1, 999, 998]
+    );
 
-    var assignment = SurrogateAssignment.Create(primarySet, surrogateSet, MergePolicy.UseHigherScore);
+    var assignment = SurrogateAssignment.Create(
+      primarySet,
+      surrogateSet,
+      MergePolicy.UseHigherScore
+    );
 
-    var primaryResult = PredictionResult.Create(primarySet, correctCount: 3, shootTheMoon: true, pointsAwarded: 6, scoredAtUtc: DateTime.UtcNow);
-    var surrogateResult = PredictionResult.Create(surrogateSet, correctCount: 1, shootTheMoon: false, pointsAwarded: 1, scoredAtUtc: DateTime.UtcNow);
+    var primaryResult = PredictionResult.Create(
+      primarySet,
+      correctCount: 3,
+      shootTheMoon: true,
+      pointsAwarded: 6,
+      scoredAtUtc: DateTime.UtcNow
+    );
+    var surrogateResult = PredictionResult.Create(
+      surrogateSet,
+      correctCount: 1,
+      shootTheMoon: false,
+      pointsAwarded: 1,
+      scoredAtUtc: DateTime.UtcNow
+    );
 
     // Act
     var resolved = SurrogateScoreResolver.Resolve(assignment, primaryResult, surrogateResult);
@@ -74,12 +130,34 @@ public sealed class SurrogateScoreResolverTests : DraftsBaseTest
     var surrogateContestant = PredictionFactory.CreateContestant();
     var rules = PredictionFactory.CreateUnorderedAllRule(draftPart, requiredCount: 3);
 
-    var primarySet = CreateLockedSetWithPoints(draftPart, season, primaryContestant, rules, [1, 2, 3]);
-    var surrogateSet = CreateLockedSetWithPoints(draftPart, season, surrogateContestant, rules, [1, 2, 3]);
+    var primarySet = CreateLockedSetWithPoints(
+      draftPart,
+      season,
+      primaryContestant,
+      rules,
+      [1, 2, 3]
+    );
+    var surrogateSet = CreateLockedSetWithPoints(
+      draftPart,
+      season,
+      surrogateContestant,
+      rules,
+      [1, 2, 3]
+    );
 
-    var assignment = SurrogateAssignment.Create(primarySet, surrogateSet, MergePolicy.UseHigherScore);
+    var assignment = SurrogateAssignment.Create(
+      primarySet,
+      surrogateSet,
+      MergePolicy.UseHigherScore
+    );
 
-    var surrogateResult = PredictionResult.Create(surrogateSet, correctCount: 2, shootTheMoon: false, pointsAwarded: 2, scoredAtUtc: DateTime.UtcNow);
+    var surrogateResult = PredictionResult.Create(
+      surrogateSet,
+      correctCount: 2,
+      shootTheMoon: false,
+      pointsAwarded: 2,
+      scoredAtUtc: DateTime.UtcNow
+    );
 
     // Act
     var resolved = SurrogateScoreResolver.Resolve(assignment, primaryResult: null, surrogateResult);
@@ -102,13 +180,41 @@ public sealed class SurrogateScoreResolverTests : DraftsBaseTest
     var surrogateContestant = PredictionFactory.CreateContestant();
     var rules = PredictionFactory.CreateUnorderedAllRule(draftPart, requiredCount: 3);
 
-    var primarySet = CreateLockedSetWithPoints(draftPart, season, primaryContestant, rules, [1, 2, 3]);
-    var surrogateSet = CreateLockedSetWithPoints(draftPart, season, surrogateContestant, rules, [1, 2, 3]);
+    var primarySet = CreateLockedSetWithPoints(
+      draftPart,
+      season,
+      primaryContestant,
+      rules,
+      [1, 2, 3]
+    );
+    var surrogateSet = CreateLockedSetWithPoints(
+      draftPart,
+      season,
+      surrogateContestant,
+      rules,
+      [1, 2, 3]
+    );
 
-    var assignment = SurrogateAssignment.Create(primarySet, surrogateSet, MergePolicy.UseBothScores);
+    var assignment = SurrogateAssignment.Create(
+      primarySet,
+      surrogateSet,
+      MergePolicy.UseBothScores
+    );
 
-    var primaryResult = PredictionResult.Create(primarySet, correctCount: 2, shootTheMoon: false, pointsAwarded: 2, scoredAtUtc: DateTime.UtcNow);
-    var surrogateResult = PredictionResult.Create(surrogateSet, correctCount: 3, shootTheMoon: true, pointsAwarded: 6, scoredAtUtc: DateTime.UtcNow);
+    var primaryResult = PredictionResult.Create(
+      primarySet,
+      correctCount: 2,
+      shootTheMoon: false,
+      pointsAwarded: 2,
+      scoredAtUtc: DateTime.UtcNow
+    );
+    var surrogateResult = PredictionResult.Create(
+      surrogateSet,
+      correctCount: 3,
+      shootTheMoon: true,
+      pointsAwarded: 6,
+      scoredAtUtc: DateTime.UtcNow
+    );
 
     // Act
     var resolved = SurrogateScoreResolver.Resolve(assignment, primaryResult, surrogateResult);
@@ -127,12 +233,34 @@ public sealed class SurrogateScoreResolverTests : DraftsBaseTest
     var surrogateContestant = PredictionFactory.CreateContestant();
     var rules = PredictionFactory.CreateUnorderedAllRule(draftPart, requiredCount: 3);
 
-    var primarySet = CreateLockedSetWithPoints(draftPart, season, primaryContestant, rules, [1, 2, 3]);
-    var surrogateSet = CreateLockedSetWithPoints(draftPart, season, surrogateContestant, rules, [1, 2, 3]);
+    var primarySet = CreateLockedSetWithPoints(
+      draftPart,
+      season,
+      primaryContestant,
+      rules,
+      [1, 2, 3]
+    );
+    var surrogateSet = CreateLockedSetWithPoints(
+      draftPart,
+      season,
+      surrogateContestant,
+      rules,
+      [1, 2, 3]
+    );
 
-    var assignment = SurrogateAssignment.Create(primarySet, surrogateSet, MergePolicy.UseBothScores);
+    var assignment = SurrogateAssignment.Create(
+      primarySet,
+      surrogateSet,
+      MergePolicy.UseBothScores
+    );
 
-    var surrogateResult = PredictionResult.Create(surrogateSet, correctCount: 3, shootTheMoon: true, pointsAwarded: 6, scoredAtUtc: DateTime.UtcNow);
+    var surrogateResult = PredictionResult.Create(
+      surrogateSet,
+      correctCount: 3,
+      shootTheMoon: true,
+      pointsAwarded: 6,
+      scoredAtUtc: DateTime.UtcNow
+    );
 
     // Act
     var resolved = SurrogateScoreResolver.Resolve(assignment, primaryResult: null, surrogateResult);

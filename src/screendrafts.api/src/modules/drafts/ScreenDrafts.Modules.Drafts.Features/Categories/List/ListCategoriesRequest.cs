@@ -4,4 +4,3 @@ internal sealed record ListCategoriesRequest
 {
   public bool IncludeDeleted { get; init; }
 }
-

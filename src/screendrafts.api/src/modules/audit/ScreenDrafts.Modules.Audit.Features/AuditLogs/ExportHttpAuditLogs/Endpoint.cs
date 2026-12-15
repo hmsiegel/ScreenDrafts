@@ -4,8 +4,8 @@ namespace ScreenDrafts.Modules.Audit.Features.AuditLogs.ExportHttpAuditLogs;
 
 internal sealed class Endpoint(
   IDbConnectionFactory connectionFactory,
-  ExportHelpers<HttpAuditLogCsvRow> exportHelpers)
-  : Endpoint<ExportHttpAuditLogsRequest>
+  ExportHelpers<HttpAuditLogCsvRow> exportHelpers
+) : Endpoint<ExportHttpAuditLogsRequest>
 {
   private readonly IDbConnectionFactory _connectionFactory = connectionFactory;
   private readonly ExportHelpers<HttpAuditLogCsvRow> _exportHelpers = exportHelpers;
@@ -16,8 +16,8 @@ internal sealed class Endpoint(
     Description(x =>
     {
       x.WithName(AuditOpenApi.Names.Audit_ExportHttpAuditLogs)
-       .WithTags(AuditOpenApi.Tag)
-       .Produces<FileResult>(StatusCodes.Status200OK, "text/csv");
+        .WithTags(AuditOpenApi.Tag)
+        .Produces<FileResult>(StatusCodes.Status200OK, "text/csv");
     });
     Policies(AuditAuth.Permission.AuditExport);
   }
@@ -27,21 +27,22 @@ internal sealed class Endpoint(
     await using var connection = await _connectionFactory.OpenConnectionAsync(ct);
 
     var sql = new StringBuilder(
-    """
-            SELECT 
-              id AS Id,
-              correlation_id AS CorrelationId,
-              occurred_on_utc AS OccurredOnUtc,
-              actor_id AS ActorId,
-              endpoint_name AS EndpointName,
-              http_method AS HttpMethod,
-              route AS Route,
-              status_code AS StatusCode,
-              duration_ms AS DurationMs,
-              ip_address AS IpAddress
-            FROM audit.http_audit_logs
-            WHERE 1=1
-            """);
+      """
+      SELECT 
+        id AS Id,
+        correlation_id AS CorrelationId,
+        occurred_on_utc AS OccurredOnUtc,
+        actor_id AS ActorId,
+        endpoint_name AS EndpointName,
+        http_method AS HttpMethod,
+        route AS Route,
+        status_code AS StatusCode,
+        duration_ms AS DurationMs,
+        ip_address AS IpAddress
+      FROM audit.http_audit_logs
+      WHERE 1=1
+      """
+    );
 
     var parameters = new DynamicParameters();
 
@@ -78,10 +79,8 @@ internal sealed class Endpoint(
     sql.Append(" ORDER BY occurred_on_utc DESC LIMIT 100000");
 
     var rows = await connection.QueryAsync<HttpAuditLogCsvRow>(
-      new CommandDefinition(
-        sql.ToString(),
-        parameters,
-        cancellationToken: ct));
+      new CommandDefinition(sql.ToString(), parameters, cancellationToken: ct)
+    );
 
     await _exportHelpers.WriteCsvAsync(rows, "http_audit_logs.csv", ct);
   }

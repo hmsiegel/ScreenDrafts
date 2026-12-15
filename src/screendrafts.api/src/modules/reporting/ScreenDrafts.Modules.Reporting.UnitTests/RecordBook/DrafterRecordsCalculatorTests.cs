@@ -9,8 +9,8 @@ public sealed class DrafterRecordsCalculatorTests
   private static RecordBookSection Build(
     IEnumerable<DrafterDraftRow> rows,
     IEnumerable<PickSlotRow>? slots = null,
-    IReadOnlySet<Guid>? copacetic = null) =>
-    DrafterRecordsCalculator.Build([.. rows], [.. slots ?? []], copacetic ?? _noCopacetic);
+    IReadOnlySet<Guid>? copacetic = null
+  ) => DrafterRecordsCalculator.Build([.. rows], [.. slots ?? []], copacetic ?? _noCopacetic);
 
   private static IEnumerable<string> HolderNames(RecordItem? item) =>
     item?.Holders.Select(h => h.Name) ?? [];
@@ -38,7 +38,11 @@ public sealed class DrafterRecordsCalculatorTests
   [Fact]
   public void Build_ShouldOmitDrafterWithNoAppearancesAtAll()
   {
-    var rows = new[] { DrafterDraft(1, 1, r => { r.Appeared = false; r.VetoesUsed = 9; }) };
+    var rows = new[] { DrafterDraft(1, 1, r =>
+      {
+        r.Appeared = false;
+        r.VetoesUsed = 9;
+      }) };
 
     Find(Build(rows), "guest-gm.most-vetoes-used").Should().BeNull();
   }
@@ -92,11 +96,14 @@ public sealed class DrafterRecordsCalculatorTests
     var section = Build(Appearances(1, 20));
 
     Codes(section, "guest-gm.most-vetoes-used-per-draft").Should().BeEmpty(); // zero vetoes: a "most" record is absent
-    Codes(section, "guest-gm.fewest-vetoes-used").Should().Equal(
-      "guest-gm.fewest-vetoes-used.min5",
-      "guest-gm.fewest-vetoes-used.min10",
-      "guest-gm.fewest-vetoes-used.min15",
-      "guest-gm.fewest-vetoes-used.min20");
+    Codes(section, "guest-gm.fewest-vetoes-used")
+      .Should()
+      .Equal(
+        "guest-gm.fewest-vetoes-used.min5",
+        "guest-gm.fewest-vetoes-used.min10",
+        "guest-gm.fewest-vetoes-used.min15",
+        "guest-gm.fewest-vetoes-used.min20"
+      );
     Codes(section, "guest-gm.highest-pct-copacetic-drafts").Should().BeEmpty(); // no copacetic drafts
   }
 
@@ -105,10 +112,13 @@ public sealed class DrafterRecordsCalculatorTests
   {
     var rows = Appearances(1, 20, (_, r) => r.VetoesUsed = 1);
 
-    Codes(Build(rows), "guest-gm.most-vetoes-used-per-draft").Should().Equal(
-      "guest-gm.most-vetoes-used-per-draft.min5",
-      "guest-gm.most-vetoes-used-per-draft.min10",
-      "guest-gm.most-vetoes-used-per-draft.min15");
+    Codes(Build(rows), "guest-gm.most-vetoes-used-per-draft")
+      .Should()
+      .Equal(
+        "guest-gm.most-vetoes-used-per-draft.min5",
+        "guest-gm.most-vetoes-used-per-draft.min10",
+        "guest-gm.most-vetoes-used-per-draft.min15"
+      );
   }
 
   [Fact]
@@ -117,10 +127,13 @@ public sealed class DrafterRecordsCalculatorTests
     var rows = Appearances(1, 20);
     var copacetic = rows.Select(r => r.DraftId).ToHashSet();
 
-    Codes(Build(rows, copacetic: copacetic), "guest-gm.highest-pct-copacetic-drafts").Should().Equal(
-      "guest-gm.highest-pct-copacetic-drafts.min10",
-      "guest-gm.highest-pct-copacetic-drafts.min15",
-      "guest-gm.highest-pct-copacetic-drafts.min20");
+    Codes(Build(rows, copacetic: copacetic), "guest-gm.highest-pct-copacetic-drafts")
+      .Should()
+      .Equal(
+        "guest-gm.highest-pct-copacetic-drafts.min10",
+        "guest-gm.highest-pct-copacetic-drafts.min15",
+        "guest-gm.highest-pct-copacetic-drafts.min20"
+      );
   }
 
   // -------------------------------------------------------------------------
@@ -170,7 +183,10 @@ public sealed class DrafterRecordsCalculatorTests
     var rows = Appearances(1, 10);
     var copacetic = rows.Take(3).Select(r => r.DraftId).ToHashSet();
 
-    var item = Find(Build(rows, copacetic: copacetic), "guest-gm.highest-pct-copacetic-drafts.min10");
+    var item = Find(
+      Build(rows, copacetic: copacetic),
+      "guest-gm.highest-pct-copacetic-drafts.min10"
+    );
 
     item!.Value.Should().Be(30m);
   }
@@ -182,7 +198,8 @@ public sealed class DrafterRecordsCalculatorTests
   [Fact]
   public void Build_ShouldSumTitlesDraftedAcrossDrafts()
   {
-    var rows = Appearances(1, 3, (_, r) => r.PicksLanded = 4).Concat(Appearances(2, 2, (_, r) => r.PicksLanded = 5));
+    var rows = Appearances(1, 3, (_, r) => r.PicksLanded = 4)
+      .Concat(Appearances(2, 2, (_, r) => r.PicksLanded = 5));
 
     var item = Find(Build(rows), "guest-gm.most-titles-drafted");
 
@@ -229,7 +246,11 @@ public sealed class DrafterRecordsCalculatorTests
     {
       DrafterDraft(1, 4, r => r.EpisodeNumber = 4),
       DrafterDraft(1, 1, r => r.EpisodeNumber = 1),
-      DrafterDraft(1, 3, r => { r.EpisodeNumber = 3; r.PicksRemovedByCommissioner = 1; }),
+      DrafterDraft(1, 3, r =>
+      {
+        r.EpisodeNumber = 3;
+        r.PicksRemovedByCommissioner = 1;
+      }),
       DrafterDraft(1, 5, r => r.EpisodeNumber = null),
       DrafterDraft(1, 2, r => r.EpisodeNumber = 2),
     };
@@ -245,7 +266,9 @@ public sealed class DrafterRecordsCalculatorTests
     var rows = Appearances(1, 7, (draft, r) => r.PicksRemovedByCommissioner = draft == 4 ? 1 : 0);
 
     // 1,2,3 | 4 breaks | 5,6,7
-    Find(Build(rows), "guest-gm.most-appearances-without-a-commissioner-override")!.Value.Should().Be(3);
+    Find(Build(rows), "guest-gm.most-appearances-without-a-commissioner-override")!
+      .Value.Should()
+      .Be(3);
   }
 
   [Fact]
@@ -253,7 +276,9 @@ public sealed class DrafterRecordsCalculatorTests
   {
     var rows = Appearances(1, 5);
 
-    Find(Build(rows), "guest-gm.most-appearances-without-a-commissioner-override")!.Value.Should().Be(5);
+    Find(Build(rows), "guest-gm.most-appearances-without-a-commissioner-override")!
+      .Value.Should()
+      .Be(5);
   }
 
   [Fact]
@@ -267,7 +292,10 @@ public sealed class DrafterRecordsCalculatorTests
     };
 
     var career = Find(Build(rows), "guest-gm.most-picks-removed-by-commissioner-override");
-    var single = Find(Build(rows), "guest-gm.most-picks-removed-by-commissioner-override-single-draft");
+    var single = Find(
+      Build(rows),
+      "guest-gm.most-picks-removed-by-commissioner-override-single-draft"
+    );
 
     career!.Value.Should().Be(3);
     HolderNames(career).Should().Equal("Drafter 1");
@@ -282,33 +310,49 @@ public sealed class DrafterRecordsCalculatorTests
   [Fact]
   public void Build_ShouldRankVetoRecords()
   {
-    var rows = new[]
-    {
-      DrafterDraft(1, 1, r => { r.VetoesUsed = 4; r.SelfVetoes = 1; r.No1VetoesUsed = 1; }),
-      DrafterDraft(2, 2, r => { r.VetoesUsed = 2; r.SelfVetoes = 3; r.No1VetoesUsed = 1; }),
-    };
+    var rows = new[] { DrafterDraft(1, 1, r =>
+      {
+        r.VetoesUsed = 4;
+        r.SelfVetoes = 1;
+        r.No1VetoesUsed = 1;
+      }), DrafterDraft(2, 2, r =>
+      {
+        r.VetoesUsed = 2;
+        r.SelfVetoes = 3;
+        r.No1VetoesUsed = 1;
+      }) };
 
     var section = Build(rows);
 
     HolderNames(Find(section, "guest-gm.most-vetoes-used")).Should().Equal("Drafter 1");
     HolderNames(Find(section, "guest-gm.most-self-vetoes")).Should().Equal("Drafter 2");
-    HolderNames(Find(section, "guest-gm.most-times-vetoing-a-no1-pick")).Should().Equal("Drafter 1", "Drafter 2");
+    HolderNames(Find(section, "guest-gm.most-times-vetoing-a-no1-pick"))
+      .Should()
+      .Equal("Drafter 1", "Drafter 2");
   }
 
   [Fact]
   public void Build_ShouldRankVetoOverrideRecords()
   {
-    var rows = new[]
-    {
-      DrafterDraft(1, 1, r => { r.VetoesOverridden = 2; r.OverridesDeployed = 0; r.PicksSaved = 1; }),
-      DrafterDraft(2, 2, r => { r.VetoesOverridden = 1; r.OverridesDeployed = 3; r.PicksSaved = 0; }),
-    };
+    var rows = new[] { DrafterDraft(1, 1, r =>
+      {
+        r.VetoesOverridden = 2;
+        r.OverridesDeployed = 0;
+        r.PicksSaved = 1;
+      }), DrafterDraft(2, 2, r =>
+      {
+        r.VetoesOverridden = 1;
+        r.OverridesDeployed = 3;
+        r.PicksSaved = 0;
+      }) };
 
     var section = Build(rows);
 
     HolderNames(Find(section, "guest-gm.most-vetoes-overridden")).Should().Equal("Drafter 1");
     HolderNames(Find(section, "guest-gm.most-veto-overrides-deployed")).Should().Equal("Drafter 2");
-    HolderNames(Find(section, "guest-gm.most-times-rescued-by-a-veto-override")).Should().Equal("Drafter 1");
+    HolderNames(Find(section, "guest-gm.most-times-rescued-by-a-veto-override"))
+      .Should()
+      .Equal("Drafter 1");
   }
 
   // -------------------------------------------------------------------------
@@ -323,10 +367,18 @@ public sealed class DrafterRecordsCalculatorTests
     var section = Build([DrafterDraft(1, 1)], slots);
 
     Find(section, "guest-gm.most-times-vetoed-at-a-single-pick")!.Value.Should().Be(3);
-    Find(section, "guest-gm.most-times-with-consecutive-vetoes-at-a-single-pick")!.Value.Should().Be(1);
-    Find(section, "guest-gm.most-times-vetoed-3-or-more-times-at-a-single-pick")!.Value.Should().Be(1);
-    Find(section, "guest-gm.most-times-vetoed-consecutively-in-a-single-draft")!.Value.Should().Be(1);
-    Find(section, "guest-gm.most-times-vetoed-3-or-more-times-at-a-single-pick-in-a-single-draft")!.Value.Should().Be(1);
+    Find(section, "guest-gm.most-times-with-consecutive-vetoes-at-a-single-pick")!
+      .Value.Should()
+      .Be(1);
+    Find(section, "guest-gm.most-times-vetoed-3-or-more-times-at-a-single-pick")!
+      .Value.Should()
+      .Be(1);
+    Find(section, "guest-gm.most-times-vetoed-consecutively-in-a-single-draft")!
+      .Value.Should()
+      .Be(1);
+    Find(section, "guest-gm.most-times-vetoed-3-or-more-times-at-a-single-pick-in-a-single-draft")!
+      .Value.Should()
+      .Be(1);
   }
 
   [Fact]
@@ -348,7 +400,9 @@ public sealed class DrafterRecordsCalculatorTests
 
     var section = Build([DrafterDraft(1, 1)], slots);
 
-    Find(section, "guest-gm.most-times-with-consecutive-vetoes-at-a-single-pick")!.Value.Should().Be(1);
+    Find(section, "guest-gm.most-times-with-consecutive-vetoes-at-a-single-pick")!
+      .Value.Should()
+      .Be(1);
     Find(section, "guest-gm.most-times-vetoed-3-or-more-times-at-a-single-pick").Should().BeNull();
   }
 
@@ -364,7 +418,9 @@ public sealed class DrafterRecordsCalculatorTests
 
     var section = Build([DrafterDraft(1, 1), DrafterDraft(1, 2)], slots);
 
-    Find(section, "guest-gm.most-times-with-consecutive-vetoes-at-a-single-pick")!.Value.Should().Be(3);
+    Find(section, "guest-gm.most-times-with-consecutive-vetoes-at-a-single-pick")!
+      .Value.Should()
+      .Be(3);
 
     var perDraft = Find(section, "guest-gm.most-times-vetoed-consecutively-in-a-single-draft");
     perDraft!.Value.Should().Be(2);
@@ -374,9 +430,16 @@ public sealed class DrafterRecordsCalculatorTests
   [Fact]
   public void Build_ShouldNameThePosition_ForMostTimesVetoedAtASinglePick()
   {
-    var slots = new[] { Slot(1, 1, position: 12, timesVetoed: 4), Slot(2, 1, position: 2, timesVetoed: 1) };
+    var slots = new[]
+    {
+      Slot(1, 1, position: 12, timesVetoed: 4),
+      Slot(2, 1, position: 2, timesVetoed: 1),
+    };
 
-    var item = Find(Build([DrafterDraft(1, 1), DrafterDraft(2, 1)], slots), "guest-gm.most-times-vetoed-at-a-single-pick");
+    var item = Find(
+      Build([DrafterDraft(1, 1), DrafterDraft(2, 1)], slots),
+      "guest-gm.most-times-vetoed-at-a-single-pick"
+    );
 
     item!.Holders.Single().Context.Should().Be("No. 12, Draft 1");
   }
@@ -402,7 +465,10 @@ public sealed class DrafterRecordsCalculatorTests
     var rows = Appearances(1, 6).Concat(Appearances(2, 3)).ToList();
     var copacetic = new HashSet<Guid> { Id(6) };
 
-    var item = Find(Build(rows, copacetic: copacetic), "guest-gm.most-drafts-without-a-copacetic-draft");
+    var item = Find(
+      Build(rows, copacetic: copacetic),
+      "guest-gm.most-drafts-without-a-copacetic-draft"
+    );
 
     // Drafter 1 appeared in copacetic draft 6, so only Drafter 2 qualifies (3 drafts).
     item!.Value.Should().Be(3);
@@ -419,25 +485,41 @@ public sealed class DrafterRecordsCalculatorTests
     var section = Build([]);
 
     section.Key.Should().Be("guest-gm");
-    section.Groups.Select(g => g.Key).Should().Equal(
-      "appearances",
-      "picks",
-      "vetoes",
-      "consecutive-vetoes",
-      "veto-overrides",
-      "commissioner-overrides",
-      "copacetic");
+    section
+      .Groups.Select(g => g.Key)
+      .Should()
+      .Equal(
+        "appearances",
+        "picks",
+        "vetoes",
+        "consecutive-vetoes",
+        "veto-overrides",
+        "commissioner-overrides",
+        "copacetic"
+      );
     section.Groups.SelectMany(g => g.Records).Should().BeEmpty();
   }
 
   [Fact]
   public void Build_ShouldThrow_WhenArgumentsAreNull()
   {
-    FluentActions.Invoking(() => DrafterRecordsCalculator.Build(null!, [], _noCopacetic)).Should().Throw<ArgumentNullException>();
-    FluentActions.Invoking(() => DrafterRecordsCalculator.Build([], null!, _noCopacetic)).Should().Throw<ArgumentNullException>();
-    FluentActions.Invoking(() => DrafterRecordsCalculator.Build([], [], null!)).Should().Throw<ArgumentNullException>();
+    FluentActions
+      .Invoking(() => DrafterRecordsCalculator.Build(null!, [], _noCopacetic))
+      .Should()
+      .Throw<ArgumentNullException>();
+    FluentActions
+      .Invoking(() => DrafterRecordsCalculator.Build([], null!, _noCopacetic))
+      .Should()
+      .Throw<ArgumentNullException>();
+    FluentActions
+      .Invoking(() => DrafterRecordsCalculator.Build([], [], null!))
+      .Should()
+      .Throw<ArgumentNullException>();
   }
 
   private static IEnumerable<string> Codes(RecordBookSection section, string prefix) =>
-    section.Groups.SelectMany(g => g.Records).Select(r => r.Code).Where(c => c.StartsWith(prefix + ".min", StringComparison.Ordinal));
+    section
+      .Groups.SelectMany(g => g.Records)
+      .Select(r => r.Code)
+      .Where(c => c.StartsWith(prefix + ".min", StringComparison.Ordinal));
 }

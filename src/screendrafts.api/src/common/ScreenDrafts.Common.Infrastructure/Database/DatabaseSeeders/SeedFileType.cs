@@ -4,5 +4,5 @@ public enum SeedFileType
 {
   Csv,
   Json,
-  RawLines
+  RawLines,
 }

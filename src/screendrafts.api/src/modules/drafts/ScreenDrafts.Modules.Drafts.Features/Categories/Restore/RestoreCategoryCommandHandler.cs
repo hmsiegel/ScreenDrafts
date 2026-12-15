@@ -5,9 +5,15 @@ internal sealed class RestoreCategoryCommandHandler(ICategoryRepository categori
 {
   private readonly ICategoryRepository _categoriesRepository = categoriesRepository;
 
-  public async Task<Result> Handle(RestoreCategoryCommand RestoreCategoryRequest, CancellationToken cancellationToken)
+  public async Task<Result> Handle(
+    RestoreCategoryCommand RestoreCategoryRequest,
+    CancellationToken cancellationToken
+  )
   {
-    var category = await _categoriesRepository.GetByPublicIdAsync(RestoreCategoryRequest.PublicId, cancellationToken);
+    var category = await _categoriesRepository.GetByPublicIdAsync(
+      RestoreCategoryRequest.PublicId,
+      cancellationToken
+    );
 
     if (category is null)
     {
@@ -26,6 +32,3 @@ internal sealed class RestoreCategoryCommandHandler(ICategoryRepository categori
     return Result.Success();
   }
 }
-
-
-

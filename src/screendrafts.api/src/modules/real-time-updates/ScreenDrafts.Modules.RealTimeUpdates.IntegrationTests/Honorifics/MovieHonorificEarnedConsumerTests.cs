@@ -15,14 +15,18 @@ public sealed class MovieHonorificEarnedConsumerTests
     var hubContext = new TestHubContext();
     var consumer = new MovieHonorificEarnedIntegrationEventConsumer(
       hubContext,
-      NullLogger<MovieHonorificEarnedIntegrationEventConsumer>.Instance);
+      NullLogger<MovieHonorificEarnedIntegrationEventConsumer>.Instance
+    );
 
     // Act
     await consumer.Handle(integrationEvent, CancellationToken.None);
 
     // Assert
-    hubContext.SentMessages.Should().ContainSingle()
-      .Which.GroupName.Should().Be(DraftHub.GroupName(draftPartPublicId));
+    hubContext
+      .SentMessages.Should()
+      .ContainSingle()
+      .Which.GroupName.Should()
+      .Be(DraftHub.GroupName(draftPartPublicId));
   }
 
   // -------------------------------------------------------------------------
@@ -37,7 +41,8 @@ public sealed class MovieHonorificEarnedConsumerTests
     var hubContext = new TestHubContext();
     var consumer = new MovieHonorificEarnedIntegrationEventConsumer(
       hubContext,
-      NullLogger<MovieHonorificEarnedIntegrationEventConsumer>.Instance);
+      NullLogger<MovieHonorificEarnedIntegrationEventConsumer>.Instance
+    );
 
     // Act
     await consumer.Handle(integrationEvent, CancellationToken.None);
@@ -69,12 +74,14 @@ public sealed class MovieHonorificEarnedConsumerTests
       newAppearanceHonorific: newAppearanceHonorific,
       previousPositionHonorific: previousPositionHonorific,
       newPositionHonorific: newPositionHonorific,
-      appearanceCount: appearanceCount);
+      appearanceCount: appearanceCount
+    );
 
     var hubContext = new TestHubContext();
     var consumer = new MovieHonorificEarnedIntegrationEventConsumer(
       hubContext,
-      NullLogger<MovieHonorificEarnedIntegrationEventConsumer>.Instance);
+      NullLogger<MovieHonorificEarnedIntegrationEventConsumer>.Instance
+    );
 
     // Act
     await consumer.Handle(integrationEvent, CancellationToken.None);
@@ -104,7 +111,8 @@ public sealed class MovieHonorificEarnedConsumerTests
     int newAppearanceHonorific = 1,
     int previousPositionHonorific = 0,
     int newPositionHonorific = 0,
-    int appearanceCount = 2)
+    int appearanceCount = 2
+  )
   {
     return new MovieHonorificEarnedIntegrationEvent(
       id: Guid.NewGuid(),
@@ -116,6 +124,7 @@ public sealed class MovieHonorificEarnedConsumerTests
       newAppearanceHonorificValue: newAppearanceHonorific,
       previousPositionHonorificValue: previousPositionHonorific,
       newPositionHonorificValue: newPositionHonorific,
-      appearanceCount: appearanceCount);
+      appearanceCount: appearanceCount
+    );
   }
 }

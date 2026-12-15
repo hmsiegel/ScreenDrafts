@@ -5,7 +5,8 @@ public sealed class PredictionSetScoredDomainEvent(
   ContestantId contestantId,
   PredictionSeasonId seasonId,
   int pointsAwarded,
-  bool shootTheMoon) : DomainEvent
+  bool shootTheMoon
+) : DomainEvent
 {
   public DraftPredictionSetId SetId { get; init; } = setId;
   public ContestantId ContestantId { get; init; } = contestantId;

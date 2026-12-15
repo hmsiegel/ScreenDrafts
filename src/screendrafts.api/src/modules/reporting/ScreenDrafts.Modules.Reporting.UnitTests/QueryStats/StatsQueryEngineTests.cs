@@ -8,8 +8,8 @@ public sealed class StatsQueryEngineTests
     QueryDataBuilder data,
     string metric,
     string groupBy,
-    Action<SpecOptions>? configure = null) =>
-    StatsQueryEngine.Run(data.Build(), Spec(metric, groupBy, configure));
+    Action<SpecOptions>? configure = null
+  ) => StatsQueryEngine.Run(data.Build(), Spec(metric, groupBy, configure));
 
   private static Dictionary<string, decimal> Values(StatsQueryResult result) =>
     result.Rows.ToDictionary(r => r.Name, r => r.Value);
@@ -80,7 +80,9 @@ public sealed class StatsQueryEngineTests
 
     var result = Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Drafter);
 
-    Values(result).Should().Equal(new Dictionary<string, decimal> { ["Drafter 1"] = 2, ["Drafter 2"] = 1 });
+    Values(result)
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Drafter 1"] = 2, ["Drafter 2"] = 1 });
     result.Rows[0].Context.Should().Be("1 draft");
     result.Rows[0].PublicId.Should().Be("p_1");
   }
@@ -93,10 +95,18 @@ public sealed class StatsQueryEngineTests
     b.Credit(b.Pick(1, "B"), 1);
     b.Credit(b.Pick(2, "A"), 1);
 
-    Values(Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Series)).Should().Equal(new Dictionary<string, decimal> { ["Main"] = 2, ["Bonus"] = 1 });
-    Values(Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.DraftType)).Should().Equal(new Dictionary<string, decimal> { ["Standard"] = 2, ["Mega"] = 1 });
-    Values(Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Draft)).Should().Equal(new Dictionary<string, decimal> { ["Draft 1"] = 2, ["Draft 2"] = 1 });
-    Values(Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Title)).Should().Equal(new Dictionary<string, decimal> { ["A"] = 2, ["B"] = 1 });
+    Values(Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Series))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Main"] = 2, ["Bonus"] = 1 });
+    Values(Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.DraftType))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Standard"] = 2, ["Mega"] = 1 });
+    Values(Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Draft))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Draft 1"] = 2, ["Draft 2"] = 1 });
+    Values(Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Title))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["A"] = 2, ["B"] = 1 });
   }
 
   [Fact]
@@ -107,9 +117,15 @@ public sealed class StatsQueryEngineTests
       .Credit(b.Pick(1, "B", PickOutcome.Saved), 1)
       .Credit(b.Pick(1, "C", PickOutcome.Removed), 2);
 
-    Values(Run(b, StatsMetrics.PicksVetoed, StatsGroupBys.Drafter)).Should().Equal(new Dictionary<string, decimal> { ["Drafter 1"] = 1 });
-    Values(Run(b, StatsMetrics.CommissionerOverrides, StatsGroupBys.Drafter)).Should().Equal(new Dictionary<string, decimal> { ["Drafter 2"] = 1 });
-    Values(Run(b, StatsMetrics.CommissionerOverrides, StatsGroupBys.Title)).Should().Equal(new Dictionary<string, decimal> { ["C"] = 1 });
+    Values(Run(b, StatsMetrics.PicksVetoed, StatsGroupBys.Drafter))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Drafter 1"] = 1 });
+    Values(Run(b, StatsMetrics.CommissionerOverrides, StatsGroupBys.Drafter))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Drafter 2"] = 1 });
+    Values(Run(b, StatsMetrics.CommissionerOverrides, StatsGroupBys.Title))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["C"] = 1 });
   }
 
   [Fact]
@@ -118,10 +134,18 @@ public sealed class StatsQueryEngineTests
     var b = new QueryDataBuilder();
     b.Credit(b.Pick(1, "A"), 1, 2);
 
-    Values(Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Drafter)).Should().Equal(new Dictionary<string, decimal> { ["Drafter 1"] = 1, ["Drafter 2"] = 1 });
-    Values(Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Draft)).Should().Equal(new Dictionary<string, decimal> { ["Draft 1"] = 1 });
-    Values(Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Series)).Should().Equal(new Dictionary<string, decimal> { ["Main"] = 1 });
-    Values(Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Title)).Should().Equal(new Dictionary<string, decimal> { ["A"] = 1 });
+    Values(Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Drafter))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Drafter 1"] = 1, ["Drafter 2"] = 1 });
+    Values(Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Draft))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Draft 1"] = 1 });
+    Values(Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Series))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Main"] = 1 });
+    Values(Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Title))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["A"] = 1 });
   }
 
   // -------------------------------------------------------------------------
@@ -139,7 +163,9 @@ public sealed class StatsQueryEngineTests
       .Veto(pick, TeamKind, 1)
       .Veto(pick, CommunityKind, 1);
 
-    Values(Run(b, StatsMetrics.VetoesUsed, StatsGroupBys.Drafter)).Should().Equal(new Dictionary<string, decimal> { ["Drafter 1"] = 2 });
+    Values(Run(b, StatsMetrics.VetoesUsed, StatsGroupBys.Drafter))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Drafter 1"] = 2 });
   }
 
   [Fact]
@@ -148,11 +174,19 @@ public sealed class StatsQueryEngineTests
     var b = new QueryDataBuilder();
     var pick = b.Pick(1, "A", PickOutcome.Vetoed);
     b.Credit(pick, 1);
-    b.Veto(pick, DrafterKind, 1).Veto(pick, TeamKind, 2).Veto(pick, CommunityKind, 3, overridden: true);
+    b.Veto(pick, DrafterKind, 1)
+      .Veto(pick, TeamKind, 2)
+      .Veto(pick, CommunityKind, 3, overridden: true);
 
-    Values(Run(b, StatsMetrics.VetoesUsed, StatsGroupBys.Draft)).Should().Equal(new Dictionary<string, decimal> { ["Draft 1"] = 3 });
-    Values(Run(b, StatsMetrics.VetoesUsed, StatsGroupBys.Series)).Should().Equal(new Dictionary<string, decimal> { ["Main"] = 3 });
-    Values(Run(b, StatsMetrics.VetoesUsed, StatsGroupBys.Title)).Should().Equal(new Dictionary<string, decimal> { ["A"] = 3 });
+    Values(Run(b, StatsMetrics.VetoesUsed, StatsGroupBys.Draft))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Draft 1"] = 3 });
+    Values(Run(b, StatsMetrics.VetoesUsed, StatsGroupBys.Series))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Main"] = 3 });
+    Values(Run(b, StatsMetrics.VetoesUsed, StatsGroupBys.Title))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["A"] = 3 });
   }
 
   [Fact]
@@ -165,8 +199,12 @@ public sealed class StatsQueryEngineTests
       .Veto(pick, DrafterKind, 2)
       .Veto(pick, CommunityKind, 1, overridden: true);
 
-    Values(Run(b, StatsMetrics.VetoesOverridden, StatsGroupBys.Drafter)).Should().Equal(new Dictionary<string, decimal> { ["Drafter 1"] = 1 });
-    Values(Run(b, StatsMetrics.VetoesOverridden, StatsGroupBys.Draft)).Should().Equal(new Dictionary<string, decimal> { ["Draft 1"] = 2 });
+    Values(Run(b, StatsMetrics.VetoesOverridden, StatsGroupBys.Drafter))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Drafter 1"] = 1 });
+    Values(Run(b, StatsMetrics.VetoesOverridden, StatsGroupBys.Draft))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Draft 1"] = 2 });
   }
 
   [Fact]
@@ -176,10 +214,15 @@ public sealed class StatsQueryEngineTests
     var standing = b.Pick(1, "A", PickOutcome.Vetoed);
     var overridden = b.Pick(1, "B", PickOutcome.Saved);
     b.Credit(standing, 1).Credit(overridden, 1);
-    b.Veto(standing, DrafterKind, 1, self: true).Veto(overridden, DrafterKind, 1, overridden: true, self: true);
+    b.Veto(standing, DrafterKind, 1, self: true)
+      .Veto(overridden, DrafterKind, 1, overridden: true, self: true);
 
-    Values(Run(b, StatsMetrics.SelfVetoes, StatsGroupBys.Drafter)).Should().Equal(new Dictionary<string, decimal> { ["Drafter 1"] = 1 });
-    Values(Run(b, StatsMetrics.SelfVetoes, StatsGroupBys.Draft)).Should().Equal(new Dictionary<string, decimal> { ["Draft 1"] = 1 });
+    Values(Run(b, StatsMetrics.SelfVetoes, StatsGroupBys.Drafter))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Drafter 1"] = 1 });
+    Values(Run(b, StatsMetrics.SelfVetoes, StatsGroupBys.Draft))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Draft 1"] = 1 });
   }
 
   [Fact]
@@ -191,7 +234,9 @@ public sealed class StatsQueryEngineTests
     b.Veto(pick, TeamKind, 1, self: true);
 
     Run(b, StatsMetrics.SelfVetoes, StatsGroupBys.Drafter).Rows.Should().BeEmpty();
-    Values(Run(b, StatsMetrics.SelfVetoes, StatsGroupBys.Draft)).Should().Equal(new Dictionary<string, decimal> { ["Draft 1"] = 1 });
+    Values(Run(b, StatsMetrics.SelfVetoes, StatsGroupBys.Draft))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Draft 1"] = 1 });
   }
 
   // -------------------------------------------------------------------------
@@ -202,9 +247,14 @@ public sealed class StatsQueryEngineTests
   public void Run_ShouldCountAppearancesOncePerDraft_ForADrafter()
   {
     var b = new QueryDataBuilder();
-    b.Credit(b.Pick(1, "A"), 1).Credit(b.Pick(1, "B"), 1).Credit(b.Pick(2, "C"), 1).Credit(b.Pick(2, "D"), 2);
+    b.Credit(b.Pick(1, "A"), 1)
+      .Credit(b.Pick(1, "B"), 1)
+      .Credit(b.Pick(2, "C"), 1)
+      .Credit(b.Pick(2, "D"), 2);
 
-    Values(Run(b, StatsMetrics.Appearances, StatsGroupBys.Drafter)).Should().Equal(new Dictionary<string, decimal> { ["Drafter 1"] = 2, ["Drafter 2"] = 1 });
+    Values(Run(b, StatsMetrics.Appearances, StatsGroupBys.Drafter))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Drafter 1"] = 2, ["Drafter 2"] = 1 });
   }
 
   [Fact]
@@ -213,12 +263,18 @@ public sealed class StatsQueryEngineTests
     var b = new QueryDataBuilder().Draft(1, "Main").Draft(2, "Bonus");
     b.Credit(b.Pick(1, "A"), 1, 2).Credit(b.Pick(1, "B"), 1).Credit(b.Pick(2, "C"), 1);
 
-    Values(Run(b, StatsMetrics.Appearances, StatsGroupBys.Series)).Should().Equal(new Dictionary<string, decimal> { ["Main"] = 2, ["Bonus"] = 1 });
+    Values(Run(b, StatsMetrics.Appearances, StatsGroupBys.Series))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Main"] = 2, ["Bonus"] = 1 });
   }
 
   private static QueryDataBuilder CopaceticData()
   {
-    var b = new QueryDataBuilder().Draft(1, "Main").Draft(2, "Main").Draft(3, "Bonus").Draft(4, "Bonus");
+    var b = new QueryDataBuilder()
+      .Draft(1, "Main")
+      .Draft(2, "Main")
+      .Draft(3, "Bonus")
+      .Draft(4, "Bonus");
     var clean = b.Pick(1, "A");
     var communityVeto = b.Pick(2, "B", PickOutcome.Saved);
     var removed = b.Pick(3, "C", PickOutcome.Removed);
@@ -236,7 +292,9 @@ public sealed class StatsQueryEngineTests
     var result = Run(CopaceticData(), StatsMetrics.CopaceticDrafts, StatsGroupBys.Drafter);
 
     // Draft 2 has a (community, overridden) veto and draft 3 a commissioner removal: only 1 and 4 are clean.
-    Values(result).Should().Equal(new Dictionary<string, decimal> { ["Drafter 1"] = 2, ["Drafter 2"] = 1 });
+    Values(result)
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Drafter 1"] = 2, ["Drafter 2"] = 1 });
   }
 
   [Fact]
@@ -250,9 +308,13 @@ public sealed class StatsQueryEngineTests
   [Fact]
   public void Run_ShouldComputeCopaceticOverTheFilteredDraftsOnly()
   {
-    var result = Run(CopaceticData(), StatsMetrics.CopaceticDrafts, StatsGroupBys.Drafter, o => o.Series.Add("Main"));
+    var result = Run(CopaceticData(), StatsMetrics.CopaceticDrafts, StatsGroupBys.Drafter, o =>
+      o.Series.Add("Main")
+    );
 
-    Values(result).Should().Equal(new Dictionary<string, decimal> { ["Drafter 1"] = 1, ["Drafter 2"] = 1 });
+    Values(result)
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Drafter 1"] = 1, ["Drafter 2"] = 1 });
   }
 
   [Fact]
@@ -262,7 +324,10 @@ public sealed class StatsQueryEngineTests
     var p1 = b.Pick(1, "A", PickOutcome.Vetoed);
     var p2 = b.Pick(2, "B", PickOutcome.Vetoed);
     b.Credit(p1, 1).Credit(p2, 1);
-    b.Veto(p1, DrafterKind, 1).Veto(p2, DrafterKind, 1).Veto(p2, DrafterKind, 1, overridden: true).Veto(p1, CommunityKind, 1);
+    b.Veto(p1, DrafterKind, 1)
+      .Veto(p2, DrafterKind, 1)
+      .Veto(p2, DrafterKind, 1, overridden: true)
+      .Veto(p1, CommunityKind, 1);
 
     var result = Run(b, StatsMetrics.AvgVetoesPerDraft, StatsGroupBys.Drafter);
 
@@ -276,9 +341,14 @@ public sealed class StatsQueryEngineTests
     var p1 = b.Pick(1, "A", PickOutcome.Vetoed);
     var p2 = b.Pick(2, "B", PickOutcome.Vetoed);
     b.Credit(p1, 1).Credit(p2, 2);
-    b.Veto(p1, DrafterKind, 1).Veto(p1, CommunityKind, 1).Veto(p2, TeamKind, 1).Veto(p2, DrafterKind, 2);
+    b.Veto(p1, DrafterKind, 1)
+      .Veto(p1, CommunityKind, 1)
+      .Veto(p2, TeamKind, 1)
+      .Veto(p2, DrafterKind, 2);
 
-    Values(Run(b, StatsMetrics.AvgVetoesPerDraft, StatsGroupBys.Series)).Should().Equal(new Dictionary<string, decimal> { ["Main"] = 2m });
+    Values(Run(b, StatsMetrics.AvgVetoesPerDraft, StatsGroupBys.Series))
+      .Should()
+      .Equal(new Dictionary<string, decimal> { ["Main"] = 2m });
   }
 
   // -------------------------------------------------------------------------
@@ -304,7 +374,9 @@ public sealed class StatsQueryEngineTests
   [Fact]
   public void Run_ShouldFilterBySeries_CaseInsensitively()
   {
-    var result = Run(FilterData(), StatsMetrics.TitlesDrafted, StatsGroupBys.Draft, o => o.Series.Add("bOnUs"));
+    var result = Run(FilterData(), StatsMetrics.TitlesDrafted, StatsGroupBys.Draft, o =>
+      o.Series.Add("bOnUs")
+    );
 
     Values(result).Keys.Should().BeEquivalentTo("Draft 3", "Draft 4");
   }
@@ -312,7 +384,9 @@ public sealed class StatsQueryEngineTests
   [Fact]
   public void Run_ShouldFilterByDraftType_CaseInsensitively()
   {
-    var result = Run(FilterData(), StatsMetrics.TitlesDrafted, StatsGroupBys.Draft, o => o.DraftTypes.Add("mega"));
+    var result = Run(FilterData(), StatsMetrics.TitlesDrafted, StatsGroupBys.Draft, o =>
+      o.DraftTypes.Add("mega")
+    );
 
     Values(result).Keys.Should().BeEquivalentTo("Draft 2", "Draft 4");
   }
@@ -320,7 +394,11 @@ public sealed class StatsQueryEngineTests
   [Fact]
   public void Run_ShouldApplyAnInclusiveEpisodeRange()
   {
-    var result = Run(FilterData(), StatsMetrics.TitlesDrafted, StatsGroupBys.Draft, o => { o.EpisodeFrom = 2; o.EpisodeTo = 3; });
+    var result = Run(FilterData(), StatsMetrics.TitlesDrafted, StatsGroupBys.Draft, o =>
+    {
+      o.EpisodeFrom = 2;
+      o.EpisodeTo = 3;
+    });
 
     Values(result).Keys.Should().BeEquivalentTo("Draft 2", "Draft 3");
   }
@@ -328,7 +406,9 @@ public sealed class StatsQueryEngineTests
   [Fact]
   public void Run_ShouldExcludeDraftsWithoutAnEpisodeNumber_WhenAnEpisodeFilterIsPresent()
   {
-    var open = Run(FilterData(), StatsMetrics.TitlesDrafted, StatsGroupBys.Draft, o => o.EpisodeFrom = 1);
+    var open = Run(FilterData(), StatsMetrics.TitlesDrafted, StatsGroupBys.Draft, o =>
+      o.EpisodeFrom = 1
+    );
     var none = Run(FilterData(), StatsMetrics.TitlesDrafted, StatsGroupBys.Draft);
 
     Values(open).Keys.Should().BeEquivalentTo("Draft 1", "Draft 2", "Draft 3");
@@ -338,8 +418,11 @@ public sealed class StatsQueryEngineTests
   [Fact]
   public void Run_ShouldCombineFilters()
   {
-    var result = Run(FilterData(), StatsMetrics.TitlesDrafted, StatsGroupBys.Draft,
-      o => { o.Series.Add("Main"); o.DraftTypes.Add("Mega"); });
+    var result = Run(FilterData(), StatsMetrics.TitlesDrafted, StatsGroupBys.Draft, o =>
+    {
+      o.Series.Add("Main");
+      o.DraftTypes.Add("Mega");
+    });
 
     Values(result).Keys.Should().BeEquivalentTo("Draft 2");
   }
@@ -348,9 +431,14 @@ public sealed class StatsQueryEngineTests
   public void Run_ShouldKeepOnlyDrafters_WithEnoughAppearances_WhenMinAppearancesIsSet()
   {
     var b = new QueryDataBuilder();
-    b.Credit(b.Pick(1, "A"), 1).Credit(b.Pick(2, "B"), 1).Credit(b.Pick(3, "C"), 1).Credit(b.Pick(1, "D"), 2);
+    b.Credit(b.Pick(1, "A"), 1)
+      .Credit(b.Pick(2, "B"), 1)
+      .Credit(b.Pick(3, "C"), 1)
+      .Credit(b.Pick(1, "D"), 2);
 
-    var result = Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Drafter, o => o.MinAppearances = 2);
+    var result = Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Drafter, o =>
+      o.MinAppearances = 2
+    );
 
     Values(result).Keys.Should().BeEquivalentTo("Drafter 1");
     result.TotalGroups.Should().Be(1);
@@ -360,9 +448,16 @@ public sealed class StatsQueryEngineTests
   public void Run_ShouldMeasureMinAppearancesOverTheFilteredDrafts()
   {
     var b = new QueryDataBuilder().Draft(1, "Main").Draft(2, "Main").Draft(3, "Bonus");
-    b.Credit(b.Pick(1, "A"), 1).Credit(b.Pick(2, "B"), 1).Credit(b.Pick(3, "C"), 2).Credit(b.Pick(3, "D"), 1);
+    b.Credit(b.Pick(1, "A"), 1)
+      .Credit(b.Pick(2, "B"), 1)
+      .Credit(b.Pick(3, "C"), 2)
+      .Credit(b.Pick(3, "D"), 1);
 
-    var result = Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Drafter, o => { o.MinAppearances = 2; o.Series.Add("Bonus"); });
+    var result = Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Drafter, o =>
+    {
+      o.MinAppearances = 2;
+      o.Series.Add("Bonus");
+    });
 
     result.Rows.Should().BeEmpty();
   }
@@ -389,7 +484,9 @@ public sealed class StatsQueryEngineTests
   [Fact]
   public void Run_ShouldKeepZeroValuedGroups_WhenAscending()
   {
-    var result = Run(ZeroData(), StatsMetrics.TitlesDrafted, StatsGroupBys.Drafter, o => o.Ascending = true);
+    var result = Run(ZeroData(), StatsMetrics.TitlesDrafted, StatsGroupBys.Drafter, o =>
+      o.Ascending = true
+    );
 
     result.Rows.Select(r => r.Name).Should().Equal("Drafter 2", "Drafter 1");
     result.Rows.Select(r => r.Value).Should().Equal(0m, 1m);
@@ -405,7 +502,10 @@ public sealed class StatsQueryEngineTests
 
     var result = Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Drafter);
 
-    result.Rows.Select(r => (r.Name, r.Rank)).Should().Equal(("Drafter 1", 1), ("Drafter 2", 1), ("Drafter 3", 3));
+    result
+      .Rows.Select(r => (r.Name, r.Rank))
+      .Should()
+      .Equal(("Drafter 1", 1), ("Drafter 2", 1), ("Drafter 3", 3));
   }
 
   [Fact]
@@ -419,15 +519,20 @@ public sealed class StatsQueryEngineTests
 
     var result = Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Drafter, o => o.Ascending = true);
 
-    result.Rows.Select(r => (r.Name, r.Rank)).Should().Equal(
-      ("Drafter 1", 1), ("Drafter 2", 2), ("Drafter 3", 2), ("Drafter 4", 4));
+    result
+      .Rows.Select(r => (r.Name, r.Rank))
+      .Should()
+      .Equal(("Drafter 1", 1), ("Drafter 2", 2), ("Drafter 3", 2), ("Drafter 4", 4));
   }
 
   [Fact]
   public void Run_ShouldHonourLimit_AndReportTheTotalNumberOfGroups()
   {
     var b = new QueryDataBuilder();
-    b.Credit(b.Pick(1, "A"), 1).Credit(b.Pick(1, "B"), 1).Credit(b.Pick(1, "C"), 2).Credit(b.Pick(1, "D"), 3);
+    b.Credit(b.Pick(1, "A"), 1)
+      .Credit(b.Pick(1, "B"), 1)
+      .Credit(b.Pick(1, "C"), 2)
+      .Credit(b.Pick(1, "D"), 3);
 
     var result = Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Drafter, o => o.Limit = 1);
 
@@ -439,9 +544,16 @@ public sealed class StatsQueryEngineTests
   public void Run_ShouldRankLimitedRowsAgainstTheWholeField()
   {
     var b = new QueryDataBuilder();
-    b.Credit(b.Pick(1, "A"), 1).Credit(b.Pick(1, "B"), 2).Credit(b.Pick(1, "C"), 3).Credit(b.Pick(1, "D"), 3);
+    b.Credit(b.Pick(1, "A"), 1)
+      .Credit(b.Pick(1, "B"), 2)
+      .Credit(b.Pick(1, "C"), 3)
+      .Credit(b.Pick(1, "D"), 3);
 
-    var result = Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Drafter, o => { o.Ascending = true; o.Limit = 1; });
+    var result = Run(b, StatsMetrics.TitlesDrafted, StatsGroupBys.Drafter, o =>
+    {
+      o.Ascending = true;
+      o.Limit = 1;
+    });
 
     // Drafter 1 and 2 tie on 1; Drafter 3 has 2. Limit 1 shows only Drafter 1 at rank 1.
     result.Rows.Should().ContainSingle().Which.Rank.Should().Be(1);
@@ -473,7 +585,13 @@ public sealed class StatsQueryEngineTests
     var data = new QueryDataBuilder().Build();
     var spec = Spec(StatsMetrics.TitlesDrafted, StatsGroupBys.Drafter);
 
-    FluentActions.Invoking(() => StatsQueryEngine.Run(null!, spec)).Should().Throw<ArgumentNullException>();
-    FluentActions.Invoking(() => StatsQueryEngine.Run(data, null!)).Should().Throw<ArgumentNullException>();
+    FluentActions
+      .Invoking(() => StatsQueryEngine.Run(null!, spec))
+      .Should()
+      .Throw<ArgumentNullException>();
+    FluentActions
+      .Invoking(() => StatsQueryEngine.Run(data, null!))
+      .Should()
+      .Throw<ArgumentNullException>();
   }
 }

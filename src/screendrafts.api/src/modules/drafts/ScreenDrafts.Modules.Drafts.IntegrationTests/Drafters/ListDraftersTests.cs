@@ -14,7 +14,7 @@ public sealed class ListDraftersTests(DraftsIntegrationTestWebAppFactory factory
     {
       Page = 1,
       PageSize = 10,
-      Retired = "all"
+      Retired = "all",
     };
     var query = new ListDraftersQuery(request);
 
@@ -42,7 +42,7 @@ public sealed class ListDraftersTests(DraftsIntegrationTestWebAppFactory factory
     {
       Page = 1,
       PageSize = 10,
-      Retired = "all"
+      Retired = "all",
     };
     var query = new ListDraftersQuery(request);
 
@@ -71,7 +71,7 @@ public sealed class ListDraftersTests(DraftsIntegrationTestWebAppFactory factory
     {
       Page = 1,
       PageSize = 2,
-      Retired = "all"
+      Retired = "all",
     };
     var query = new ListDraftersQuery(request);
 
@@ -103,7 +103,7 @@ public sealed class ListDraftersTests(DraftsIntegrationTestWebAppFactory factory
     {
       Page = 1,
       PageSize = 10,
-      Retired = "all"
+      Retired = "all",
     };
     var query = new ListDraftersQuery(request);
 
@@ -114,7 +114,7 @@ public sealed class ListDraftersTests(DraftsIntegrationTestWebAppFactory factory
     result.Should().NotBeNull();
     result.IsSuccess.Should().BeTrue();
     result.Value.Drafters.Items.Should().HaveCount(1);
-    
+
     var drafter = result.Value.Drafters.Items[0];
     drafter.DrafterId.Should().Be(drafterId);
     drafter.DisplayName.Should().Contain("John");

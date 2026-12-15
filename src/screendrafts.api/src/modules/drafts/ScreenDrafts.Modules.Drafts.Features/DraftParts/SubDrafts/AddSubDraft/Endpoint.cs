@@ -8,12 +8,12 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<AddSubDraftRequest, Create
     Description(x =>
     {
       x.WithTags(DraftsOpenApi.Tags.DraftParts)
-      .WithName(DraftsOpenApi.Names.SubDrafts_Add)
-      .Produces<CreatedResponse>(StatusCodes.Status201Created)
-      .Produces(StatusCodes.Status400BadRequest)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden)
-      .Produces(StatusCodes.Status404NotFound);
+        .WithName(DraftsOpenApi.Names.SubDrafts_Add)
+        .Produces<CreatedResponse>(StatusCodes.Status201Created)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden)
+        .Produces(StatusCodes.Status404NotFound);
     });
     Policies(DraftsAuth.Permissions.SubDraftCreate);
   }
@@ -23,16 +23,15 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<AddSubDraftRequest, Create
     var command = new AddSubDraftCommand
     {
       DraftPartPublicId = req.DraftPartPublicId,
-      Index = req.Index
+      Index = req.Index,
     };
 
     var result = await Sender.Send(command, ct);
 
     await this.SendCreatedAsync(
       result.Map(id => new CreatedResponse(id)),
-      created => DraftPartLocations.SubDraftById(
-        req.DraftPartPublicId,
-        created.PublicId),
-      cancellationToken: ct);
+      created => DraftPartLocations.SubDraftById(req.DraftPartPublicId, created.PublicId),
+      cancellationToken: ct
+    );
   }
 }

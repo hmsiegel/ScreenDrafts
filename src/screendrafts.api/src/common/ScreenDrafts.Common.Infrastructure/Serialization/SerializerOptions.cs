@@ -6,7 +6,7 @@ public static class SerializerOptions
   {
     PropertyNameCaseInsensitive = true,
     Converters = { new DateOnlyJsonConverter() },
-    NumberHandling = JsonNumberHandling.AllowReadingFromString
+    NumberHandling = JsonNumberHandling.AllowReadingFromString,
   };
 
   public static readonly JsonSerializerOptions ZoomDefault = new()

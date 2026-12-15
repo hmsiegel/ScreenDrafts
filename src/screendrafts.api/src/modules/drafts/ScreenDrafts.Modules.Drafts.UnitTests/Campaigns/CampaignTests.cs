@@ -115,9 +115,12 @@ public class CampaignTests : BaseTest
 
   private static Campaign CreateCampaign()
   {
-    return Campaign.Create(
-      slug: Faker.Internet.DomainWord(),
-      name: Faker.Lorem.Word(),
-      publicId: Faker.Random.AlphaNumeric(10)).Value;
+    return Campaign
+      .Create(
+        slug: Faker.Internet.DomainWord(),
+        name: Faker.Lorem.Word(),
+        publicId: Faker.Random.AlphaNumeric(10)
+      )
+      .Value;
   }
 }

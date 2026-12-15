@@ -4,7 +4,8 @@ public sealed class PredictionSetSubmittedDomainEvent(
   DraftPredictionSetId setId,
   ContestantId contestantId,
   DraftPartId draftPartId,
-  PredictionSeasonId seasonId) : DomainEvent
+  PredictionSeasonId seasonId
+) : DomainEvent
 {
   public DraftPredictionSetId SetId { get; init; } = setId;
   public ContestantId ContestantId { get; init; } = contestantId;

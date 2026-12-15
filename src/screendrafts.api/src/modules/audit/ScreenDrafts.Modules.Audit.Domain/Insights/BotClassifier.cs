@@ -17,13 +17,11 @@ public static class BotClassifier
     ("Applebot", "Applebot", BotCategory.Search),
     ("YandexBot", "YandexBot", BotCategory.Search),
     ("Baiduspider", "Baiduspider", BotCategory.Search),
-
     ("AhrefsBot", "AhrefsBot", BotCategory.SeoScraper),
     ("SemrushBot", "SemrushBot", BotCategory.SeoScraper),
     ("MJ12bot", "MJ12bot", BotCategory.SeoScraper),
     ("DotBot", "DotBot", BotCategory.SeoScraper),
     ("BLEXBot", "BLEXBot", BotCategory.SeoScraper),
-
     ("GPTBot", "GPTBot", BotCategory.AiScraper),
     ("ChatGPT-User", "ChatGPT-User", BotCategory.AiScraper),
     ("OAI-SearchBot", "OAI-SearchBot", BotCategory.AiScraper),
@@ -34,7 +32,6 @@ public static class BotClassifier
     ("Amazonbot", "Amazonbot", BotCategory.AiScraper),
     ("PerplexityBot", "PerplexityBot", BotCategory.AiScraper),
     ("ElevenLabsCrawler", "ElevenLabsCrawler", BotCategory.AiScraper),
-
     ("facebookexternalhit", "Facebook link preview", BotCategory.LinkPreview),
     ("Twitterbot", "Twitterbot", BotCategory.LinkPreview),
     ("Slackbot", "Slackbot", BotCategory.LinkPreview),
@@ -72,13 +69,16 @@ public static class BotClassifier
       }
     }
 
-    var genericToken = GenericTokens.FirstOrDefault(
-      token => userAgent.Contains(token, StringComparison.OrdinalIgnoreCase)
+    var genericToken = GenericTokens.FirstOrDefault(token =>
+      userAgent.Contains(token, StringComparison.OrdinalIgnoreCase)
     );
 
     if (genericToken is not null)
     {
-      return new BotClassification(BotCategory.OtherBot, ExtractProductName(userAgent, genericToken));
+      return new BotClassification(
+        BotCategory.OtherBot,
+        ExtractProductName(userAgent, genericToken)
+      );
     }
 
     if (LooksForged(userAgent))
@@ -106,7 +106,9 @@ public static class BotClassifier
 
   private static bool LooksForged(string userAgent) =>
     userAgent.StartsWith("Mozilla/", StringComparison.OrdinalIgnoreCase)
-    && !BrowserMarkers.Any(marker => userAgent.Contains(marker, StringComparison.OrdinalIgnoreCase));
+    && !BrowserMarkers.Any(marker =>
+      userAgent.Contains(marker, StringComparison.OrdinalIgnoreCase)
+    );
 
   // "Mozilla/5.0 (compatible; MyBot/1.2; +https://x.test)" -> "MyBot"
   private static string ExtractProductName(string userAgent, string token)

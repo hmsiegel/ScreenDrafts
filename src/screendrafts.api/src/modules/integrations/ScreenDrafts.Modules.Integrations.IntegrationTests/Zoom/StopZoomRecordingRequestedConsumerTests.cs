@@ -21,8 +21,7 @@ public sealed class StopZoomRecordingRequestedConsumerTests
     await consumer.Handle(@event, CancellationToken.None);
 
     // Assert
-    fakeClient.StoppedSessions.Should().ContainSingle()
-      .Which.Should().Be(sessionName);
+    fakeClient.StoppedSessions.Should().ContainSingle().Which.Should().Be(sessionName);
   }
 
   [Fact]
@@ -32,7 +31,8 @@ public sealed class StopZoomRecordingRequestedConsumerTests
     using var fakeClient = new FakeZoomApiClient();
     var consumer = new StopZoomRecordingRequestedIntegrationEventConsumer(
       fakeClient,
-      NullLogger<StopZoomRecordingRequestedIntegrationEventConsumer>.Instance);
+      NullLogger<StopZoomRecordingRequestedIntegrationEventConsumer>.Instance
+    );
 
     // Act
     await consumer.Handle(BuildEvent("screendrafts-dp-test", "dp-test"), CancellationToken.None);
@@ -47,10 +47,12 @@ public sealed class StopZoomRecordingRequestedConsumerTests
 
   private static StopZoomRecordingRequestedIntegrationEvent BuildEvent(
     string sessionName,
-    string draftPartPublicId) =>
+    string draftPartPublicId
+  ) =>
     new(
       id: Guid.NewGuid(),
       occurredOnUtc: DateTime.UtcNow,
       sessionName: sessionName,
-      draftPartPublicId: draftPartPublicId);
+      draftPartPublicId: draftPartPublicId
+    );
 }

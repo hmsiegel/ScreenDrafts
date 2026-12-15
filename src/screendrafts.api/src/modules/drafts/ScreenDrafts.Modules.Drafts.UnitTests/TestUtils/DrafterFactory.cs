@@ -7,12 +7,12 @@ public static class DrafterFactory
   private static readonly Faker _faker = new();
 
   public static Drafter CreateDrafter() =>
-    Drafter.Create(
-      person: PersonFactory.CreatePerson().Value,
-      publicId: _faker.Random.AlphaNumeric(10)).Value;
+    Drafter
+      .Create(person: PersonFactory.CreatePerson().Value, publicId: _faker.Random.AlphaNumeric(10))
+      .Value;
 
   public static DrafterTeam CreateDrafterTeam() =>
-    DrafterTeam.Create(
-      name: _faker.Company.CompanyName(),
-      publicId: _faker.Random.AlphaNumeric(10)).Value;
+    DrafterTeam
+      .Create(name: _faker.Company.CompanyName(), publicId: _faker.Random.AlphaNumeric(10))
+      .Value;
 }

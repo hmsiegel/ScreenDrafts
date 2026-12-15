@@ -12,14 +12,11 @@ internal sealed class PersonConfiguration : IEntityTypeConfiguration<Person>
 
     builder.HasIndex(x => x.TmdbId);
 
-    builder.Property(x => x.Id)
+    builder
+      .Property(x => x.Id)
       .ValueGeneratedNever()
-      .HasConversion(
-        x => x.Value,
-        x => PersonId.Create(x));
+      .HasConversion(x => x.Value, x => PersonId.Create(x));
 
-    builder.Property(x => x.Name)
-      .IsRequired()
-      .HasMaxLength(100);
+    builder.Property(x => x.Name).IsRequired().HasMaxLength(100);
   }
 }

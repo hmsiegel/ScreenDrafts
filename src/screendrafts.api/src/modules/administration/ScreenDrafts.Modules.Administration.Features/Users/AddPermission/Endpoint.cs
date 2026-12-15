@@ -8,11 +8,11 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<AddPermissionRequest>
     Description(x =>
     {
       x.WithTags(AdministrationOpenApi.Tags.Administration)
-      .WithName(AdministrationOpenApi.Names.Administration_AddPermission)
-      .Produces(StatusCodes.Status204NoContent)
-      .Produces(StatusCodes.Status400BadRequest)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden);
+        .WithName(AdministrationOpenApi.Names.Administration_AddPermission)
+        .Produces(StatusCodes.Status204NoContent)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden);
     });
     Policies(AdministrationAuth.Permissions.PermissionsUpdate);
   }

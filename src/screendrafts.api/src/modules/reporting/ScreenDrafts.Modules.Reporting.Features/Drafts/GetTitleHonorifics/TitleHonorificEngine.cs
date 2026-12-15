@@ -25,7 +25,9 @@ internal static class TitleHonorificEngine
       {
         Code = level.Code,
         Label = level.Label,
-        Count = timelines.Count(t => TitleHonorificJoin.JoinIndex(t.Appearances, level) is not null),
+        Count = timelines.Count(t =>
+          TitleHonorificJoin.JoinIndex(t.Appearances, level) is not null
+        ),
       })
       .ToList();
 

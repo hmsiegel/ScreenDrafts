@@ -2,7 +2,11 @@
 
 public abstract class BaseTest
 {
-  protected static readonly Assembly FeaturesAssembly = RealTimeUpdates.Features.AssemblyReference.Assembly;
+  protected static readonly Assembly FeaturesAssembly = RealTimeUpdates
+    .Features
+    .AssemblyReference
+    .Assembly;
 
-  protected static readonly Assembly InfrastructureAssembly = typeof(RealTimeUpdatesInfrastructure).Assembly;
+  protected static readonly Assembly InfrastructureAssembly =
+    typeof(RealTimeUpdatesInfrastructure).Assembly;
 }

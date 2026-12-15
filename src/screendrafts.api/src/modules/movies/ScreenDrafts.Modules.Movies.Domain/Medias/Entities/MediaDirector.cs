@@ -2,10 +2,7 @@
 
 public sealed class MediaDirector : Entity
 {
-  private MediaDirector(
-    Guid id,
-    MediaId mediaId,
-    PersonId actorId)
+  private MediaDirector(Guid id, MediaId mediaId, PersonId actorId)
     : base(id)
   {
     Id = id;
@@ -13,9 +10,7 @@ public sealed class MediaDirector : Entity
     DirectorId = Guard.Against.Null(actorId);
   }
 
-  private MediaDirector()
-  {
-  }
+  private MediaDirector() { }
 
   public MediaId MediaId { get; private set; } = default!;
 
@@ -25,14 +20,8 @@ public sealed class MediaDirector : Entity
 
   public Person Director { get; private set; } = default!;
 
-  public static MediaDirector Create(
-    MediaId mediaId,
-    PersonId actorId,
-    Guid? id = null)
+  public static MediaDirector Create(MediaId mediaId, PersonId actorId, Guid? id = null)
   {
-    return new MediaDirector(
-      mediaId: mediaId,
-      actorId: actorId,
-      id: id ?? Guid.NewGuid());
+    return new MediaDirector(mediaId: mediaId, actorId: actorId, id: id ?? Guid.NewGuid());
   }
 }

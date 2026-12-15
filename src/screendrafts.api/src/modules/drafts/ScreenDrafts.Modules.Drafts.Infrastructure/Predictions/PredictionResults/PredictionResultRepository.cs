@@ -1,6 +1,7 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Infrastructure.Predictions.PredictionResults;
 
-internal sealed class PredictionResultRepository(DraftsDbContext dbContext) : IPredictionResultRepository
+internal sealed class PredictionResultRepository(DraftsDbContext dbContext)
+  : IPredictionResultRepository
 {
   private readonly DraftsDbContext _dbContext = dbContext;
 
@@ -16,10 +17,11 @@ internal sealed class PredictionResultRepository(DraftsDbContext dbContext) : IP
 
   public async Task<IReadOnlyList<PredictionResult>> GetByDraftPartIdAsync(
     DraftPartId draftPartId,
-    CancellationToken cancellationToken = default)
+    CancellationToken cancellationToken = default
+  )
   {
-    return await _dbContext.PredictionResults
-      .Include(r => r.PredictionSet)
+    return await _dbContext
+      .PredictionResults.Include(r => r.PredictionSet)
         .ThenInclude(s => s.Contestant)
       .Where(r => r.PredictionSet.DraftPartId == draftPartId)
       .ToListAsync(cancellationToken);
@@ -27,10 +29,11 @@ internal sealed class PredictionResultRepository(DraftsDbContext dbContext) : IP
 
   public async Task<PredictionResult?> GetBySetIdAsync(
     DraftPredictionSetId setId,
-    CancellationToken cancellationToken = default)
+    CancellationToken cancellationToken = default
+  )
   {
-    return await _dbContext.PredictionResults
-      .Include(r => r.PredictionSet)
+    return await _dbContext
+      .PredictionResults.Include(r => r.PredictionSet)
         .ThenInclude(s => s.Contestant)
       .FirstOrDefaultAsync(r => r.SetId == setId, cancellationToken);
   }

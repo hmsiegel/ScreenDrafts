@@ -5,4 +5,5 @@ public sealed record UserModel(
   string Password,
   string FirstName,
   string LastName,
-  string? PublicId = null);
+  string? PublicId = null
+);

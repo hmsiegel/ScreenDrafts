@@ -1,4 +1,5 @@
 ﻿namespace ScreenDrafts.Common.Infrastructure;
+
 internal static class TableNames
 {
   internal const string OutboxMessages = "outbox_messages";

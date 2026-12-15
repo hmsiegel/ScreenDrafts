@@ -10,9 +10,7 @@ internal sealed class Validator : AbstractValidator<RevealPickCommand>
       .Must(id => PublicIdGuards.IsValidWithPrefix(id, PublicIdPrefixes.DraftPart))
       .WithMessage("Draft part ID must be a valid public ID with the correct prefix.");
 
-    RuleFor(x => x.PlayOrder)
-      .GreaterThan(0)
-      .WithMessage("Play order must be greater than 0.");
+    RuleFor(x => x.PlayOrder).GreaterThan(0).WithMessage("Play order must be greater than 0.");
 
     RuleFor(x => x.UserPublicId)
       .NotEmpty()

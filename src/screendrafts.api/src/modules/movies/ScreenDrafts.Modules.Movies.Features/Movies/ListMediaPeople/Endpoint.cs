@@ -1,6 +1,7 @@
 namespace ScreenDrafts.Modules.Movies.Features.Movies.ListMediaPeople;
 
-internal sealed class Endpoint : ScreenDraftsEndpoint<ListMediaPeopleRequest, ListMediaPeopleResponse>
+internal sealed class Endpoint
+  : ScreenDraftsEndpoint<ListMediaPeopleRequest, ListMediaPeopleResponse>
 {
   public override void Configure()
   {

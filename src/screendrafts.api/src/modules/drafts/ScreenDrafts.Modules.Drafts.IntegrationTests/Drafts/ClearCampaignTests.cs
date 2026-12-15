@@ -17,16 +17,12 @@ public sealed class ClearCampaignTests(DraftsIntegrationTestWebAppFactory factor
     var campaignId = await CreateCampaignAsync();
 
     // Set campaign first
-    await Sender.Send(new SetCampaignDraftCommand
-    {
-      DraftId = draftId,
-      CampaignId = campaignId
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new SetCampaignDraftCommand { DraftId = draftId, CampaignId = campaignId },
+      TestContext.Current.CancellationToken
+    );
 
-    var command = new ClearCampaignDraftCommand
-    {
-      DraftId = draftId
-    };
+    var command = new ClearCampaignDraftCommand { DraftId = draftId };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -40,10 +36,7 @@ public sealed class ClearCampaignTests(DraftsIntegrationTestWebAppFactory factor
   public async Task ClearCampaign_WithNonExistentDraft_ShouldReturnErrorAsync()
   {
     // Arrange
-    var command = new ClearCampaignDraftCommand
-    {
-      DraftId = Faker.Random.AlphaNumeric(10)
-    };
+    var command = new ClearCampaignDraftCommand { DraftId = Faker.Random.AlphaNumeric(10) };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -58,10 +51,7 @@ public sealed class ClearCampaignTests(DraftsIntegrationTestWebAppFactory factor
   public async Task ClearCampaign_WithEmptyDraftId_ShouldReturnErrorAsync()
   {
     // Arrange
-    var command = new ClearCampaignDraftCommand
-    {
-      DraftId = string.Empty
-    };
+    var command = new ClearCampaignDraftCommand { DraftId = string.Empty };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -77,10 +67,7 @@ public sealed class ClearCampaignTests(DraftsIntegrationTestWebAppFactory factor
   {
     // Arrange
     var draftId = await CreateDraftAsync();
-    var command = new ClearCampaignDraftCommand
-    {
-      DraftId = draftId
-    };
+    var command = new ClearCampaignDraftCommand { DraftId = draftId };
 
     // Act
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -98,16 +85,12 @@ public sealed class ClearCampaignTests(DraftsIntegrationTestWebAppFactory factor
     var campaignId = await CreateCampaignAsync();
 
     // Set campaign
-    await Sender.Send(new SetCampaignDraftCommand
-    {
-      DraftId = draftId,
-      CampaignId = campaignId
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new SetCampaignDraftCommand { DraftId = draftId, CampaignId = campaignId },
+      TestContext.Current.CancellationToken
+    );
 
-    var command = new ClearCampaignDraftCommand
-    {
-      DraftId = draftId
-    };
+    var command = new ClearCampaignDraftCommand { DraftId = draftId };
 
     // Act - Clear first time
     var firstResult = await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -132,7 +115,11 @@ public sealed class ClearCampaignTests(DraftsIntegrationTestWebAppFactory factor
     };
 
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
-    result.IsSuccess.Should().BeTrue($"CreateDraftCommand failed: {string.Join(", ", result.Errors.Select(e => e.Description))}");
+    result
+      .IsSuccess.Should()
+      .BeTrue(
+        $"CreateDraftCommand failed: {string.Join(", ", result.Errors.Select(e => e.Description))}"
+      );
     return result.Value;
   }
 
@@ -146,11 +133,15 @@ public sealed class ClearCampaignTests(DraftsIntegrationTestWebAppFactory factor
       ContinuityScope = ContinuityScope.None.Value,
       ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
       AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.Standard.Value
+      DefaultDraftType = DraftType.Standard.Value,
     };
 
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
-    result.IsSuccess.Should().BeTrue($"CreateSeriesCommand failed: {string.Join(", ", result.Errors.Select(e => e.Description))}");
+    result
+      .IsSuccess.Should()
+      .BeTrue(
+        $"CreateSeriesCommand failed: {string.Join(", ", result.Errors.Select(e => e.Description))}"
+      );
     return result.Value;
   }
 
@@ -159,11 +150,15 @@ public sealed class ClearCampaignTests(DraftsIntegrationTestWebAppFactory factor
     var command = new CreateCampaignCommand
     {
       Name = Faker.Company.CompanyName(),
-      Slug = Faker.Internet.DomainWord()
+      Slug = Faker.Internet.DomainWord(),
     };
 
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);
-    result.IsSuccess.Should().BeTrue($"CreateCampaignCommand failed: {string.Join(", ", result.Errors.Select(e => e.Description))}");
+    result
+      .IsSuccess.Should()
+      .BeTrue(
+        $"CreateCampaignCommand failed: {string.Join(", ", result.Errors.Select(e => e.Description))}"
+      );
     return result.Value;
   }
 }

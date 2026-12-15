@@ -6,7 +6,8 @@ public sealed record DrafterTeamId(Guid Value)
 
   public static DrafterTeamId CreateUnique() => new(Guid.NewGuid());
 
-  public static DrafterTeamId FromString(string value) => new(Guid.Parse(value, CultureInfo.InvariantCulture));
+  public static DrafterTeamId FromString(string value) =>
+    new(Guid.Parse(value, CultureInfo.InvariantCulture));
 
   public static DrafterTeamId Create(Guid value) => new(value);
 }

@@ -3,14 +3,17 @@
 internal sealed class RegisterUserCommandHandler(
   IUserRepository userRepository,
   IIdentityProviderService identityProviderService,
-  IPublicIdGenerator publicIdGenerator)
-  : ICommandHandler<RegisterUserCommand, Guid>
+  IPublicIdGenerator publicIdGenerator
+) : ICommandHandler<RegisterUserCommand, Guid>
 {
   private readonly IUserRepository _userRepository = userRepository;
   private readonly IIdentityProviderService _identityProviderService = identityProviderService;
   private readonly IPublicIdGenerator _publicIdGenerator = publicIdGenerator;
 
-  public async Task<Result<Guid>> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
+  public async Task<Result<Guid>> Handle(
+    RegisterUserCommand request,
+    CancellationToken cancellationToken
+  )
   {
     var emailResult = Email.Create(request.Email);
 
@@ -40,13 +43,9 @@ internal sealed class RegisterUserCommandHandler(
     var publicId = _publicIdGenerator.GeneratePublicId(PublicIdPrefixes.User);
 
     var identityResult = await _identityProviderService.RegisterUserAsync(
-      new UserModel(
-        emailValue!,
-        request.Password,
-        firstNameValue!,
-        lastNameValue!,
-        publicId),
-      cancellationToken);
+      new UserModel(emailValue!, request.Password, firstNameValue!, lastNameValue!, publicId),
+      cancellationToken
+    );
 
     if (identityResult.IsFailure)
     {
@@ -61,7 +60,8 @@ internal sealed class RegisterUserCommandHandler(
       lastName: lastNameResult.Value,
       identityId: userId,
       publicId: publicId,
-      middleName: request.MiddleName);
+      middleName: request.MiddleName
+    );
 
     if (userResult.IsFailure)
     {

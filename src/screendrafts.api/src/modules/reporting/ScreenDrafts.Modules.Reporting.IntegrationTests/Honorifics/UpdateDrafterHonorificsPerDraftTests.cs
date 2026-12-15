@@ -1,12 +1,18 @@
 namespace ScreenDrafts.Modules.Reporting.IntegrationTests.Honorifics;
 
 /// <summary>The honorific counts distinct drafts: a multi-part draft counts once.</summary>
-public sealed class UpdateDrafterHonorificsPerDraftTests(ReportingIntegrationTestWebAppFactory factory)
-  : ReportingIntegrationTest(factory)
+public sealed class UpdateDrafterHonorificsPerDraftTests(
+  ReportingIntegrationTestWebAppFactory factory
+) : ReportingIntegrationTest(factory)
 {
   private static readonly Guid _drafterId = new(42, 0, 0, new byte[8]);
 
-  private Task<Result> SendAsync(Guid draftId, string part, int policy = 0, bool hasRelease = false) =>
+  private Task<Result> SendAsync(
+    Guid draftId,
+    string part,
+    int policy = 0,
+    bool hasRelease = false
+  ) =>
     Sender.Send(
       new UpdateDrafterHonorificsCommand
       {
@@ -16,12 +22,16 @@ public sealed class UpdateDrafterHonorificsPerDraftTests(ReportingIntegrationTes
         CanonicalPolicyValue = policy,
         HasMainFeedRelease = hasRelease,
       },
-      TestContext.Current.CancellationToken);
+      TestContext.Current.CancellationToken
+    );
 
   private Task<DrafterHonorificEntity?> HonorificAsync() =>
     DbContext
       .DrafterHonorifics.AsNoTracking()
-      .FirstOrDefaultAsync(h => h.DrafterIdValue == _drafterId, TestContext.Current.CancellationToken);
+      .FirstOrDefaultAsync(
+        h => h.DrafterIdValue == _drafterId,
+        TestContext.Current.CancellationToken
+      );
 
   private static Guid Draft(int n) => new(n, 5, 0, new byte[8]);
 
@@ -37,8 +47,14 @@ public sealed class UpdateDrafterHonorificsPerDraftTests(ReportingIntegrationTes
 
     honorific!.AppearanceCount.Should().Be(1);
     honorific.Honorific.Should().Be(DrafterHonorific.None);
-    (await DbContext.DrafterCanonicalAppearances.CountAsync(a => a.DrafterIdValue == _drafterId, TestContext.Current.CancellationToken))
-      .Should().Be(5, "every part is still recorded as an appearance row");
+    (
+      await DbContext.DrafterCanonicalAppearances.CountAsync(
+        a => a.DrafterIdValue == _drafterId,
+        TestContext.Current.CancellationToken
+      )
+    )
+      .Should()
+      .Be(5, "every part is still recorded as an appearance row");
   }
 
   [Fact]
@@ -60,8 +76,14 @@ public sealed class UpdateDrafterHonorificsPerDraftTests(ReportingIntegrationTes
     after!.AppearanceCount.Should().Be(5);
     after.Honorific.Should().Be(DrafterHonorific.AllStar);
 
-    (await DbContext.DraftersHonorificHistory.CountAsync(h => h.DrafterIdValue == _drafterId, TestContext.Current.CancellationToken))
-      .Should().Be(1, "only the move from None to All-Star is recorded");
+    (
+      await DbContext.DraftersHonorificHistory.CountAsync(
+        h => h.DrafterIdValue == _drafterId,
+        TestContext.Current.CancellationToken
+      )
+    )
+      .Should()
+      .Be(1, "only the move from None to All-Star is recorded");
   }
 
   [Fact]

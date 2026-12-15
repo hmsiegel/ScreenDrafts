@@ -5,7 +5,8 @@ namespace ScreenDrafts.Seeding.Movies.Common;
 internal abstract class MovieBaseSeeder(
   MoviesDbContext dbContext,
   ILogger logger,
-  ICsvFileService csvFileService) : BaseSeeder(logger, csvFileService)
+  ICsvFileService csvFileService
+) : BaseSeeder(logger, csvFileService)
 {
   protected readonly MoviesDbContext _dbContext = dbContext;
 
@@ -15,7 +16,8 @@ internal abstract class MovieBaseSeeder(
     string[] columnNames,
     Func<string[], object[]> mapValues,
     SqlInsertHelper sqlInsertHelper,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken
+  )
   {
     foreach (var line in sourceData)
     {
@@ -32,7 +34,8 @@ internal abstract class MovieBaseSeeder(
         tableName,
         columnNames,
         mappedValues,
-        cancellationToken);
+        cancellationToken
+      );
 
       DatabaseSeedingLoggingMessages.ItemAddedToDatabase(_logger, string.Join(", ", mappedValues));
     }
@@ -45,7 +48,8 @@ internal abstract class MovieBaseSeeder(
     Func<TSource, TEntity> createEntity,
     DbSet<TEntity> dbSet,
     string tableName,
-    CancellationToken cancellationToken)
+    CancellationToken cancellationToken
+  )
     where TEntity : class
   {
     var existingKeys = await dbSet

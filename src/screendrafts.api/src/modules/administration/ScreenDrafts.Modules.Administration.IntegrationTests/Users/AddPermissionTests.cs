@@ -17,9 +17,15 @@ public class AddPermissionTests(AdministrationIntegrationTestWebAppFactory facto
   public async Task AddPermission_ShouldFail_WhenPermissionAlreadyExistsAsync()
   {
     const string code = "movies:write";
-    await Sender.Send(new AddPermissionCommand { Code = code }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddPermissionCommand { Code = code },
+      TestContext.Current.CancellationToken
+    );
 
-    var result = await Sender.Send(new AddPermissionCommand { Code = code }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new AddPermissionCommand { Code = code },
+      TestContext.Current.CancellationToken
+    );
 
     result.IsFailure.Should().BeTrue();
     result.Error.Should().Be(AdministrationErrors.PermissionAlreadyExists(code));

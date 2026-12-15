@@ -8,12 +8,12 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<GetUserRolesRequest, GetUs
     Description(x =>
     {
       x.WithName(AdministrationOpenApi.Names.Administration_GetUserRoles)
-      .WithTags(AdministrationOpenApi.Tags.Administration)
-      .Produces<GetUserRolesResponse>(StatusCodes.Status200OK)
-      .Produces(StatusCodes.Status400BadRequest)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden)
-      .Produces(StatusCodes.Status404NotFound);
+        .WithTags(AdministrationOpenApi.Tags.Administration)
+        .Produces<GetUserRolesResponse>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden)
+        .Produces(StatusCodes.Status404NotFound);
     });
     Policies(AdministrationAuth.Permissions.UserRead);
   }

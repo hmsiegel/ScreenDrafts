@@ -9,7 +9,10 @@ public sealed class RecordPartStatsTests(ReportingIntegrationTestWebAppFactory f
   private const string PartId = "dp_recordpart1";
 
   private Task<Result> SendAsync(DraftPartStatsRecordedIntegrationEvent stats) =>
-    Sender.Send(new RecordPartStatsCommand { Stats = stats }, TestContext.Current.CancellationToken);
+    Sender.Send(
+      new RecordPartStatsCommand { Stats = stats },
+      TestContext.Current.CancellationToken
+    );
 
   private Task<List<PickFact>> PicksAsync(string part = PartId) =>
     DbContext
@@ -42,24 +45,22 @@ public sealed class RecordPartStatsTests(ReportingIntegrationTestWebAppFactory f
     var stats = Event(
       PartId,
       _draftId,
-      [
-        SoloPick(1, o =>
+      [SoloPick(1, o =>
         {
           o.PickId = pickId;
           o.Position = 4;
           o.PlayOrder = 9;
           o.SubDraftIndex = 2;
           o.Vetoes = [Veto(1, 0, vetoer)];
-        }),
-        SoloPick(2, o => o.MediaPublicId = "m_alien"),
-      ],
+        }), SoloPick(2, o => o.MediaPublicId = "m_alien")],
       o =>
       {
         o.CanonicalPolicy = 2;
         o.SeriesName = "Bonus Series";
         o.DraftType = "Mega";
         o.PartIndex = 3;
-      });
+      }
+    );
 
     var result = await SendAsync(stats);
 
@@ -92,7 +93,11 @@ public sealed class RecordPartStatsTests(ReportingIntegrationTestWebAppFactory f
   public async Task Handle_ShouldLeaveExactlyOneSetOfRows_WhenRunTwiceForTheSamePartAsync()
   {
     var vetoer = StatsSeeder.DrafterId(2);
-    var stats = Event(PartId, _draftId, [SoloPick(1, o => o.Vetoes = [Veto(1, 0, vetoer)]), SoloPick(2)]);
+    var stats = Event(
+      PartId,
+      _draftId,
+      [SoloPick(1, o => o.Vetoes = [Veto(1, 0, vetoer)]), SoloPick(2)]
+    );
 
     await SendAsync(stats);
     await SendAsync(stats);
@@ -114,7 +119,11 @@ public sealed class RecordPartStatsTests(ReportingIntegrationTestWebAppFactory f
 
     var picks = await PicksAsync();
     picks.Should().ContainSingle().Which.Id.Should().Be(onlyPick.PickId);
-    (await CreditsAsync()).Should().ContainSingle().Which.DrafterIdValue.Should().Be(StatsSeeder.DrafterId(4));
+    (await CreditsAsync())
+      .Should()
+      .ContainSingle()
+      .Which.DrafterIdValue.Should()
+      .Be(StatsSeeder.DrafterId(4));
   }
 
   [Fact]
@@ -140,21 +149,19 @@ public sealed class RecordPartStatsTests(ReportingIntegrationTestWebAppFactory f
     var overrider = StatsSeeder.DrafterId(3);
 
     // Veto 1 was overridden, then veto 2 (the override of the override) stood. Listed out of order on purpose.
-    var vetoedAgain = SoloPick(1, o => o.Vetoes =
-    [
-      Veto(2, 0, issuer),
-      Veto(1, 0, issuer, overridden: true, overriddenBy: overrider),
-    ]);
+    var vetoedAgain = SoloPick(1, o =>
+      o.Vetoes = [Veto(2, 0, issuer), Veto(1, 0, issuer, overridden: true, overriddenBy: overrider)]
+    );
 
     // Single veto that was overridden.
-    var saved = SoloPick(1, o => o.Vetoes = [Veto(1, 0, issuer, overridden: true, overriddenBy: overrider)]);
+    var saved = SoloPick(1, o =>
+      o.Vetoes = [Veto(1, 0, issuer, overridden: true, overriddenBy: overrider)]
+    );
 
     // Veto 1 stood, veto 2 overridden.
-    var lastOverridden = SoloPick(1, o => o.Vetoes =
-    [
-      Veto(1, 0, issuer),
-      Veto(2, 0, issuer, overridden: true, overriddenBy: overrider),
-    ]);
+    var lastOverridden = SoloPick(1, o =>
+      o.Vetoes = [Veto(1, 0, issuer), Veto(2, 0, issuer, overridden: true, overriddenBy: overrider)]
+    );
 
     await SendAsync(Event(PartId, _draftId, [vetoedAgain, saved, lastOverridden]));
 
@@ -214,7 +221,9 @@ public sealed class RecordPartStatsTests(ReportingIntegrationTestWebAppFactory f
   {
     var issuer = StatsSeeder.DrafterId(2);
     var overrider = StatsSeeder.DrafterId(3);
-    var pick = SoloPick(1, o => o.Vetoes = [Veto(1, 0, issuer, overridden: true, overriddenBy: overrider)]);
+    var pick = SoloPick(1, o =>
+      o.Vetoes = [Veto(1, 0, issuer, overridden: true, overriddenBy: overrider)]
+    );
 
     await SendAsync(Event(PartId, _draftId, [pick]));
 
@@ -261,8 +270,14 @@ public sealed class RecordPartStatsTests(ReportingIntegrationTestWebAppFactory f
     await SendAsync(Event(PartId, _draftId, [team]));
 
     var credits = await CreditsAsync();
-    credits.Select(c => c.DrafterIdValue).Should().BeEquivalentTo([StatsSeeder.DrafterId(1), StatsSeeder.DrafterId(2)]);
-    credits.Select(c => c.DrafterPersonPublicId).Should().BeEquivalentTo(StatsSeeder.PersonPublicId(1), StatsSeeder.PersonPublicId(2));
+    credits
+      .Select(c => c.DrafterIdValue)
+      .Should()
+      .BeEquivalentTo([StatsSeeder.DrafterId(1), StatsSeeder.DrafterId(2)]);
+    credits
+      .Select(c => c.DrafterPersonPublicId)
+      .Should()
+      .BeEquivalentTo(StatsSeeder.PersonPublicId(1), StatsSeeder.PersonPublicId(2));
   }
 
   [Fact]
@@ -294,13 +309,35 @@ public sealed class RecordPartStatsTests(ReportingIntegrationTestWebAppFactory f
   public async Task Handle_ShouldRemoveBothRecordBookCacheKeys_AfterCommitAsync()
   {
     var cache = GetService<IDistributedCache>();
-    await cache.SetStringAsync(ReportingCacheKeys.RecordBookCanonicalCacheKey, "stale", TestContext.Current.CancellationToken);
-    await cache.SetStringAsync(ReportingCacheKeys.RecordBookAllCacheKey, "stale", TestContext.Current.CancellationToken);
+    await cache.SetStringAsync(
+      ReportingCacheKeys.RecordBookCanonicalCacheKey,
+      "stale",
+      TestContext.Current.CancellationToken
+    );
+    await cache.SetStringAsync(
+      ReportingCacheKeys.RecordBookAllCacheKey,
+      "stale",
+      TestContext.Current.CancellationToken
+    );
 
     await SendAsync(Event(PartId, _draftId, [SoloPick(1)]));
 
-    (await cache.GetStringAsync(ReportingCacheKeys.RecordBookCanonicalCacheKey, TestContext.Current.CancellationToken)).Should().BeNull();
-    (await cache.GetStringAsync(ReportingCacheKeys.RecordBookAllCacheKey, TestContext.Current.CancellationToken)).Should().BeNull();
+    (
+      await cache.GetStringAsync(
+        ReportingCacheKeys.RecordBookCanonicalCacheKey,
+        TestContext.Current.CancellationToken
+      )
+    )
+      .Should()
+      .BeNull();
+    (
+      await cache.GetStringAsync(
+        ReportingCacheKeys.RecordBookAllCacheKey,
+        TestContext.Current.CancellationToken
+      )
+    )
+      .Should()
+      .BeNull();
     (await PicksAsync()).Should().HaveCount(1);
   }
 

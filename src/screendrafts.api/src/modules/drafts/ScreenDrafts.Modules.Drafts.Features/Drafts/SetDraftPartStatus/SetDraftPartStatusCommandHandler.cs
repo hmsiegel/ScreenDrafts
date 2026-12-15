@@ -203,8 +203,10 @@ internal sealed class SetDraftPartStatusCommandHandler(
     {
       rolloverByDrafter.TryGetValue(participant.Value, out var prior);
 
-      var fungibleTokensRollingIn =
-        priorPart?.FindParticipant(participant)?.FungibleTokensRollingOut ?? 0;
+      var fungibleTokensRollingIn = priorPart
+        ?.FindParticipant(participant)
+        ?.FungibleTokensRollingOut
+        ?? 0;
 
       var initResult = part.InitializeParticipantVetoes(
         participant,
@@ -239,8 +241,10 @@ internal sealed class SetDraftPartStatusCommandHandler(
       // Even when ContinuityScope blocks normal veto/override rollover (None/SpeedDrafts),
       // fungible-token rollover still applies if this draft has a completed prior part —
       // the two are independent mechanisms. See remarks above.
-      var fungibleTokensRollingIn =
-        priorPart?.FindParticipant(participant)?.FungibleTokensRollingOut ?? 0;
+      var fungibleTokensRollingIn = priorPart
+        ?.FindParticipant(participant)
+        ?.FungibleTokensRollingOut
+        ?? 0;
 
       var initResult = part.InitializeParticipantVetoes(
         participant,

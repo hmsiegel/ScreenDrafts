@@ -85,9 +85,9 @@ public abstract class WikiExportIntegrationTest(DraftsIntegrationTestWebAppFacto
     var bodyStart = start + marker.Length;
     var next = response.Content.IndexOf("\n\n\n=== Page: ", bodyStart, StringComparison.Ordinal);
 
-    return (
-      next < 0 ? response.Content[bodyStart..] : response.Content[bodyStart..next]
-    ).TrimEnd('\n');
+    return (next < 0 ? response.Content[bodyStart..] : response.Content[bodyStart..next]).TrimEnd(
+      '\n'
+    );
   }
 
   protected static IReadOnlyList<string> PageTitles(ExportWikiResponse response)

@@ -54,7 +54,11 @@ public class RequestEmailChangeTests(UsersIntegrationTestWebAppFactory factory)
 
     // Act
     var result = await Sender.Send(
-      new RequestEmailChangeCommand { PublicId = requestingUser.PublicId, NewEmail = otherUser.Email },
+      new RequestEmailChangeCommand
+      {
+        PublicId = requestingUser.PublicId,
+        NewEmail = otherUser.Email,
+      },
       TestContext.Current.CancellationToken
     );
 

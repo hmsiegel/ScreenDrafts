@@ -9,7 +9,10 @@ public sealed class GetMovieTests(MoviesIntegrationTestWebAppFactory factory)
     // Arrange
     var publicId = Faker.Random.String2(9);
     // Act
-    Result<MediaResponse> movieResult = await Sender.Send(new GetMediaQuery { PublicId = publicId }, TestContext.Current.CancellationToken);
+    Result<MediaResponse> movieResult = await Sender.Send(
+      new GetMediaQuery { PublicId = publicId },
+      TestContext.Current.CancellationToken
+    );
     // Assert
     movieResult.Errors[0].Should().Be(MediaErrors.MediaNotFound(publicId));
   }
@@ -70,12 +73,22 @@ public sealed class GetMovieTests(MoviesIntegrationTestWebAppFactory factory)
       Directors = [.. directors.Select(x => new PersonRequest(x.Name, x.ImdbId, x.TmdbId))],
       Writers = [.. writers.Select(x => new PersonRequest(x.Name, x.ImdbId, x.TmdbId))],
       Producers = [.. producers.Select(x => new PersonRequest(x.Name, x.ImdbId, x.TmdbId))],
-      ProductionCompanies = [.. productionCompanies.Select(x => new ProductionCompanyRequest(x.Name, x.ImdbId, x.TmdbId))]
+      ProductionCompanies =
+      [
+        .. productionCompanies.Select(x => new ProductionCompanyRequest(
+          x.Name,
+          x.ImdbId,
+          x.TmdbId
+        )),
+      ],
     };
 
     await Sender.Send(addMovieCommand, TestContext.Current.CancellationToken);
     // Act
-    Result<MediaResponse> movieResult = await Sender.Send(new GetMediaQuery { PublicId = movie.PublicId }, TestContext.Current.CancellationToken);
+    Result<MediaResponse> movieResult = await Sender.Send(
+      new GetMediaQuery { PublicId = movie.PublicId },
+      TestContext.Current.CancellationToken
+    );
     // Assert
     movieResult.IsSuccess.Should().BeTrue();
     movieResult.Value.Should().NotBeNull();

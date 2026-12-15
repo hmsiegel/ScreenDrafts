@@ -6,17 +6,23 @@ public class PeopleFactory(ISender sender, Faker faker)
   private readonly Faker _faker = faker;
 
   public Domain.People.Person CreatePersonWithUserId() =>
-    Domain.People.Person.Create(
-      publicId: _faker.Random.AlphaNumeric(10),
-      _faker.Name.FirstName(),
-      _faker.Name.LastName(),
-      userId: Guid.NewGuid()).Value;
+    Domain
+      .People.Person.Create(
+        publicId: _faker.Random.AlphaNumeric(10),
+        _faker.Name.FirstName(),
+        _faker.Name.LastName(),
+        userId: Guid.NewGuid()
+      )
+      .Value;
 
   public Domain.People.Person CreatePerson() =>
-    Domain.People.Person.Create(
-      _faker.Random.AlphaNumeric(10),
-      _faker.Name.FirstName(),
-      _faker.Name.LastName()).Value;
+    Domain
+      .People.Person.Create(
+        _faker.Random.AlphaNumeric(10),
+        _faker.Name.FirstName(),
+        _faker.Name.LastName()
+      )
+      .Value;
 
   public async Task<string> CreateAndSavePersonAsync()
   {
@@ -25,7 +31,7 @@ public class PeopleFactory(ISender sender, Faker faker)
     {
       FirstName = person.FirstName,
       LastName = person.LastName,
-      PublicId = person.PublicId
+      PublicId = person.PublicId,
     };
 
     var result = await _sender.Send(command, TestContext.Current.CancellationToken);
@@ -38,7 +44,7 @@ public class PeopleFactory(ISender sender, Faker faker)
     {
       FirstName = firstName,
       LastName = lastName,
-      PublicId = Guid.NewGuid().ToString()
+      PublicId = Guid.NewGuid().ToString(),
     };
 
     var result = await _sender.Send(command, TestContext.Current.CancellationToken);

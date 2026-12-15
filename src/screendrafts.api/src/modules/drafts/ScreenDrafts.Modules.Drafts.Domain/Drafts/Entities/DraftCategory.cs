@@ -4,9 +4,7 @@ namespace ScreenDrafts.Modules.Drafts.Domain.Drafts.Entities;
 
 public sealed class DraftCategory
 {
-  private DraftCategory(
-    Draft draft,
-    Category category)
+  private DraftCategory(Draft draft, Category category)
   {
     DraftId = draft.Id;
     Draft = draft;

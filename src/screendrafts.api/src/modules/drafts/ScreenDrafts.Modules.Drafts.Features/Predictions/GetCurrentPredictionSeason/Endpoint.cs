@@ -1,7 +1,6 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Features.Predictions.GetCurrentPredictionSeason;
 
-internal sealed class Endpoint
-  : ScreenDraftsEndpointWithoutRequest<PredictionSeasonSummaryResponse>
+internal sealed class Endpoint : ScreenDraftsEndpointWithoutRequest<PredictionSeasonSummaryResponse>
 {
   public override void Configure()
   {

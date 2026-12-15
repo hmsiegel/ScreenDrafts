@@ -1,5 +1,4 @@
-﻿
-namespace ScreenDrafts.Modules.Drafts.Features.People.GetUserSocials;
+﻿namespace ScreenDrafts.Modules.Drafts.Features.People.GetUserSocials;
 
 public sealed record GetUserSocialsResponse
 {

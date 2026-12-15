@@ -10,4 +10,3 @@ internal sealed class Validator : AbstractValidator<RestoreCampaignCommand>
       .WithMessage("PublicId is required.");
   }
 }
-

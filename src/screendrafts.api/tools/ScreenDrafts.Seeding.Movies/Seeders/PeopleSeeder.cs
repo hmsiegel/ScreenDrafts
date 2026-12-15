@@ -3,8 +3,8 @@
 internal sealed class PeopleSeeder(
   MoviesDbContext dbContext,
   ILogger<PeopleSeeder> logger,
-  ICsvFileService csvFileService)
-  : MovieBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
+  ICsvFileService csvFileService
+) : MovieBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
 {
   public int Order => 3;
 
@@ -14,13 +14,15 @@ internal sealed class PeopleSeeder(
   {
     await SeedPeopleExportAsync(cancellationToken);
   }
+
   private async Task SeedPeopleExportAsync(CancellationToken cancellationToken)
   {
     const string TableName = "People";
 
     var csvPeople = ReadCsv<PeopleExportCsvModel>(
       new SeedFile(FileNames.PersonSeeder, SeedFileType.Csv),
-      TableName);
+      TableName
+    );
 
     if (csvPeople.Count == 0)
     {
@@ -31,13 +33,16 @@ internal sealed class PeopleSeeder(
       csvPeople,
       person => PersonId.Create(Guid.Parse(person.Id)),
       person => person.Id,
-      person => Person.Create(
-        person.ImdbId,
-        person.Name,
-        person.TmdbId,
-        PersonId.Create(Guid.Parse(person.Id))),
+      person =>
+        Person.Create(
+          person.ImdbId,
+          person.Name,
+          person.TmdbId,
+          PersonId.Create(Guid.Parse(person.Id))
+        ),
       _dbContext.People,
       TableName,
-      cancellationToken);
+      cancellationToken
+    );
   }
 }

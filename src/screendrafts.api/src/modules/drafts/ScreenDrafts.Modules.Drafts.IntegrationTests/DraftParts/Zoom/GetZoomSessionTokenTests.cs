@@ -17,7 +17,7 @@ public sealed class GetZoomSessionTokenTests(DraftsIntegrationTestWebAppFactory 
     var query = new GetZoomSessionTokenQuery
     {
       DraftPartPublicId = draftPartPublicId,
-      ParticipantPublicId = participantPublicId
+      ParticipantPublicId = participantPublicId,
     };
 
     // Act
@@ -40,7 +40,7 @@ public sealed class GetZoomSessionTokenTests(DraftsIntegrationTestWebAppFactory 
     var query = new GetZoomSessionTokenQuery
     {
       DraftPartPublicId = $"dp_{Faker.Random.AlphaNumeric(15)}",
-      ParticipantPublicId = $"dr_{Faker.Random.AlphaNumeric(15)}"
+      ParticipantPublicId = $"dr_{Faker.Random.AlphaNumeric(15)}",
     };
 
     // Act
@@ -63,7 +63,7 @@ public sealed class GetZoomSessionTokenTests(DraftsIntegrationTestWebAppFactory 
     var query = new GetZoomSessionTokenQuery
     {
       DraftPartPublicId = draftPartPublicId,
-      ParticipantPublicId = $"dr_{Faker.Random.AlphaNumeric(15)}"
+      ParticipantPublicId = $"dr_{Faker.Random.AlphaNumeric(15)}",
     };
 
     // Act
@@ -78,47 +78,62 @@ public sealed class GetZoomSessionTokenTests(DraftsIntegrationTestWebAppFactory 
   // Helpers
   // -------------------------------------------------------------------------
 
-  private async Task<(string DraftPartPublicId, string SessionName)> SetupDraftPartWithSessionAsync()
+  private async Task<(
+    string DraftPartPublicId,
+    string SessionName
+  )> SetupDraftPartWithSessionAsync()
   {
     var draftPartPublicId = await CreateDraftPartAsync();
     var hostPublicId = await new HostFactory(Sender, Faker).CreateAndSaveHostAsync();
 
-    var startResult = await Sender.Send(new StartZoomSessionCommand
-    {
-      DraftPartPublicId = draftPartPublicId,
-      HostPublicId = hostPublicId
-    }, TestContext.Current.CancellationToken);
+    var startResult = await Sender.Send(
+      new StartZoomSessionCommand
+      {
+        DraftPartPublicId = draftPartPublicId,
+        HostPublicId = hostPublicId,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     return (draftPartPublicId, startResult.Value.SessionName);
   }
 
   private async Task<string> CreateDraftPartAsync()
   {
-    var seriesResult = await Sender.Send(new CreateSeriesCommand
-    {
-      Name = Faker.Company.CompanyName(),
-      Kind = SeriesKind.Regular.Value,
-      CanonicalPolicy = CanonicalPolicy.Always.Value,
-      ContinuityScope = ContinuityScope.None.Value,
-      ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
-      AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.Standard.Value
-    }, TestContext.Current.CancellationToken);
+    var seriesResult = await Sender.Send(
+      new CreateSeriesCommand
+      {
+        Name = Faker.Company.CompanyName(),
+        Kind = SeriesKind.Regular.Value,
+        CanonicalPolicy = CanonicalPolicy.Always.Value,
+        ContinuityScope = ContinuityScope.None.Value,
+        ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
+        AllowedDraftTypes = (int)DraftTypeMask.All,
+        DefaultDraftType = DraftType.Standard.Value,
+      },
+      TestContext.Current.CancellationToken
+    );
 
-    var draftResult = await Sender.Send(new CreateDraftCommand
-    {
-      Title = Faker.Company.CompanyName(),
-      DraftType = DraftType.Standard.Value,
-      SeriesId = seriesResult.Value,
-    }, TestContext.Current.CancellationToken);
+    var draftResult = await Sender.Send(
+      new CreateDraftCommand
+      {
+        Title = Faker.Company.CompanyName(),
+        DraftType = DraftType.Standard.Value,
+        SeriesId = seriesResult.Value,
+      },
+      TestContext.Current.CancellationToken
+    );
 
-    await Sender.Send(new CreateDraftPartCommand
-    {
-      DraftPublicId = draftResult.Value,
-      PartIndex = 1,
-      MinimumPosition = 1,
-      MaximumPosition = 7,
-    }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new CreateDraftPartCommand
+      {
+        DraftPublicId = draftResult.Value,
+        PartIndex = 1,
+        MinimumPosition = 1,
+        MaximumPosition = 7,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     return await GetFirstDraftPartPublicIdAsync(draftResult.Value);
   }

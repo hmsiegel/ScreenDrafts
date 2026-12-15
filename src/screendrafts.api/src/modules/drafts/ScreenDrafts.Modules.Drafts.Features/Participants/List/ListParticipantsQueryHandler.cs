@@ -140,7 +140,7 @@ internal sealed class ListParticipantsQueryHandler(
     var orderBy = request.Sort?.ToLowerInvariant() switch
     {
       "drafts" => "total_drafts DESC NULLS LAST, p.last_name ASC, p.first_name ASC",
-      _ => "p.last_name ASC, p.first_name ASC, p.display_name ASC"
+      _ => "p.last_name ASC, p.first_name ASC, p.display_name ASC",
     };
 
     p.Add("PageSize", pageSize);

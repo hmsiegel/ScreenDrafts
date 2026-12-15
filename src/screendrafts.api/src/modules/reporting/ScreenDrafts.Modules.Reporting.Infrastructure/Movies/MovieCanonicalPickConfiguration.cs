@@ -8,31 +8,32 @@ internal sealed class MovieCanonicalPickConfiguration : IEntityTypeConfiguration
 
     builder.HasKey(x => x.Id);
 
-    builder.Property(x => x.Id)
+    builder
+      .Property(x => x.Id)
       .ValueGeneratedNever()
-      .HasConversion(
-        id => id.Value,
-        value => MovieCanonicalPickId.Create(value));
+      .HasConversion(id => id.Value, value => MovieCanonicalPickId.Create(value));
 
-    builder.Property(x => x.MoviePublicId)
+    builder
+      .Property(x => x.MoviePublicId)
       .IsRequired()
       .HasMaxLength(PublicIdPrefixes.MaxPublicIdLength);
 
-    builder.Property(x => x.DraftPartPublicId)
+    builder
+      .Property(x => x.DraftPartPublicId)
       .IsRequired()
       .HasMaxLength(PublicIdPrefixes.MaxPublicIdLength);
 
-    builder.HasIndex(x => new { x.MoviePublicId, x.DraftPartPublicId })
+    builder
+      .HasIndex(x => new { x.MoviePublicId, x.DraftPartPublicId })
       .IsUnique()
       .HasDatabaseName("ux_movie_canonical_picks_movie_public_id_part_public_id");
 
-    builder.HasIndex(x => x.MoviePublicId)
+    builder
+      .HasIndex(x => x.MoviePublicId)
       .HasDatabaseName("ix_movie_canonical_picks_movie_public_id");
 
-    builder.Property(x => x.BoardPosition)
-      .IsRequired();
+    builder.Property(x => x.BoardPosition).IsRequired();
 
-    builder.Property(x => x.PickedAt)
-      .IsRequired();
+    builder.Property(x => x.PickedAt).IsRequired();
   }
 }

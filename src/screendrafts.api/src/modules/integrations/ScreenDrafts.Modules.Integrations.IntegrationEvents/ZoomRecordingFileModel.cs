@@ -7,7 +7,8 @@ public sealed class ZoomRecordingFileModel(
   Uri? downloadUrl,
   DateTimeOffset recordingStart,
   DateTimeOffset recordingEnd,
-  long fileSizeBytes)
+  long fileSizeBytes
+)
 {
   public string ZoomFileId { get; init; } = zoomFileId;
 

@@ -4,8 +4,8 @@ internal sealed partial class MovieSeeder(
   ILogger<MovieSeeder> logger,
   ICsvFileService csvFileService,
   MoviesDbContext dbContext,
-  IPublicIdGenerator publicIdGenerator)
-  : MovieBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
+  IPublicIdGenerator publicIdGenerator
+) : MovieBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
 {
   public int Order => 2;
 
@@ -23,8 +23,9 @@ internal sealed partial class MovieSeeder(
     const string TableName = "Movies";
 
     var csvMovies = ReadCsv<MovieExportCsvModel>(
-      new SeedFile(FileNames.MovieExportSeeder, SeedFileType.Csv),
-      TableName)
+        new SeedFile(FileNames.MovieExportSeeder, SeedFileType.Csv),
+        TableName
+      )
       .Where(r => !string.IsNullOrWhiteSpace(r.Title))
       .ToList();
 
@@ -34,8 +35,8 @@ internal sealed partial class MovieSeeder(
     }
 
     var movieIds = csvMovies.Select(movie => movie.ImdbId).ToList();
-    var existingMovieIds = await _dbContext.Media
-      .Where(movie => movieIds.Contains(movie.ImdbId!))
+    var existingMovieIds = await _dbContext
+      .Media.Where(movie => movieIds.Contains(movie.ImdbId!))
       .Select(movie => movie.ImdbId)
       .ToHashSetAsync(cancellationToken);
 
@@ -55,10 +56,9 @@ internal sealed partial class MovieSeeder(
         ? null
         : new Uri(newMovie.YouTubeTrailerUrl);
 
-      var mediaId = string.IsNullOrWhiteSpace(newMovie.Id) 
+      var mediaId = string.IsNullOrWhiteSpace(newMovie.Id)
         ? MediaId.CreateUnique()
         : MediaId.Create(Guid.Parse(newMovie.Id));
-
 
       var movieResult = Media.Create(
         publicId: _publicIdGenerator.GeneratePublicId(PublicIdPrefixes.Media),
@@ -73,7 +73,8 @@ internal sealed partial class MovieSeeder(
         igdbId: null,
         externalId: null,
         mediaType: MediaType.FromValue(newMovie.MediaType),
-        id: mediaId);
+        id: mediaId
+      );
 
       if (movieResult.IsFailure)
       {
@@ -94,18 +95,21 @@ internal sealed partial class MovieSeeder(
   [LoggerMessage(
     EventId = 0,
     Level = LogLevel.Information,
-    Message = "Added item {title} to the database.")]
+    Message = "Added item {title} to the database."
+  )]
   private partial void Log_AddedItem(string title);
 
   [LoggerMessage(
     EventId = 1,
     Level = LogLevel.Information,
-    Message = "Found {count} items to add to the database.")]
+    Message = "Found {count} items to add to the database."
+  )]
   private partial void Log_FoundItemsToAdd(int count);
 
   [LoggerMessage(
     EventId = 2,
     Level = LogLevel.Error,
-    Message = "Failed to add {item} to the database. Reason: {reason}")]
+    Message = "Failed to add {item} to the database. Reason: {reason}"
+  )]
   private partial void Log_FailedToAddItem(string item, string reason);
 }

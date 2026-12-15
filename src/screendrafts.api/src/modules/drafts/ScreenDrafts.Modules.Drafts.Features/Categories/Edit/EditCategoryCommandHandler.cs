@@ -5,9 +5,15 @@ internal sealed class EditCategoryCommandHandler(ICategoryRepository categoryRep
 {
   private readonly ICategoryRepository _categoriesRepository = categoryRepository;
 
-  public async Task<Result> Handle(EditCategoryCommand EditCategoryRequest, CancellationToken cancellationToken)
+  public async Task<Result> Handle(
+    EditCategoryCommand EditCategoryRequest,
+    CancellationToken cancellationToken
+  )
   {
-    var category = await _categoriesRepository.GetByPublicIdAsync(EditCategoryRequest.PublicId, cancellationToken);
+    var category = await _categoriesRepository.GetByPublicIdAsync(
+      EditCategoryRequest.PublicId,
+      cancellationToken
+    );
 
     if (category is null)
     {
@@ -37,6 +43,3 @@ internal sealed class EditCategoryCommandHandler(ICategoryRepository categoryRep
     return Result.Success();
   }
 }
-
-
-

@@ -140,7 +140,9 @@ public class GuestDraftsIntegrationTestWebAppFactory : IntegrationTestWebAppFact
     // Follows the real clock until a test pins it; lets resend-cooldown tests advance time.
     services.RemoveAll<IDateTimeProvider>();
     services.AddSingleton<MutableDateTimeProvider>();
-    services.AddSingleton<IDateTimeProvider>(sp => sp.GetRequiredService<MutableDateTimeProvider>());
+    services.AddSingleton<IDateTimeProvider>(sp =>
+      sp.GetRequiredService<MutableDateTimeProvider>()
+    );
 
     // Captures integration events published by domain event handlers (e.g. the invitation
     // email event) instead of discarding them like the base factory's NoOpEventBus.

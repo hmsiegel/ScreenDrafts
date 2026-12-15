@@ -8,9 +8,7 @@ public sealed class RequiredMovieVersion
     VersionName = versionName;
   }
 
-  private RequiredMovieVersion()
-  {
-  }
+  private RequiredMovieVersion() { }
 
   public Guid MovieId { get; private set; }
   public string VersionName { get; private set; } = string.Empty;

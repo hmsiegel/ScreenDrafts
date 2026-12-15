@@ -137,7 +137,15 @@ public class InvitationTests : GuestDraftsBaseTest
   [Fact]
   public void Create_ShouldSucceed_WhenEmailIsExactly254Characters()
   {
-    var email = new string('a', 64) + "@" + new string('b', 63) + "." + new string('c', 63) + "." + new string('d', 57) + ".com";
+    var email =
+      new string('a', 64)
+      + "@"
+      + new string('b', 63)
+      + "."
+      + new string('c', 63)
+      + "."
+      + new string('d', 57)
+      + ".com";
     email.Length.Should().Be(254);
 
     var result = Invitation.Create(

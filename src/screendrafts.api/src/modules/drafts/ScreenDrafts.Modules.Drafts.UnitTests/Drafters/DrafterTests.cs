@@ -78,4 +78,3 @@ public class DrafterTests : BaseTest
     result.Errors[0].Should().Be(DrafterErrors.AlreadyRetired);
   }
 }
-

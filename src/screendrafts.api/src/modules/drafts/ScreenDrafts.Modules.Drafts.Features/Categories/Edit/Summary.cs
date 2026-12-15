@@ -20,4 +20,3 @@ internal sealed class Summary : Summary<Endpoint>
     Response(StatusCodes.Status404NotFound, "Category not found.");
   }
 }
-

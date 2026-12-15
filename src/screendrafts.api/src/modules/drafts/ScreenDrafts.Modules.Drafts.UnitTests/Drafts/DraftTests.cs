@@ -12,11 +12,7 @@ public class DraftTests : BaseTest
     var series = CreateSeries();
 
     // Act
-    var result = Draft.Create(
-      title,
-      publicId,
-      draftType,
-      series);
+    var result = Draft.Create(title, publicId, draftType, series);
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -205,7 +201,10 @@ public class DraftTests : BaseTest
 
     // Assert
     result.IsFailure.Should().BeTrue();
-    result.Errors[0].Should().Be(CategoryErrors.CannotRemoveACategoryThatIsNotAdded(category.Id.Value));
+    result
+      .Errors[0]
+      .Should()
+      .Be(CategoryErrors.CannotRemoveACategoryThatIsNotAdded(category.Id.Value));
   }
 
   [Fact]
@@ -391,7 +390,6 @@ public class DraftTests : BaseTest
     var partIndex = 1;
     var minPosition = 1;
     var maxPosition = 7;
-
 
     // Act
     var result = draft.AddPart(partIndex, minPosition, maxPosition, Faker.Random.AlphaNumeric(10));
@@ -744,31 +742,39 @@ public class DraftTests : BaseTest
 
   private static Series CreateSeries()
   {
-    return Series.Create(
-      name: Faker.Lorem.Word(),
-      publicId: Faker.Random.AlphaNumeric(10),
-      canonicalPolicy: CanonicalPolicy.Always,
-      continuityScope: ContinuityScope.Global,
-      continuityDateRule: ContinuityDateRule.AnyChannelFirstRelease,
-      kind: SeriesKind.Regular,
-      defaultDraftType: DraftType.Standard,
-      allowedDraftTypes: DraftTypeMask.All).Value;
+    return Series
+      .Create(
+        name: Faker.Lorem.Word(),
+        publicId: Faker.Random.AlphaNumeric(10),
+        canonicalPolicy: CanonicalPolicy.Always,
+        continuityScope: ContinuityScope.Global,
+        continuityDateRule: ContinuityDateRule.AnyChannelFirstRelease,
+        kind: SeriesKind.Regular,
+        defaultDraftType: DraftType.Standard,
+        allowedDraftTypes: DraftTypeMask.All
+      )
+      .Value;
   }
 
   private static Category CreateCategory()
   {
-    return Category.Create(
-      publicId: Faker.Random.AlphaNumeric(10),
-      name: Faker.Lorem.Word(),
-      description: Faker.Lorem.Sentence()).Value;
+    return Category
+      .Create(
+        publicId: Faker.Random.AlphaNumeric(10),
+        name: Faker.Lorem.Word(),
+        description: Faker.Lorem.Sentence()
+      )
+      .Value;
   }
 
   private static Campaign CreateCampaign()
   {
-    return Campaign.Create(
-      slug: Faker.Internet.DomainWord(),
-      name: Faker.Lorem.Word(),
-      publicId: Faker.Random.AlphaNumeric(10)).Value;
+    return Campaign
+      .Create(
+        slug: Faker.Internet.DomainWord(),
+        name: Faker.Lorem.Word(),
+        publicId: Faker.Random.AlphaNumeric(10)
+      )
+      .Value;
   }
 }
-

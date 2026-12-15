@@ -8,10 +8,10 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<CreateCampaignRequest, Cre
     Description(x =>
     {
       x.WithTags(DraftsOpenApi.Tags.Campaigns)
-      .WithName(DraftsOpenApi.Names.Campaigns_CreateCampaign)
-      .Produces<CreatedResponse>(StatusCodes.Status201Created)
-      .Produces(StatusCodes.Status400BadRequest)
-      .Produces(StatusCodes.Status403Forbidden);
+        .WithName(DraftsOpenApi.Names.Campaigns_CreateCampaign)
+        .Produces<CreatedResponse>(StatusCodes.Status201Created)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status403Forbidden);
     });
     Policies(DraftsAuth.Permissions.CampaignCreate);
   }
@@ -23,15 +23,14 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<CreateCampaignRequest, Cre
     {
       Name = req.Name,
       Slug = req.Slug,
-      Description = req.Description
+      Description = req.Description,
     };
     var result = await Sender.Send(CreateCampaignCommand, ct);
 
     await this.SendCreatedAsync(
       result.Map(id => new CreatedResponse(id)),
       created => CampaignLocations.ById(created.PublicId),
-      ct);
+      ct
+    );
   }
 }
-
-

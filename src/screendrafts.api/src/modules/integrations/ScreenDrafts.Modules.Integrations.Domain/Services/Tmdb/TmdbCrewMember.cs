@@ -6,5 +6,5 @@ public sealed record TmdbCrewMember
   public string Name { get; init; } = string.Empty;
   public string Job { get; init; } = string.Empty;
   public string Department { get; init; } = string.Empty;
-  public string? ImdbId { get; init; }  
+  public string? ImdbId { get; init; }
 }

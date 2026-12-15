@@ -10,7 +10,10 @@ internal static class TitleHonorificJoin
   private const int UnifiedNo1Finishes = 2;
 
   /// <summary>Index of the appearance that earns the level, or null when the title does not hold it.</summary>
-  public static int? JoinIndex(IReadOnlyList<TitleAppearanceRow> ordered, TitleHonorificLevel level) =>
+  public static int? JoinIndex(
+    IReadOnlyList<TitleAppearanceRow> ordered,
+    TitleHonorificLevel level
+  ) =>
     level.Kind switch
     {
       TitleHonorificKind.UnifiedNo1 => UnifiedNo1Index(ordered),

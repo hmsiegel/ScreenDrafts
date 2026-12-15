@@ -5,9 +5,15 @@ internal sealed class EndZoomSessionCommandHandler(IDraftPartRepository draftPar
 {
   private readonly IDraftPartRepository _draftPartRepository = draftPartRepository;
 
-  public async Task<Result> Handle(EndZoomSessionCommand request, CancellationToken cancellationToken)
+  public async Task<Result> Handle(
+    EndZoomSessionCommand request,
+    CancellationToken cancellationToken
+  )
   {
-    var draftPart = await _draftPartRepository.GetByPublicIdAsync(request.DraftPartPublicId, cancellationToken);
+    var draftPart = await _draftPartRepository.GetByPublicIdAsync(
+      request.DraftPartPublicId,
+      cancellationToken
+    );
 
     if (draftPart is null)
     {

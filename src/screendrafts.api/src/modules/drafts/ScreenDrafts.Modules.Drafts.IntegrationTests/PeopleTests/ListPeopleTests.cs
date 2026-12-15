@@ -4,6 +4,7 @@ using ScreenDrafts.Modules.Drafts.Features.People.Create;
 using ScreenDrafts.Modules.Drafts.Features.People.List;
 
 namespace ScreenDrafts.Modules.Drafts.IntegrationTests.PeopleTests;
+
 public sealed class ListPeopleTests(DraftsIntegrationTestWebAppFactory factory)
   : DraftsIntegrationTest(factory)
 {
@@ -11,7 +12,7 @@ public sealed class ListPeopleTests(DraftsIntegrationTestWebAppFactory factory)
   public async Task Should_ReturnEmptyList_WhenNoPeopleExistAsync()
   {
     // Act
-    var request = new ListPeopleRequest{Page= 1, PageSize= 20};
+    var request = new ListPeopleRequest { Page = 1, PageSize = 20 };
     var query = new ListPeopleQuery(request);
     var result = await Sender.Send(query, TestContext.Current.CancellationToken);
     // Assert
@@ -27,15 +28,14 @@ public sealed class ListPeopleTests(DraftsIntegrationTestWebAppFactory factory)
     for (var i = 0; i < 10; i++)
     {
       var person = peopleFactory.CreatePerson();
-      await Sender.Send(new CreatePersonCommand
-      {
-        FirstName = person.FirstName,
-        LastName = person.LastName
-      }, TestContext.Current.CancellationToken);
+      await Sender.Send(
+        new CreatePersonCommand { FirstName = person.FirstName, LastName = person.LastName },
+        TestContext.Current.CancellationToken
+      );
     }
 
     // Act
-    var request = new ListPeopleRequest{Page= 1, PageSize= 20};
+    var request = new ListPeopleRequest { Page = 1, PageSize = 20 };
     var query = new ListPeopleQuery(request);
     var results = await Sender.Send(query, TestContext.Current.CancellationToken);
 

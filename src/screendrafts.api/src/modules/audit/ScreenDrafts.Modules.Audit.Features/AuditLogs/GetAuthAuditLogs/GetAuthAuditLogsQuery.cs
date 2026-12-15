@@ -9,4 +9,3 @@ internal sealed record GetAuthAuditLogsQuery : IQuery<GetAuthAuditLogsResponse>
   public Guid? CursorId { get; init; }
   public int PageSize { get; init; }
 }
-

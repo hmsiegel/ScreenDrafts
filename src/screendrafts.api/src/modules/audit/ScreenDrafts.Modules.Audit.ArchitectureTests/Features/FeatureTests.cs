@@ -5,7 +5,8 @@ public class FeatureTests : BaseTest
   [Fact]
   public void Command_Should_BeSealed()
   {
-    Types.InAssembly(FeaturesAssembly)
+    Types
+      .InAssembly(FeaturesAssembly)
       .That()
       .ImplementInterface(typeof(ICommand))
       .Or()
@@ -19,7 +20,8 @@ public class FeatureTests : BaseTest
   [Fact]
   public void Command_ShouldHave_NameEndingWith_Command()
   {
-    Types.InAssembly(FeaturesAssembly)
+    Types
+      .InAssembly(FeaturesAssembly)
       .That()
       .ImplementInterface(typeof(ICommand))
       .Or()
@@ -33,7 +35,8 @@ public class FeatureTests : BaseTest
   [Fact]
   public void CommandHandler_Should_NotBePublic()
   {
-    Types.InAssembly(FeaturesAssembly)
+    Types
+      .InAssembly(FeaturesAssembly)
       .That()
       .ImplementInterface(typeof(ICommandHandler<>))
       .Or()
@@ -47,7 +50,8 @@ public class FeatureTests : BaseTest
   [Fact]
   public void CommandHandler_ShouldHave_NameEndingWith_CommandHandler()
   {
-    Types.InAssembly(FeaturesAssembly)
+    Types
+      .InAssembly(FeaturesAssembly)
       .That()
       .ImplementInterface(typeof(ICommandHandler<>))
       .Or()
@@ -61,7 +65,8 @@ public class FeatureTests : BaseTest
   [Fact]
   public void CommandHandler_Should_BeSealed()
   {
-    Types.InAssembly(FeaturesAssembly)
+    Types
+      .InAssembly(FeaturesAssembly)
       .That()
       .ImplementInterface(typeof(ICommandHandler<>))
       .Or()
@@ -75,7 +80,8 @@ public class FeatureTests : BaseTest
   [Fact]
   public void Query_Should_BeSealed()
   {
-    Types.InAssembly(FeaturesAssembly)
+    Types
+      .InAssembly(FeaturesAssembly)
       .That()
       .ImplementInterface(typeof(IQuery<>))
       .Should()
@@ -87,7 +93,8 @@ public class FeatureTests : BaseTest
   [Fact]
   public void Query_ShouldHave_NameEndingWith_Query()
   {
-    Types.InAssembly(FeaturesAssembly)
+    Types
+      .InAssembly(FeaturesAssembly)
       .That()
       .ImplementInterface(typeof(IQuery<>))
       .Should()
@@ -99,7 +106,8 @@ public class FeatureTests : BaseTest
   [Fact]
   public void QueryHandler_Should_NotBePublic()
   {
-    Types.InAssembly(FeaturesAssembly)
+    Types
+      .InAssembly(FeaturesAssembly)
       .That()
       .ImplementInterface(typeof(IQueryHandler<,>))
       .Should()
@@ -111,7 +119,8 @@ public class FeatureTests : BaseTest
   [Fact]
   public void QueryHandler_ShouldHave_NameEndingWith_QueryHandler()
   {
-    Types.InAssembly(FeaturesAssembly)
+    Types
+      .InAssembly(FeaturesAssembly)
       .That()
       .ImplementInterface(typeof(IQueryHandler<,>))
       .Should()
@@ -123,7 +132,8 @@ public class FeatureTests : BaseTest
   [Fact]
   public void Validator_Should_NotBePublic()
   {
-    Types.InAssembly(FeaturesAssembly)
+    Types
+      .InAssembly(FeaturesAssembly)
       .That()
       .Inherit(typeof(AbstractValidator<>))
       .Should()
@@ -135,7 +145,8 @@ public class FeatureTests : BaseTest
   [Fact]
   public void Validator_ShouldHave_NameEndingWith_Validator()
   {
-    Types.InAssembly(FeaturesAssembly)
+    Types
+      .InAssembly(FeaturesAssembly)
       .That()
       .Inherit(typeof(AbstractValidator<>))
       .Should()
@@ -147,7 +158,8 @@ public class FeatureTests : BaseTest
   [Fact]
   public void Validator_Should_BeSealed()
   {
-    Types.InAssembly(FeaturesAssembly)
+    Types
+      .InAssembly(FeaturesAssembly)
       .That()
       .Inherit(typeof(AbstractValidator<>))
       .Should()
@@ -159,7 +171,8 @@ public class FeatureTests : BaseTest
   [Fact]
   public void DomainEventHandler_Should_NotBePublic()
   {
-    Types.InAssembly(FeaturesAssembly)
+    Types
+      .InAssembly(FeaturesAssembly)
       .That()
       .ImplementInterface(typeof(IDomainEventHandler<>))
       .Or()
@@ -173,7 +186,8 @@ public class FeatureTests : BaseTest
   [Fact]
   public void DomainEventHandler_ShouldHave_NameEndingWith_DomainEventHandler()
   {
-    Types.InAssembly(FeaturesAssembly)
+    Types
+      .InAssembly(FeaturesAssembly)
       .That()
       .ImplementInterface(typeof(IDomainEventHandler<>))
       .Or()
@@ -187,7 +201,8 @@ public class FeatureTests : BaseTest
   [Fact]
   public void DomainEventHandler_Should_BeSealed()
   {
-    Types.InAssembly(FeaturesAssembly)
+    Types
+      .InAssembly(FeaturesAssembly)
       .That()
       .ImplementInterface(typeof(IDomainEventHandler<>))
       .Or()

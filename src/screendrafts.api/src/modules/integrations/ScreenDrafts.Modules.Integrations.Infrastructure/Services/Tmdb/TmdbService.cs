@@ -113,21 +113,20 @@ internal sealed class TmdbService(HttpClient httpClient, IOptions<TmdbSettings> 
       cancellationToken
     );
 
-    var results =
-      response
-        ?.Results.Select(r => new TmdbSearchResult
-        {
-          Id = r.Id,
-          Title = r.Title,
-          Overview = r.Overview ?? string.Empty,
-          ReleaseDate =
-            string.IsNullOrWhiteSpace(r.ReleaseDate) || r.ReleaseDate.Length < 4
-              ? null
-              : r.ReleaseDate,
-          PosterPath = r.PosterPath,
-        })
-        .ToList()
-        .AsReadOnly()
+    var results = response
+      ?.Results.Select(r => new TmdbSearchResult
+      {
+        Id = r.Id,
+        Title = r.Title,
+        Overview = r.Overview ?? string.Empty,
+        ReleaseDate =
+          string.IsNullOrWhiteSpace(r.ReleaseDate) || r.ReleaseDate.Length < 4
+            ? null
+            : r.ReleaseDate,
+        PosterPath = r.PosterPath,
+      })
+      .ToList()
+      .AsReadOnly()
       ?? (IReadOnlyList<TmdbSearchResult>)[];
 
     return new TmdbSearchPagedResult
@@ -150,25 +149,24 @@ internal sealed class TmdbService(HttpClient httpClient, IOptions<TmdbSettings> 
       cancellationToken
     );
 
-    var results =
-      response
-        ?.Results.Select(r => new TmdbSearchResult
-        {
-          Id = r.Id,
-          // TMDb's TV search returns "name"/"first_air_date" rather than
-          // movie search's "title"/"release_date" — normalized onto the
-          // same TmdbSearchResult shape here so callers don't need to know
-          // the difference, same as TmdbTvResult does elsewhere.
-          Title = r.Name,
-          Overview = r.Overview ?? string.Empty,
-          ReleaseDate =
-            string.IsNullOrWhiteSpace(r.FirstAirDate) || r.FirstAirDate.Length < 4
-              ? null
-              : r.FirstAirDate,
-          PosterPath = r.PosterPath,
-        })
-        .ToList()
-        .AsReadOnly()
+    var results = response
+      ?.Results.Select(r => new TmdbSearchResult
+      {
+        Id = r.Id,
+        // TMDb's TV search returns "name"/"first_air_date" rather than
+        // movie search's "title"/"release_date" — normalized onto the
+        // same TmdbSearchResult shape here so callers don't need to know
+        // the difference, same as TmdbTvResult does elsewhere.
+        Title = r.Name,
+        Overview = r.Overview ?? string.Empty,
+        ReleaseDate =
+          string.IsNullOrWhiteSpace(r.FirstAirDate) || r.FirstAirDate.Length < 4
+            ? null
+            : r.FirstAirDate,
+        PosterPath = r.PosterPath,
+      })
+      .ToList()
+      .AsReadOnly()
       ?? (IReadOnlyList<TmdbSearchResult>)[];
 
     return new TmdbSearchPagedResult

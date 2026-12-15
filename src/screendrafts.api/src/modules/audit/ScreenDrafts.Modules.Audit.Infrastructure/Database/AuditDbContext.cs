@@ -1,9 +1,9 @@
 ﻿namespace ScreenDrafts.Modules.Audit.Infrastructure.Database;
 
 public sealed class AuditDbContext(DbContextOptions<AuditDbContext> options)
-  : DbContext(options), IUnitOfWork
+  : DbContext(options),
+    IUnitOfWork
 {
-
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {
     ArgumentNullException.ThrowIfNull(modelBuilder);

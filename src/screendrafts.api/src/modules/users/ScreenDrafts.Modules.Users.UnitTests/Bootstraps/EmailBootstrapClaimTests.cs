@@ -26,7 +26,12 @@ public class EmailBootstrapClaimTests : BaseTest
   public void Reissue_WhenNotClaimed_ShouldUpdateFieldsAndSucceed()
   {
     // Arrange
-    var claim = EmailBootstrapClaim.Issue(UserId.CreateUnique(), IssuedAt, ExpiresAt, "patreon-2026-09");
+    var claim = EmailBootstrapClaim.Issue(
+      UserId.CreateUnique(),
+      IssuedAt,
+      ExpiresAt,
+      "patreon-2026-09"
+    );
     var newIssuedAt = IssuedAt.AddDays(30);
     var newExpiresAt = newIssuedAt.AddHours(72);
 

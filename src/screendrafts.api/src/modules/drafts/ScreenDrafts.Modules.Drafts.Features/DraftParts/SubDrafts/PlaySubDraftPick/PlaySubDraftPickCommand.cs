@@ -2,7 +2,6 @@
 
 internal sealed record PlaySubDraftPickCommand : ICommand<PickId>
 {
-
   public required string DraftPartPublicId { get; init; }
   public required string SubDraftPublicId { get; init; }
   public required string MoviePublicId { get; init; }

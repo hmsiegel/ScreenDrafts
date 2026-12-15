@@ -12,7 +12,10 @@ public sealed class EmailChangeConfirmationRequestedConsumerTests
     factory.EnqueueEmptyResult();
 
     var emailService = new RecordingEmailService();
-    var consumer = new EmailChangeConfirmationRequestedIntegrationEventConsumer(factory, emailService);
+    var consumer = new EmailChangeConfirmationRequestedIntegrationEventConsumer(
+      factory,
+      emailService
+    );
     var integrationEvent = BuildEvent();
 
     // Act
@@ -30,7 +33,10 @@ public sealed class EmailChangeConfirmationRequestedConsumerTests
     factory.EnqueueQueryResult(RecipientColumns, ["current@example.com", "Jane Doe"]);
 
     var emailService = new RecordingEmailService();
-    var consumer = new EmailChangeConfirmationRequestedIntegrationEventConsumer(factory, emailService);
+    var consumer = new EmailChangeConfirmationRequestedIntegrationEventConsumer(
+      factory,
+      emailService
+    );
     var integrationEvent = BuildEvent(newEmail: "new@example.com");
 
     // Act
@@ -51,7 +57,10 @@ public sealed class EmailChangeConfirmationRequestedConsumerTests
     factory.EnqueueQueryResult(RecipientColumns, ["current@example.com", "Jane Doe"]);
 
     var emailService = new RecordingEmailService();
-    var consumer = new EmailChangeConfirmationRequestedIntegrationEventConsumer(factory, emailService);
+    var consumer = new EmailChangeConfirmationRequestedIntegrationEventConsumer(
+      factory,
+      emailService
+    );
     var integrationEvent = BuildEvent(
       newEmail: "new@example.com",
       confirmationLink: "https://screendrafts.example/confirm?token=abc123"

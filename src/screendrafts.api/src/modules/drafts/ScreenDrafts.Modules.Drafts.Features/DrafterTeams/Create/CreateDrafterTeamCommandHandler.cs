@@ -2,13 +2,16 @@
 
 internal sealed class CreateDrafterTeamCommandHandler(
   IDrafterTeamRepository drafterTeamRepository,
-  IPublicIdGenerator publicIdGenerator)
-  : ICommandHandler<CreateDrafterTeamCommand, string>
+  IPublicIdGenerator publicIdGenerator
+) : ICommandHandler<CreateDrafterTeamCommand, string>
 {
   private readonly IDrafterTeamRepository _drafterTeamRepository = drafterTeamRepository;
   private readonly IPublicIdGenerator _publicIdGenerator = publicIdGenerator;
 
-  public async Task<Result<string>> Handle(CreateDrafterTeamCommand request, CancellationToken cancellationToken)
+  public async Task<Result<string>> Handle(
+    CreateDrafterTeamCommand request,
+    CancellationToken cancellationToken
+  )
   {
     var exists = await _drafterTeamRepository.ExistsByNameAsync(request.Name, cancellationToken);
 

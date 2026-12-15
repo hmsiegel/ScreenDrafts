@@ -71,7 +71,6 @@ public class DrafterTeamTests : DraftsBaseTest
     team.AddDrafter(drafter);
     team.AddDrafter(drafterToRemove);
 
-
     // Act
     var result = team.RemoveDrafter(drafterToRemove);
 

@@ -12,7 +12,7 @@ public sealed class SetDraftPartPredictionRulesTests(DraftsIntegrationTestWebApp
     {
       DraftPartPublicId = draftPartPublicId,
       PredictionMode = PredictionMode.UnorderedAll.Value,
-      RequiredCount = 7
+      RequiredCount = 7,
     };
 
     // Act
@@ -32,7 +32,7 @@ public sealed class SetDraftPartPredictionRulesTests(DraftsIntegrationTestWebApp
       DraftPartPublicId = draftPartPublicId,
       PredictionMode = PredictionMode.UnorderedTopN.Value,
       RequiredCount = 7,
-      TopN = 10
+      TopN = 10,
     };
 
     // Act
@@ -51,16 +51,21 @@ public sealed class SetDraftPartPredictionRulesTests(DraftsIntegrationTestWebApp
     {
       DraftPartPublicId = draftPartPublicId,
       PredictionMode = PredictionMode.UnorderedAll.Value,
-      RequiredCount = 5
+      RequiredCount = 5,
     };
 
     // Act
     await Sender.Send(command, TestContext.Current.CancellationToken);
 
     // Assert
-    var draftPart = await DbContext.DraftParts.FirstAsync(dp => dp.PublicId == draftPartPublicId, TestContext.Current.CancellationToken);
-    var rules = await DbContext.DraftPartPredictionRules
-      .FirstOrDefaultAsync(r => r.DraftPartId == draftPart.Id, TestContext.Current.CancellationToken);
+    var draftPart = await DbContext.DraftParts.FirstAsync(
+      dp => dp.PublicId == draftPartPublicId,
+      TestContext.Current.CancellationToken
+    );
+    var rules = await DbContext.DraftPartPredictionRules.FirstOrDefaultAsync(
+      r => r.DraftPartId == draftPart.Id,
+      TestContext.Current.CancellationToken
+    );
     rules.Should().NotBeNull();
     rules.RequiredCount.Should().Be(5);
   }
@@ -77,7 +82,7 @@ public sealed class SetDraftPartPredictionRulesTests(DraftsIntegrationTestWebApp
     {
       DraftPartPublicId = draftPartPublicId,
       PredictionMode = PredictionMode.UnorderedAll.Value,
-      RequiredCount = 7
+      RequiredCount = 7,
     };
 
     await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -90,10 +95,14 @@ public sealed class SetDraftPartPredictionRulesTests(DraftsIntegrationTestWebApp
     // Assert
     result.IsSuccess.Should().BeTrue();
 
-    var draftPart = await DbContext.DraftParts
-      .FirstAsync(dp => dp.PublicId == draftPartPublicId, TestContext.Current.CancellationToken);
-    var rules = await DbContext.DraftPartPredictionRules
-      .FirstOrDefaultAsync(r => r.DraftPartId == draftPart.Id, TestContext.Current.CancellationToken);
+    var draftPart = await DbContext.DraftParts.FirstAsync(
+      dp => dp.PublicId == draftPartPublicId,
+      TestContext.Current.CancellationToken
+    );
+    var rules = await DbContext.DraftPartPredictionRules.FirstOrDefaultAsync(
+      r => r.DraftPartId == draftPart.Id,
+      TestContext.Current.CancellationToken
+    );
     rules.Should().NotBeNull();
     rules.RequiredCount.Should().Be(3);
   }
@@ -106,7 +115,7 @@ public sealed class SetDraftPartPredictionRulesTests(DraftsIntegrationTestWebApp
     {
       DraftPartPublicId = "dp_nonexistent123",
       PredictionMode = PredictionMode.UnorderedAll.Value,
-      RequiredCount = 7
+      RequiredCount = 7,
     };
 
     // Act
@@ -125,7 +134,7 @@ public sealed class SetDraftPartPredictionRulesTests(DraftsIntegrationTestWebApp
     {
       DraftPartPublicId = draftPartPublicId,
       PredictionMode = PredictionMode.UnorderedTopN.Value,
-      RequiredCount = 7
+      RequiredCount = 7,
       // TopN intentionally omitted
     };
 
@@ -134,8 +143,9 @@ public sealed class SetDraftPartPredictionRulesTests(DraftsIntegrationTestWebApp
 
     // Assert
     result.IsFailure.Should().BeTrue();
-    result.Errors.Should().ContainSingle(e =>
-      e.Code == "PredictionErrors.TopNRequiredForPredictionMode");
+    result
+      .Errors.Should()
+      .ContainSingle(e => e.Code == "PredictionErrors.TopNRequiredForPredictionMode");
   }
 
   [Fact]
@@ -148,7 +158,7 @@ public sealed class SetDraftPartPredictionRulesTests(DraftsIntegrationTestWebApp
       DraftPartPublicId = draftPartPublicId,
       PredictionMode = PredictionMode.UnorderedAll.Value,
       RequiredCount = 7,
-      TopN = 5  // should not be set for All modes
+      TopN = 5, // should not be set for All modes
     };
 
     // Act
@@ -156,8 +166,9 @@ public sealed class SetDraftPartPredictionRulesTests(DraftsIntegrationTestWebApp
 
     // Assert
     result.IsFailure.Should().BeTrue();
-    result.Errors.Should().ContainSingle(e =>
-      e.Code == "PredictionErrors.TopNNotAllowedForPredictionMode");
+    result
+      .Errors.Should()
+      .ContainSingle(e => e.Code == "PredictionErrors.TopNNotAllowedForPredictionMode");
   }
 
   // ──────────────────────────────────────────────────────────────────────
@@ -171,8 +182,8 @@ public sealed class SetDraftPartPredictionRulesTests(DraftsIntegrationTestWebApp
 
     // CreateDraft auto-creates part index 1 (min=1, max=7) when no Parts are supplied,
     // which matches the values requested here — reuse it instead of colliding with it.
-    var existingPart = await DbContext.Drafts
-      .Where(d => d.PublicId == draftPublicId)
+    var existingPart = await DbContext
+      .Drafts.Where(d => d.PublicId == draftPublicId)
       .SelectMany(d => d.Parts)
       .FirstOrDefaultAsync(p => p.PartIndex == 1, TestContext.Current.CancellationToken);
 
@@ -181,39 +192,48 @@ public sealed class SetDraftPartPredictionRulesTests(DraftsIntegrationTestWebApp
       return existingPart.PublicId;
     }
 
-    var result = await Sender.Send(new CreateDraftPartCommand
-    {
-      DraftPublicId = draftPublicId,
-      PartIndex = 1,
-      MinimumPosition = 1,
-      MaximumPosition = 7
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateDraftPartCommand
+      {
+        DraftPublicId = draftPublicId,
+        PartIndex = 1,
+        MinimumPosition = 1,
+        MaximumPosition = 7,
+      },
+      TestContext.Current.CancellationToken
+    );
     return result.Value;
   }
 
   private async Task<string> CreateSeriesAsync()
   {
-    var result = await Sender.Send(new CreateSeriesCommand
-    {
-      Name = Faker.Company.CompanyName(),
-      Kind = SeriesKind.Regular.Value,
-      CanonicalPolicy = CanonicalPolicy.Always.Value,
-      ContinuityScope = ContinuityScope.None.Value,
-      ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
-      AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.Standard.Value
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateSeriesCommand
+      {
+        Name = Faker.Company.CompanyName(),
+        Kind = SeriesKind.Regular.Value,
+        CanonicalPolicy = CanonicalPolicy.Always.Value,
+        ContinuityScope = ContinuityScope.None.Value,
+        ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
+        AllowedDraftTypes = (int)DraftTypeMask.All,
+        DefaultDraftType = DraftType.Standard.Value,
+      },
+      TestContext.Current.CancellationToken
+    );
     return result.Value;
   }
 
   private async Task<string> CreateDraftPublicIdAsync(string seriesId)
   {
-    var result = await Sender.Send(new CreateDraftCommand
-    {
-      Title = Faker.Company.CompanyName(),
-      DraftType = DraftType.Standard.Value,
-      SeriesId = seriesId
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new CreateDraftCommand
+      {
+        Title = Faker.Company.CompanyName(),
+        DraftType = DraftType.Standard.Value,
+        SeriesId = seriesId,
+      },
+      TestContext.Current.CancellationToken
+    );
     return result.Value;
   }
 }

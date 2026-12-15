@@ -4,8 +4,8 @@ internal sealed class DrafterSeeder(
   ILogger<DrafterSeeder> logger,
   ICsvFileService csvFileService,
   DraftsDbContext dbContext,
-  IPublicIdGenerator publicIdGenerator)
-  : DraftBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
+  IPublicIdGenerator publicIdGenerator
+) : DraftBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
 {
   private readonly IPublicIdGenerator _publicIdGenerator = publicIdGenerator;
   public int Order => 2;
@@ -23,51 +23,46 @@ internal sealed class DrafterSeeder(
 
     var csvDrafters = ReadCsv<DrafterCsvModel>(
       new SeedFile(FileNames.DraftersSeeder, SeedFileType.Csv),
-      TableName);
-
+      TableName
+    );
 
     if (csvDrafters.Count == 0)
     {
       return;
     }
 
-    var existingDrafterKeys = await _dbContext.Drafters
-      .Select(d => new { d.PersonId })
+    var existingDrafterKeys = await _dbContext
+      .Drafters.Select(d => new { d.PersonId })
       .ToListAsync(cancellationToken);
 
-    var existingSet = existingDrafterKeys
-      .Select(p => (p.PersonId).Value)
-      .ToHashSet();
+    var existingSet = existingDrafterKeys.Select(p => (p.PersonId).Value).ToHashSet();
 
     // Replace the foreach loop with LINQ to simplify the loop as per S3267
     var drafters = csvDrafters
-        .Where(record =>
+      .Where(record =>
+      {
+        var personId = PersonId.Create(record.PersonId);
+        var key = record.PersonId;
+        if (existingSet.Contains(key))
         {
-          var personId = PersonId.Create(record.PersonId);
-          var key = record.PersonId;
-          if (existingSet.Contains(key))
-          {
-            return false;
-          }
-          var person = personId is not null
-                  ? _dbContext.People.Find(personId)
-                  : null;
-          return person is not null;
-        })
-        .Select(record =>
-        {
-          var publicId = _publicIdGenerator.GeneratePublicId(PublicIdPrefixes.Drafter);
-          var personId = PersonId.Create(record.PersonId);
-          var person = _dbContext.People.Find(personId);
-          var drafter = Drafter.Create(person: person!, publicId: publicId).Value;
-          DatabaseSeedingLoggingMessages.ItemAddedToDatabase(_logger, drafter.Id.ToString());
-          return drafter;
-        })
-        .ToList();
+          return false;
+        }
+        var person = personId is not null ? _dbContext.People.Find(personId) : null;
+        return person is not null;
+      })
+      .Select(record =>
+      {
+        var publicId = _publicIdGenerator.GeneratePublicId(PublicIdPrefixes.Drafter);
+        var personId = PersonId.Create(record.PersonId);
+        var person = _dbContext.People.Find(personId);
+        var drafter = Drafter.Create(person: person!, publicId: publicId).Value;
+        DatabaseSeedingLoggingMessages.ItemAddedToDatabase(_logger, drafter.Id.ToString());
+        return drafter;
+      })
+      .ToList();
 
     _dbContext.Drafters.AddRange(drafters);
 
     await SaveAndLogAsync(TableName, drafters.Count);
-
   }
 }

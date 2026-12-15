@@ -7,7 +7,8 @@ internal sealed class Summary : Summary<Endpoint>
   public Summary()
   {
     Summary = "Reveal a pick to all participants.";
-    Description = "Reveals a previously submitted pick, making it visible to all draft participants. Only the primary host may call this endpoint.";
+    Description =
+      "Reveals a previously submitted pick, making it visible to all draft participants. Only the primary host may call this endpoint.";
     Response(StatusCodes.Status204NoContent, "The pick was revealed successfully.");
     Response(StatusCodes.Status400BadRequest, "The request was invalid.");
     Response(StatusCodes.Status401Unauthorized, "The user is not authenticated.");

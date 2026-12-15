@@ -6,6 +6,7 @@ internal sealed class GenericArrayHandler<T> : SqlMapper.TypeHandler<T[]>
   {
     return value as T[];
   }
+
   public override void SetValue(IDbDataParameter parameter, T[]? value)
   {
     parameter.Value = value;

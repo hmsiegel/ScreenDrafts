@@ -17,7 +17,8 @@ public sealed class DraftPartPredictionRuleTests : DraftsBaseTest
       publicId: Faker.Random.AlphaNumeric(10),
       draftPart: draftPart,
       predictionMode: PredictionMode.UnorderedAll,
-      requiredCount: 7);
+      requiredCount: 7
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -37,7 +38,8 @@ public sealed class DraftPartPredictionRuleTests : DraftsBaseTest
       publicId: Faker.Random.AlphaNumeric(10),
       draftPart: draftPart,
       predictionMode: PredictionMode.OrderedAll,
-      requiredCount: 5);
+      requiredCount: 5
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -57,7 +59,8 @@ public sealed class DraftPartPredictionRuleTests : DraftsBaseTest
       draftPart: draftPart,
       predictionMode: PredictionMode.UnorderedTopN,
       requiredCount: 7,
-      topN: 10);
+      topN: 10
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -77,7 +80,8 @@ public sealed class DraftPartPredictionRuleTests : DraftsBaseTest
       draftPart: draftPart,
       predictionMode: PredictionMode.OrderedTopN,
       requiredCount: 5,
-      topN: 8);
+      topN: 8
+    );
 
     // Assert
     result.IsSuccess.Should().BeTrue();
@@ -95,12 +99,14 @@ public sealed class DraftPartPredictionRuleTests : DraftsBaseTest
       publicId: Faker.Random.AlphaNumeric(10),
       draftPart: draftPart,
       predictionMode: PredictionMode.UnorderedTopN,
-      requiredCount: 7);
+      requiredCount: 7
+    );
 
     // Assert
     result.IsFailure.Should().BeTrue();
-    result.Errors.Should().ContainSingle(e =>
-      e.Code == "PredictionErrors.TopNRequiredForPredictionMode");
+    result
+      .Errors.Should()
+      .ContainSingle(e => e.Code == "PredictionErrors.TopNRequiredForPredictionMode");
   }
 
   [Fact]
@@ -114,12 +120,14 @@ public sealed class DraftPartPredictionRuleTests : DraftsBaseTest
       publicId: Faker.Random.AlphaNumeric(10),
       draftPart: draftPart,
       predictionMode: PredictionMode.OrderedTopN,
-      requiredCount: 5);
+      requiredCount: 5
+    );
 
     // Assert
     result.IsFailure.Should().BeTrue();
-    result.Errors.Should().ContainSingle(e =>
-      e.Code == "PredictionErrors.TopNRequiredForPredictionMode");
+    result
+      .Errors.Should()
+      .ContainSingle(e => e.Code == "PredictionErrors.TopNRequiredForPredictionMode");
   }
 
   [Fact]
@@ -134,12 +142,14 @@ public sealed class DraftPartPredictionRuleTests : DraftsBaseTest
       draftPart: draftPart,
       predictionMode: PredictionMode.UnorderedAll,
       requiredCount: 7,
-      topN: 5);
+      topN: 5
+    );
 
     // Assert
     result.IsFailure.Should().BeTrue();
-    result.Errors.Should().ContainSingle(e =>
-      e.Code == "PredictionErrors.TopNNotAllowedForPredictionMode");
+    result
+      .Errors.Should()
+      .ContainSingle(e => e.Code == "PredictionErrors.TopNNotAllowedForPredictionMode");
   }
 
   [Fact]
@@ -154,23 +164,27 @@ public sealed class DraftPartPredictionRuleTests : DraftsBaseTest
       draftPart: draftPart,
       predictionMode: PredictionMode.OrderedAll,
       requiredCount: 5,
-      topN: 3);
+      topN: 3
+    );
 
     // Assert
     result.IsFailure.Should().BeTrue();
-    result.Errors.Should().ContainSingle(e =>
-      e.Code == "PredictionErrors.TopNNotAllowedForPredictionMode");
+    result
+      .Errors.Should()
+      .ContainSingle(e => e.Code == "PredictionErrors.TopNNotAllowedForPredictionMode");
   }
 
   [Fact]
   public void Create_ShouldThrow_WhenDraftPartIsNull()
   {
     // Act
-    Action act = () => DraftPartPredictionRule.Create(
-      publicId: Faker.Random.AlphaNumeric(10),
-      draftPart: null!,
-      predictionMode: PredictionMode.UnorderedAll,
-      requiredCount: 7);
+    Action act = () =>
+      DraftPartPredictionRule.Create(
+        publicId: Faker.Random.AlphaNumeric(10),
+        draftPart: null!,
+        predictionMode: PredictionMode.UnorderedAll,
+        requiredCount: 7
+      );
 
     // Assert
     act.Should().Throw<ArgumentNullException>();
@@ -185,11 +199,14 @@ public sealed class DraftPartPredictionRuleTests : DraftsBaseTest
   {
     // Arrange
     var draftPart = CreateDraftPart();
-    var rule = DraftPartPredictionRule.Create(
-      publicId: Faker.Random.AlphaNumeric(10),
-      draftPart: draftPart,
-      predictionMode: PredictionMode.UnorderedAll,
-      requiredCount: 5).Value;
+    var rule = DraftPartPredictionRule
+      .Create(
+        publicId: Faker.Random.AlphaNumeric(10),
+        draftPart: draftPart,
+        predictionMode: PredictionMode.UnorderedAll,
+        requiredCount: 5
+      )
+      .Value;
 
     // Act
     var snapshot = rule.ToSnapshot();
@@ -205,12 +222,15 @@ public sealed class DraftPartPredictionRuleTests : DraftsBaseTest
   {
     // Arrange
     var draftPart = CreateDraftPart();
-    var rule = DraftPartPredictionRule.Create(
-      publicId: Faker.Random.AlphaNumeric(10),
-      draftPart: draftPart,
-      predictionMode: PredictionMode.UnorderedTopN,
-      requiredCount: 5,
-      topN: 8).Value;
+    var rule = DraftPartPredictionRule
+      .Create(
+        publicId: Faker.Random.AlphaNumeric(10),
+        draftPart: draftPart,
+        predictionMode: PredictionMode.UnorderedTopN,
+        requiredCount: 5,
+        topN: 8
+      )
+      .Value;
 
     // Act
     var snapshot = rule.ToSnapshot();

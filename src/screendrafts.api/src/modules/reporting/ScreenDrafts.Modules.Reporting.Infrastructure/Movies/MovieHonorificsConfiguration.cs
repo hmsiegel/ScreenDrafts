@@ -8,38 +8,35 @@ internal sealed class MovieHonorificsConfiguration : IEntityTypeConfiguration<Mo
 
     builder.HasKey(x => x.Id);
 
-    builder.Property(x => x.Id)
+    builder
+      .Property(x => x.Id)
       .ValueGeneratedNever()
       .HasConversion(IdConverters.MovieHonorificIdConverter);
 
-    builder.Property(x => x.MoviePublicId)
+    builder
+      .Property(x => x.MoviePublicId)
       .IsRequired()
       .HasMaxLength(PublicIdPrefixes.MaxPublicIdLength);
 
-    builder.HasIndex(x => x.MoviePublicId)
+    builder
+      .HasIndex(x => x.MoviePublicId)
       .IsUnique()
       .HasDatabaseName("ux_movie_honorifics_movie_public_id");
 
-    builder.Property(x => x.MovieTitle)
+    builder.Property(x => x.MovieTitle).IsRequired().HasColumnType("text");
+
+    builder
+      .Property(x => x.AppearanceHonorific)
       .IsRequired()
-      .HasColumnType("text");
+      .HasConversion(h => h.Value, value => MovieHonorific.FromValue(value));
 
-    builder.Property(x => x.AppearanceHonorific)
+    builder
+      .Property(x => x.PositionHonorific)
       .IsRequired()
-      .HasConversion(
-        h => h.Value,
-        value => MovieHonorific.FromValue(value));
+      .HasConversion(h => (int)h, value => (MoviePositionHonorific)value);
 
-    builder.Property(x => x.PositionHonorific)
-      .IsRequired()
-      .HasConversion(
-        h => (int)h,
-        value => (MoviePositionHonorific)value);
+    builder.Property(x => x.AppearanceCount).IsRequired();
 
-    builder.Property(x => x.AppearanceCount)
-      .IsRequired();
-
-    builder.Property(x => x.UpdateAtUtc)
-      .IsRequired();
+    builder.Property(x => x.UpdateAtUtc).IsRequired();
   }
 }

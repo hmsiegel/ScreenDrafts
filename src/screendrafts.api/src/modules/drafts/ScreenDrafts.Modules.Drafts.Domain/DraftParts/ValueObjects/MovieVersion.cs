@@ -7,9 +7,7 @@ public sealed record MovieVersion : ValueObject
     Name = name;
   }
 
-  private MovieVersion()
-  {
-  }
+  private MovieVersion() { }
 
   public string Name { get; private set; } = null!;
 

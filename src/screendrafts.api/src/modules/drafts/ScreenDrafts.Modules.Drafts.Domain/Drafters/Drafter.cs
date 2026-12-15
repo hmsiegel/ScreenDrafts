@@ -2,10 +2,7 @@
 
 public sealed class Drafter : AggregateRoot<DrafterId, Guid>
 {
-  private Drafter(
-    Person person,
-    string publicId,
-    DrafterId? id = null)
+  private Drafter(Person person, string publicId, DrafterId? id = null)
     : base(id ?? DrafterId.CreateUnique())
   {
     Person = person;
@@ -13,9 +10,7 @@ public sealed class Drafter : AggregateRoot<DrafterId, Guid>
     PersonId = person.Id;
   }
 
-  private Drafter()
-  {
-  }
+  private Drafter() { }
 
   public string PublicId { get; init; } = default!;
 
@@ -27,17 +22,11 @@ public sealed class Drafter : AggregateRoot<DrafterId, Guid>
 
   public DateTime? RetiredAtUtc { get; private set; } = default!;
 
-  public static Result<Drafter> Create(
-    Person person,
-    string publicId,
-    DrafterId? id = null)
+  public static Result<Drafter> Create(Person person, string publicId, DrafterId? id = null)
   {
     ArgumentNullException.ThrowIfNull(person);
 
-    var drafter = new Drafter(
-      id: id,
-      publicId: publicId,
-      person: person);
+    var drafter = new Drafter(id: id, publicId: publicId, person: person);
 
     drafter.Raise(new DrafterCreatedDomainEvent(drafter.Id.Value));
 

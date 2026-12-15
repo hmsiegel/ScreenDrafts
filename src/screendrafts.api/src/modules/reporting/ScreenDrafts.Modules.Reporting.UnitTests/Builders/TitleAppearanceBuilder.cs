@@ -13,7 +13,8 @@ internal static class TitleAppearanceBuilder
     int part = 1,
     int totalParts = 1,
     int subDraft = 0,
-    int? position = null) =>
+    int? position = null
+  ) =>
     new()
     {
       MediaPublicId = $"m_{title}",
@@ -37,6 +38,6 @@ internal static class TitleAppearanceBuilder
     string? search = null,
     string sort = TitleHonorificSorts.Newest,
     int page = 1,
-    int pageSize = 50) =>
-    new(TitleHonorificLevels.Find(level)!, search, sort, page, pageSize);
+    int pageSize = 50
+  ) => new(TitleHonorificLevels.Find(level)!, search, sort, page, pageSize);
 }

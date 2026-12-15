@@ -13,7 +13,7 @@ public sealed class CreateDraftPartTests(DraftsIntegrationTestWebAppFactory fact
       DraftPublicId = draftId,
       PartIndex = 2,
       MinimumPosition = 1,
-      MaximumPosition = 7
+      MaximumPosition = 7,
     };
 
     // Act
@@ -35,7 +35,7 @@ public sealed class CreateDraftPartTests(DraftsIntegrationTestWebAppFactory fact
       DraftPublicId = draftId,
       PartIndex = 2,
       MinimumPosition = 1,
-      MaximumPosition = 7
+      MaximumPosition = 7,
     };
 
     // Act
@@ -43,8 +43,10 @@ public sealed class CreateDraftPartTests(DraftsIntegrationTestWebAppFactory fact
 
     // Assert
     result.IsSuccess.Should().BeTrue();
-    var exists = await DbContext.DraftParts
-      .AnyAsync(dp => dp.PublicId == result.Value, TestContext.Current.CancellationToken);
+    var exists = await DbContext.DraftParts.AnyAsync(
+      dp => dp.PublicId == result.Value,
+      TestContext.Current.CancellationToken
+    );
     exists.Should().BeTrue();
   }
 
@@ -57,7 +59,7 @@ public sealed class CreateDraftPartTests(DraftsIntegrationTestWebAppFactory fact
       DraftPublicId = Faker.Random.AlphaNumeric(10),
       PartIndex = 1,
       MinimumPosition = 1,
-      MaximumPosition = 7
+      MaximumPosition = 7,
     };
 
     // Act
@@ -78,7 +80,7 @@ public sealed class CreateDraftPartTests(DraftsIntegrationTestWebAppFactory fact
       DraftPublicId = string.Empty,
       PartIndex = 1,
       MinimumPosition = 1,
-      MaximumPosition = 7
+      MaximumPosition = 7,
     };
 
     // Act
@@ -100,7 +102,7 @@ public sealed class CreateDraftPartTests(DraftsIntegrationTestWebAppFactory fact
       DraftPublicId = draftId,
       PartIndex = 0,
       MinimumPosition = 1,
-      MaximumPosition = 7
+      MaximumPosition = 7,
     };
 
     // Act
@@ -122,7 +124,7 @@ public sealed class CreateDraftPartTests(DraftsIntegrationTestWebAppFactory fact
       DraftPublicId = draftId,
       PartIndex = -1,
       MinimumPosition = 1,
-      MaximumPosition = 7
+      MaximumPosition = 7,
     };
 
     // Act
@@ -144,7 +146,7 @@ public sealed class CreateDraftPartTests(DraftsIntegrationTestWebAppFactory fact
       DraftPublicId = draftId,
       PartIndex = 2,
       MinimumPosition = 1,
-      MaximumPosition = 7
+      MaximumPosition = 7,
     };
 
     await Sender.Send(command, TestContext.Current.CancellationToken);
@@ -165,20 +167,26 @@ public sealed class CreateDraftPartTests(DraftsIntegrationTestWebAppFactory fact
     var draftId = await CreateDraftWithoutPartAsync();
 
     // Act
-    var result1 = await Sender.Send(new CreateDraftPartCommand
-    {
-      DraftPublicId = draftId,
-      PartIndex = 2,
-      MinimumPosition = 15,
-      MaximumPosition = 21
-    }, TestContext.Current.CancellationToken);
-    var result2 = await Sender.Send(new CreateDraftPartCommand
-    {
-      DraftPublicId = draftId,
-      PartIndex = 3,
-      MinimumPosition = 8,
-      MaximumPosition = 14
-    }, TestContext.Current.CancellationToken);
+    var result1 = await Sender.Send(
+      new CreateDraftPartCommand
+      {
+        DraftPublicId = draftId,
+        PartIndex = 2,
+        MinimumPosition = 15,
+        MaximumPosition = 21,
+      },
+      TestContext.Current.CancellationToken
+    );
+    var result2 = await Sender.Send(
+      new CreateDraftPartCommand
+      {
+        DraftPublicId = draftId,
+        PartIndex = 3,
+        MinimumPosition = 8,
+        MaximumPosition = 14,
+      },
+      TestContext.Current.CancellationToken
+    );
 
     // Assert
     result1.IsSuccess.Should().BeTrue();
@@ -214,7 +222,7 @@ public sealed class CreateDraftPartTests(DraftsIntegrationTestWebAppFactory fact
       ContinuityScope = ContinuityScope.None.Value,
       ContinuityDateRule = ContinuityDateRule.AnyChannelFirstRelease.Value,
       AllowedDraftTypes = (int)DraftTypeMask.All,
-      DefaultDraftType = DraftType.Standard.Value
+      DefaultDraftType = DraftType.Standard.Value,
     };
 
     var result = await Sender.Send(command, TestContext.Current.CancellationToken);

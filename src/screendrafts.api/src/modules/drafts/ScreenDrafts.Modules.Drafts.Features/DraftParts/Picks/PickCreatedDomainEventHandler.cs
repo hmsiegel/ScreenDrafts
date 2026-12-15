@@ -154,8 +154,9 @@ internal sealed class PickCreatedDomainEventHandler(
       return;
     }
 
-    var hasMainFeedRelease =
-      draftPart?.Releases.Any(r => r.ReleaseChannel == ReleaseChannel.MainFeed) ?? false;
+    var hasMainFeedRelease = draftPart?.Releases.Any(r =>
+      r.ReleaseChannel == ReleaseChannel.MainFeed
+    ) ?? false;
 
     if (domainEvent.CanonicalPolicyValue == 2 && !hasMainFeedRelease)
     {

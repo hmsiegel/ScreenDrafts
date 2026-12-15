@@ -13,7 +13,8 @@ public sealed class PredictionResult : Entity<PredictionResultId>
     bool shootTheMoon,
     int pointsAwarded,
     DateTime scoredAtUtc,
-    PredictionResultId? id = null)
+    PredictionResultId? id = null
+  )
     : base(id ?? PredictionResultId.CreateUnique())
   {
     PredictionSet = predictionSet;
@@ -24,9 +25,7 @@ public sealed class PredictionResult : Entity<PredictionResultId>
     ScoredAtUtc = scoredAtUtc;
   }
 
-  private PredictionResult()
-  {
-  }
+  private PredictionResult() { }
 
   public DraftPredictionSet PredictionSet { get; private set; } = default!;
   public DraftPredictionSetId SetId { get; private set; } = default!;
@@ -54,7 +53,8 @@ public sealed class PredictionResult : Entity<PredictionResultId>
     int correctCount,
     bool shootTheMoon,
     int pointsAwarded,
-    DateTime scoredAtUtc)
+    DateTime scoredAtUtc
+  )
   {
     ArgumentNullException.ThrowIfNull(predictionSet);
     Guard.Against.Negative(correctCount);
@@ -65,6 +65,7 @@ public sealed class PredictionResult : Entity<PredictionResultId>
       correctCount: correctCount,
       shootTheMoon: shootTheMoon,
       pointsAwarded: pointsAwarded,
-      scoredAtUtc: scoredAtUtc);
+      scoredAtUtc: scoredAtUtc
+    );
   }
 }

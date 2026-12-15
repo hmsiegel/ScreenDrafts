@@ -8,10 +8,10 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<GetCampaignRequest, Campai
     Description(x =>
     {
       x.WithName(DraftsOpenApi.Names.Campaigns_GetCampaignById)
-      .WithTags(DraftsOpenApi.Tags.Campaigns)
-      .Produces<CampaignResponse>(StatusCodes.Status200OK)
-      .Produces(StatusCodes.Status401Unauthorized)
-      .Produces(StatusCodes.Status403Forbidden);
+        .WithTags(DraftsOpenApi.Tags.Campaigns)
+        .Produces<CampaignResponse>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden);
     });
     Policies(DraftsAuth.Permissions.CampaignRead);
   }
@@ -33,5 +33,3 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<GetCampaignRequest, Campai
     await this.SendOkAsync(result, ct);
   }
 }
-
-

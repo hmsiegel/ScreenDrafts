@@ -4,4 +4,3 @@ internal sealed record CreateHostRequest
 {
   public required string PersonPublicId { get; init; }
 }
-

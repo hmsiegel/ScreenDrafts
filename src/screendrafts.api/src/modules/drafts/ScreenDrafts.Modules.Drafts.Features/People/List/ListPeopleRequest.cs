@@ -12,4 +12,3 @@ internal sealed record ListPeopleRequest
   public string Sort { get; init; } = "display_name";
   public string Dir { get; init; } = "asc";
 }
-

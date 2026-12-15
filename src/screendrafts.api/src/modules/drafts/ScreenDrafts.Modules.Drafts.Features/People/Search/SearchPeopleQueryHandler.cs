@@ -1,15 +1,18 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Features.People.Search;
 
-internal sealed class SearchPeopleQueryHandler(IDbConnectionFactory dbConnectionFactory) : IQueryHandler<SearchPeopleQuery, PagedResult<SearchPeopleResponse>>
+internal sealed class SearchPeopleQueryHandler(IDbConnectionFactory dbConnectionFactory)
+  : IQueryHandler<SearchPeopleQuery, PagedResult<SearchPeopleResponse>>
 {
   private readonly IDbConnectionFactory _dbConnectionFactory = dbConnectionFactory;
 
-  public async Task<Result<PagedResult<SearchPeopleResponse>>> Handle(SearchPeopleQuery request, CancellationToken cancellationToken)
+  public async Task<Result<PagedResult<SearchPeopleResponse>>> Handle(
+    SearchPeopleQuery request,
+    CancellationToken cancellationToken
+  )
   {
     await using var connection = await _dbConnectionFactory.OpenConnectionAsync(cancellationToken);
 
-    const string baseSql =
-      $"""
+    const string baseSql = $"""
         SELECT
           p.public_id as {nameof(SearchPeopleResponse.PublicId)},
           p.first_name AS {nameof(SearchPeopleResponse.FirstName)},
@@ -30,7 +33,8 @@ internal sealed class SearchPeopleQueryHandler(IDbConnectionFactory dbConnection
     if (!string.IsNullOrWhiteSpace(request.Name))
     {
       sql.Append(
-        " AND (p.first_name ILIKE @name OR p.last_name ILIKE @name OR p.display_name ILIKE @name)");
+        " AND (p.first_name ILIKE @name OR p.last_name ILIKE @name OR p.display_name ILIKE @name)"
+      );
       p.Add("name", $"%{request.Name}%");
     }
 
@@ -53,9 +57,11 @@ internal sealed class SearchPeopleQueryHandler(IDbConnectionFactory dbConnection
 #pragma warning disable S2077
     var totalCount = await connection.ExecuteScalarAsync<int>(
       new CommandDefinition(
-      $"SELECT COUNT(*) FROM ({sql}) sub",
-      parameters: p,
-      cancellationToken: cancellationToken));
+        $"SELECT COUNT(*) FROM ({sql}) sub",
+        parameters: p,
+        cancellationToken: cancellationToken
+      )
+    );
 #pragma warning restore S2077
 
     var pageSize = Math.Min(request.PageSize, 100);
@@ -64,21 +70,20 @@ internal sealed class SearchPeopleQueryHandler(IDbConnectionFactory dbConnection
     p.Add("skip", skip);
     sql.Append(" LIMIT @pageSize OFFSET @skip");
 
-    var items = (await connection.QueryAsync<SearchPeopleResponse>(
-      new CommandDefinition(
-      sql.ToString(),
-      parameters: p,
-      cancellationToken: cancellationToken))).ToList();
+    var items = (
+      await connection.QueryAsync<SearchPeopleResponse>(
+        new CommandDefinition(sql.ToString(), parameters: p, cancellationToken: cancellationToken)
+      )
+    ).ToList();
 
-    return Result.Success(new PagedResult<SearchPeopleResponse>
-    {
-      Items = items,
-      TotalCount = totalCount,
-      Page = request.Page,
-      PageSize = pageSize
-    });
+    return Result.Success(
+      new PagedResult<SearchPeopleResponse>
+      {
+        Items = items,
+        TotalCount = totalCount,
+        Page = request.Page,
+        PageSize = pageSize,
+      }
+    );
   }
 }
-
-
-

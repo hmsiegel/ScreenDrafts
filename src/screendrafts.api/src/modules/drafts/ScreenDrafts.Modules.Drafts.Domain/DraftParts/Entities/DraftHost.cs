@@ -2,10 +2,7 @@
 
 public sealed class DraftHost
 {
-  private DraftHost(
-    DraftPart draftPart,
-    Host host,
-    HostRole role)
+  private DraftHost(DraftPart draftPart, Host host, HostRole role)
   {
     DraftPartId = draftPart.Id;
     DraftPart = draftPart;

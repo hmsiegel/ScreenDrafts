@@ -32,5 +32,3 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<ApplyCommissionerOverrideR
     await this.SendNoContentAsync(result, ct);
   }
 }
-
-

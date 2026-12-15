@@ -9,11 +9,10 @@ public class AddRoleToUserTests(AdministrationIntegrationTestWebAppFactory facto
     const string roleName = "Guest";
     await InsertRoleAsync(roleName);
 
-    var result = await Sender.Send(new AddRoleToUserCommand
-    {
-      UserPublicId = "u_nonexistent00000000000",
-      RoleName = roleName
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new AddRoleToUserCommand { UserPublicId = "u_nonexistent00000000000", RoleName = roleName },
+      TestContext.Current.CancellationToken
+    );
 
     result.IsFailure.Should().BeTrue();
     result.Error.Should().Be(AdministrationErrors.UserNotFound("u_nonexistent00000000000"));
@@ -26,11 +25,10 @@ public class AddRoleToUserTests(AdministrationIntegrationTestWebAppFactory facto
     const string roleName = "Member";
     await InsertRoleAsync(roleName);
 
-    var result = await Sender.Send(new AddRoleToUserCommand
-    {
-      UserPublicId = publicId,
-      RoleName = roleName
-    }, TestContext.Current.CancellationToken);
+    var result = await Sender.Send(
+      new AddRoleToUserCommand { UserPublicId = publicId, RoleName = roleName },
+      TestContext.Current.CancellationToken
+    );
 
     result.IsSuccess.Should().BeTrue();
     result.Value.Should().BeTrue();
@@ -43,8 +41,14 @@ public class AddRoleToUserTests(AdministrationIntegrationTestWebAppFactory facto
     const string roleName = "Patron";
     await InsertRoleAsync(roleName);
 
-    await Sender.Send(new AddRoleToUserCommand { UserPublicId = publicId, RoleName = roleName }, TestContext.Current.CancellationToken);
-    var result = await Sender.Send(new AddRoleToUserCommand { UserPublicId = publicId, RoleName = roleName }, TestContext.Current.CancellationToken);
+    await Sender.Send(
+      new AddRoleToUserCommand { UserPublicId = publicId, RoleName = roleName },
+      TestContext.Current.CancellationToken
+    );
+    var result = await Sender.Send(
+      new AddRoleToUserCommand { UserPublicId = publicId, RoleName = roleName },
+      TestContext.Current.CancellationToken
+    );
 
     result.IsSuccess.Should().BeTrue();
   }

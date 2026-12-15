@@ -1,10 +1,11 @@
 ﻿namespace ScreenDrafts.Seeding.Movies.Seeders;
+
 internal sealed class MoviesAndDirectorsSeeder(
   MoviesDbContext dbContext,
   ILogger<MoviesAndDirectorsSeeder> logger,
   ICsvFileService csvFileService,
-  SqlInsertHelper sqlInsertHelper)
-  : MovieBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
+  SqlInsertHelper sqlInsertHelper
+) : MovieBaseSeeder(dbContext, logger, csvFileService), ICustomSeeder
 {
   public int Order => 8;
 
@@ -25,19 +26,16 @@ internal sealed class MoviesAndDirectorsSeeder(
     var csvMovieDirectors = await ReadRawLinesAsync(
       new SeedFile(FileNames.MovieDirectorsSeeder, SeedFileType.RawLines),
       TableName,
-      cancellationToken);
+      cancellationToken
+    );
 
     await InsertFromLinesAsync(
       csvMovieDirectors,
       DbTableName,
       [ColumnNames.MovieId, ColumnNames.DirectorId, ColumnNames.Id],
-      values =>
-      [
-        Guid.Parse(values[0].Trim()),
-        Guid.Parse(values[1].Trim()),
-        Guid.CreateVersion7()
-      ],
+      values => [Guid.Parse(values[0].Trim()), Guid.Parse(values[1].Trim()), Guid.CreateVersion7()],
       _sqlInsertHelper,
-      cancellationToken);
+      cancellationToken
+    );
   }
 }

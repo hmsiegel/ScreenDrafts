@@ -17,4 +17,3 @@ internal sealed class Validator : AbstractValidator<AdvanceSubDraftCommand>
       .WithMessage("Sub-draft public ID must start with the correct prefix.");
   }
 }
-

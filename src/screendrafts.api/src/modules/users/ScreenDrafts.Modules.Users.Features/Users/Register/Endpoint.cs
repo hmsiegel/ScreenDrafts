@@ -8,10 +8,10 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<RegisterUserRequest, strin
     Description(x =>
     {
       x.WithTags(UsersOpenApi.Tags.Users)
-      .WithName(UsersOpenApi.Names.Users_RegisterUser)
-      .Produces<string>(StatusCodes.Status200OK)
-      .Produces(StatusCodes.Status400BadRequest)
-      .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
+        .WithName(UsersOpenApi.Names.Users_RegisterUser)
+        .Produces<string>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError);
     });
     AllowAnonymous();
   }
@@ -24,7 +24,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<RegisterUserRequest, strin
       Password = req.Password,
       FirstName = req.FirstName,
       LastName = req.LastName,
-      MiddleName = req.MiddleName
+      MiddleName = req.MiddleName,
     };
 
     var result = await Sender.Send(command, ct);
@@ -32,6 +32,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<RegisterUserRequest, strin
     await this.SendCreatedAsync(
       result.Map(id => new CreatedIdResponse(id)),
       created => UserLocations.ById(created.Id),
-      ct);
+      ct
+    );
   }
 }

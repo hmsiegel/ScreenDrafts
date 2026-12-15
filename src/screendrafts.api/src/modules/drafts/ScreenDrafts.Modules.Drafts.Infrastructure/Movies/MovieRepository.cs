@@ -41,65 +41,68 @@ internal sealed class MovieRepository(DraftsDbContext dbContext) : IMovieReposit
 
   public Task<List<Movie>> GetAllAsync(CancellationToken cancellationToken)
   {
-    return _dbContext.Movies
-      .Include(m => m.Versions)
-      .ToListAsync(cancellationToken);
+    return _dbContext.Movies.Include(m => m.Versions).ToListAsync(cancellationToken);
   }
 
   public async Task<Movie?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
   {
-    return await _dbContext.Movies
-      .Include(m => m.Versions)
+    return await _dbContext
+      .Movies.Include(m => m.Versions)
       .FirstOrDefaultAsync(m => m.Id == id, cancellationToken);
   }
 
   public async Task<Movie?> GetByIgdbIdAsync(int igdbId, CancellationToken cancellationToken)
   {
-    return await _dbContext.Movies
-      .Include(m => m.Versions)
+    return await _dbContext
+      .Movies.Include(m => m.Versions)
       .FirstOrDefaultAsync(m => m.IgdbId == igdbId, cancellationToken);
   }
 
   public async Task<Movie?> GetByImdbIdAsync(string imdbId, CancellationToken cancellationToken)
   {
-    return await _dbContext.Movies
-      .Include(m => m.Versions)
+    return await _dbContext
+      .Movies.Include(m => m.Versions)
       .FirstOrDefaultAsync(m => m.ImdbId == imdbId, cancellationToken);
   }
 
   public async Task<Movie?> GetByPublicIdAsync(string publicId, CancellationToken cancellationToken)
   {
-    return await _dbContext.Movies
-      .Include(m => m.Versions)
+    return await _dbContext
+      .Movies.Include(m => m.Versions)
       .FirstOrDefaultAsync(m => m.PublicId == publicId, cancellationToken);
   }
 
   public async Task<Movie?> GetByTmdbIdAsync(int tmdbId, CancellationToken cancellationToken)
   {
-    return await _dbContext.Movies
-      .Include(m => m.Versions)
+    return await _dbContext
+      .Movies.Include(m => m.Versions)
       .FirstOrDefaultAsync(m => m.TmdbId == tmdbId, cancellationToken);
   }
 
-  public async Task<HashSet<int>> GetExistingIgdbIdsAsync(IReadOnlyList<int> validIgdbIds, CancellationToken cancellationToken)
+  public async Task<HashSet<int>> GetExistingIgdbIdsAsync(
+    IReadOnlyList<int> validIgdbIds,
+    CancellationToken cancellationToken
+  )
   {
-    var existingIds = await _dbContext.Movies
-      .Where(m => m.IgdbId != null && validIgdbIds.Contains(m.IgdbId.Value))
+    var existingIds = await _dbContext
+      .Movies.Where(m => m.IgdbId != null && validIgdbIds.Contains(m.IgdbId.Value))
       .Select(m => m.IgdbId!.Value)
       .ToListAsync(cancellationToken);
 
     return existingIds.ToHashSet();
   }
 
-  public async Task<HashSet<int>> GetExistingTmdbIdsAsync(IReadOnlyList<int> validTmdbIds, CancellationToken cancellationToken)
+  public async Task<HashSet<int>> GetExistingTmdbIdsAsync(
+    IReadOnlyList<int> validTmdbIds,
+    CancellationToken cancellationToken
+  )
   {
-    var existingIds = await _dbContext.Movies
-      .Where(m => m.TmdbId != null && validTmdbIds.Contains(m.TmdbId.Value))
+    var existingIds = await _dbContext
+      .Movies.Where(m => m.TmdbId != null && validTmdbIds.Contains(m.TmdbId.Value))
       .Select(m => m.TmdbId!.Value)
       .ToListAsync(cancellationToken);
 
-    return [..existingIds];
-
+    return [.. existingIds];
   }
 
   public void Update(Movie entity)

@@ -12,7 +12,7 @@ public class DrafterTeamFactory(ISender sender, Faker faker)
   {
     var command = new CreateDrafterTeamCommand
     {
-      Name = _faker.Internet.UserName() + _faker.Random.AlphaNumeric(6)
+      Name = _faker.Internet.UserName() + _faker.Random.AlphaNumeric(6),
     };
 
     var result = await _sender.Send(command, TestContext.Current.CancellationToken);

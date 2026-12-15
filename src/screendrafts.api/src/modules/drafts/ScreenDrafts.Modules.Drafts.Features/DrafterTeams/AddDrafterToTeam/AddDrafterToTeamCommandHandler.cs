@@ -5,15 +5,24 @@ internal sealed class AddDrafterToTeamCommandHandler : ICommandHandler<AddDrafte
   private readonly IDrafterTeamRepository _drafterTeamRepository;
   private readonly IDrafterRepository _drafterRepository;
 
-  public AddDrafterToTeamCommandHandler(IDrafterTeamRepository drafterTeamRepository, IDrafterRepository drafterRepository)
+  public AddDrafterToTeamCommandHandler(
+    IDrafterTeamRepository drafterTeamRepository,
+    IDrafterRepository drafterRepository
+  )
   {
     _drafterTeamRepository = drafterTeamRepository;
     _drafterRepository = drafterRepository;
   }
 
-  public async Task<Result> Handle(AddDrafterToTeamCommand request, CancellationToken cancellationToken)
+  public async Task<Result> Handle(
+    AddDrafterToTeamCommand request,
+    CancellationToken cancellationToken
+  )
   {
-    var team = await _drafterTeamRepository.GetByPublicIdAsync(request.DrafterTeamId, cancellationToken);
+    var team = await _drafterTeamRepository.GetByPublicIdAsync(
+      request.DrafterTeamId,
+      cancellationToken
+    );
 
     if (team is null)
     {

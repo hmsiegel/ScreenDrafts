@@ -13,4 +13,3 @@ internal sealed record HttpAuditLogResponse
   public int? DurationMs { get; init; }
   public string? IpAddress { get; init; }
 }
-

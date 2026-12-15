@@ -125,7 +125,11 @@ public sealed class GetSiteStatsTests(ReportingIntegrationTestWebAppFactory fact
   // Helpers
   // -------------------------------------------------------------------------
 
-  private async Task SeedDraftPartReleaseAsync(Guid draftId, string draftPartPublicId, string releaseChannel)
+  private async Task SeedDraftPartReleaseAsync(
+    Guid draftId,
+    string draftPartPublicId,
+    string releaseChannel
+  )
   {
     var release = DraftPartRelease.Create(
       draftId: draftId,
