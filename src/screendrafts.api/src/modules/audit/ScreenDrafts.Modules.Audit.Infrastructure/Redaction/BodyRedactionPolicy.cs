@@ -7,6 +7,7 @@ internal static class BodyRedactionPolicy
     "/users/register",
     "/users/login",
     "/users/reset-password",
+    "/users/profile/password",
     "/users/change-password",
     "/auth",
     "/connect/token",
