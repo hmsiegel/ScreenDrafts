@@ -12,17 +12,6 @@ public sealed class KeyCloakClient(HttpClient httpClient, IOptions<KeyCloakOptio
   )
   {
     ArgumentNullException.ThrowIfNull(user);
-    Log.Information("HttpClient Base Address: {BaseAddress}", _httpClient.BaseAddress);
-    Log.Information(
-      "Registering user with the following values: Username: {Username}, First Name: {FirstName}, LastName: {LastName}, Email: {Email}",
-      user.Username,
-      user.FirstName,
-      user.LastName,
-      user.Email
-    );
-
-    var json = System.Text.Json.JsonSerializer.Serialize(user);
-    Log.Information("Registering use with the following JSON payload: {JsonPayload}", json);
 
     var httpResponseMessage = await _httpClient.PostAsJsonAsync("users", user, cancellationToken);
 
