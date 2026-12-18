@@ -2,7 +2,7 @@
 
 internal sealed record AddCarryoverRequest
 {
-  [FromRoute(Name = "seasonId")]
+  [FromRoute(Name = "publicId")]
   public string SeasonPublicId { get; init; } = default!;
 
   public string ContestantPublicId { get; init; } = default!;
