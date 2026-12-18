@@ -2,6 +2,7 @@
 global using System.Data.Common;
 global using System.Reflection;
 global using System.Runtime.CompilerServices;
+global using Ardalis.SmartEnum.EFCore;
 global using Dapper;
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.EntityFrameworkCore.Metadata.Builders;
