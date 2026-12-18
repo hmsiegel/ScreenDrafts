@@ -6,18 +6,15 @@ internal sealed class ClearCampaignDraftCommandHandler(IDraftRepository draftsRe
   private readonly IDraftRepository _draftsRepository = draftsRepository;
 
   public async Task<Result> Handle(
-    ClearCampaignDraftCommand ClearCampaignDraftRequest,
+    ClearCampaignDraftCommand request,
     CancellationToken cancellationToken
   )
   {
-    var draft = await _draftsRepository.GetDraftByPublicId(
-      ClearCampaignDraftRequest.DraftId,
-      cancellationToken
-    );
+    var draft = await _draftsRepository.GetDraftByPublicId(request.DraftId, cancellationToken);
 
     if (draft is null)
     {
-      return Result.Failure(DraftErrors.NotFound(ClearCampaignDraftRequest.DraftId));
+      return Result.Failure(DraftErrors.NotFound(request.DraftId));
     }
 
     draft.ClearCampaign();
