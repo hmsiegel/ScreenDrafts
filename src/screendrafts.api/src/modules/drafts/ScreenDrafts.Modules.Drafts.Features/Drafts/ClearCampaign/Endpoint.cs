@@ -1,6 +1,6 @@
 ﻿namespace ScreenDrafts.Modules.Drafts.Features.Drafts.ClearCampaign;
 
-internal sealed class Endpoint : ScreenDraftsEndpoint<ClearCampaignDraftRequest>
+internal sealed class Endpoint : ScreenDraftsEndpointWithoutRequest
 {
   public override void Configure()
   {
@@ -17,11 +17,19 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<ClearCampaignDraftRequest>
     Policies(DraftsAuth.Permissions.DraftUpdate);
   }
 
-  public override async Task HandleAsync(ClearCampaignDraftRequest req, CancellationToken ct)
+  public override async Task HandleAsync(CancellationToken ct)
   {
-    var ClearCampaignDraftCommand = new ClearCampaignDraftCommand { DraftId = req.DraftId };
+    var publicId = Route<string>("publicId");
 
-    var result = await Sender.Send(ClearCampaignDraftCommand, ct);
+    if (string.IsNullOrWhiteSpace(publicId))
+    {
+      await Send.ErrorsAsync(StatusCodes.Status400BadRequest, ct);
+      return;
+    }
+
+    var command = new ClearCampaignDraftCommand { DraftId = publicId };
+
+    var result = await Sender.Send(request: command, cancellationToken: ct);
 
     await this.SendNoContentAsync(result, ct);
   }

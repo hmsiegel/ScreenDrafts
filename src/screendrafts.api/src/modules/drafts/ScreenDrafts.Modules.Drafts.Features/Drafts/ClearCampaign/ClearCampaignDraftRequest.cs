@@ -2,5 +2,6 @@
 
 internal sealed record ClearCampaignDraftRequest
 {
+  [FromRoute(Name = "publicId")]
   public required string DraftId { get; init; }
 }

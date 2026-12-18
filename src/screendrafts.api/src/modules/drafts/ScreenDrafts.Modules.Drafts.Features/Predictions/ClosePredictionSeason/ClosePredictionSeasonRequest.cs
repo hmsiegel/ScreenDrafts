@@ -2,7 +2,7 @@
 
 internal sealed record ClosePredictionSeasonRequest
 {
-  [FromRoute(Name = "seasonId")]
+  [FromRoute(Name = "publicId")]
   public string SeasonPublicId { get; init; } = default!;
 
   public DateOnly EndsOn { get; init; }
