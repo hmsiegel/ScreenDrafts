@@ -2,6 +2,7 @@
 global using System.Data.Common;
 global using System.Reflection;
 global using System.Runtime.CompilerServices;
+global using Ardalis.SmartEnum.EFCore;
 global using Dapper;
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.EntityFrameworkCore.Design;
@@ -42,4 +43,3 @@ global using ScreenDrafts.Modules.Reporting.Infrastructure.Inbox;
 global using ScreenDrafts.Modules.Reporting.Infrastructure.Outbox;
 global using ScreenDrafts.Modules.Reporting.Infrastructure.PublicApi;
 global using ScreenDrafts.Modules.Reporting.PublicApi;
-global using SmartEnum.EFCore;

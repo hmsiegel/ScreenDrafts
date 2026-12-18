@@ -1,6 +1,4 @@
-﻿using SmartEnum.EFCore;
-
-namespace ScreenDrafts.Modules.Movies.Infrastructure.Database;
+﻿namespace ScreenDrafts.Modules.Movies.Infrastructure.Database;
 
 public sealed class MoviesDbContext(DbContextOptions<MoviesDbContext> options)
   : DbContext(options),
