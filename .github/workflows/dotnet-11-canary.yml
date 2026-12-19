@@ -1,0 +1,96 @@
+# .github/workflows/dotnet-11-canary.yml
+# Builds and tests the current code against .NET 11 without changing it.
+# Never blocks a merge: it runs on a schedule and by hand only.
+name: .NET 11 Canary
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "43 10 * * 1"   # Mondays 10:43 UTC, after Renovate's window
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dotnet-11-canary
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build and test on net11.0
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    defaults:
+      run:
+        working-directory: src/screendrafts.api
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "11.x"
+
+      # global.json pins SDK 10.0.101. Drop the pin; keep the test runner setting.
+      - name: Unpin SDK
+        run: |
+          jq 'del(.sdk)' global.json > global.json.tmp
+          mv global.json.tmp global.json
+          dotnet --version
+
+      - name: Restore
+        run: >
+          dotnet restore screendrafts.api.slnx
+          -p:AppTfm=net11.0
+
+      - name: Build
+        run: >
+          dotnet build screendrafts.api.slnx
+          --configuration Release --no-restore
+          -p:AppTfm=net11.0
+          -bl:canary-build.binlog
+
+      - name: Test
+        run: >
+          dotnet test --solution screendrafts.api.slnx
+          --configuration Release --no-restore --no-build
+          -p:AppTfm=net11.0
+
+      - name: Upload binlog
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: canary-binlogs
+          path: src/screendrafts.api/*.binlog
+          if-no-files-found: ignore
+          retention-days: 14
+
+  docker-build:
+    name: Docker build on .NET 11
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: api
+            file: src/api/ScreenDrafts.Web/Dockerfile
+          - name: migrator
+            file: tools/ScreenDrafts.Tools.DbMigrator/Dockerfile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build ${{ matrix.name }} image (amd64, no push)
+        run: >
+          docker build
+          --build-arg DOTNET_VERSION=11.0
+          --build-arg APP_TFM=net11.0
+          --build-arg TARGETARCH=amd64
+          -f src/screendrafts.api/${{ matrix.file }}
+          src/screendrafts.api
