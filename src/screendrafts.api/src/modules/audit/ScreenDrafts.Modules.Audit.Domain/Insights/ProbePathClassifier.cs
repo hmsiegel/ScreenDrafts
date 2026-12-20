@@ -1,4 +1,4 @@
-namespace ScreenDrafts.Modules.Audit.Domain.Insights;
+﻿namespace ScreenDrafts.Modules.Audit.Domain.Insights;
 
 /// <summary>
 /// Spots requests for files a scanner hopes a careless site left behind: dotfiles, config and
@@ -6,7 +6,7 @@ namespace ScreenDrafts.Modules.Audit.Domain.Insights;
 /// </summary>
 public static class ProbePathClassifier
 {
-  private static readonly HashSet<string> Extensions = new(StringComparer.OrdinalIgnoreCase)
+  private static readonly HashSet<string> _extensions = new(StringComparer.OrdinalIgnoreCase)
   {
     "env",
     "bak",
@@ -41,7 +41,7 @@ public static class ProbePathClassifier
     "log",
   };
 
-  private static readonly HashSet<string> Words = new(StringComparer.OrdinalIgnoreCase)
+  private static readonly HashSet<string> _words = new(StringComparer.OrdinalIgnoreCase)
   {
     "aws",
     "gcp",
@@ -62,7 +62,7 @@ public static class ProbePathClassifier
     "htaccess",
   };
 
-  private static readonly char[] WordSeparators = ['-', '_', '.'];
+  private static readonly char[] _wordSeparators = ['-', '_', '.'];
 
   public static bool IsProbe(string? path)
   {
@@ -75,15 +75,14 @@ public static class ProbePathClassifier
 
     foreach (var segment in segments)
     {
-      if (
-        segment.StartsWith('.')
-        && !segment.Equals(".well-known", StringComparison.OrdinalIgnoreCase)
-      )
+      if (segment[0] == '.' && !segment.Equals(".well-known", StringComparison.OrdinalIgnoreCase))
       {
         return true;
       }
 
-      if (segment.Split(WordSeparators, StringSplitOptions.RemoveEmptyEntries).Any(Words.Contains))
+      if (
+        segment.Split(_wordSeparators, StringSplitOptions.RemoveEmptyEntries).Any(_words.Contains)
+      )
       {
         return true;
       }
@@ -95,8 +94,8 @@ public static class ProbePathClassifier
     }
 
     var last = segments[^1];
-    var dot = last.LastIndexOf('.');
+    var dot = last.AsSpan().LastIndexOf('.');
 
-    return dot > 0 && Extensions.Contains(last[(dot + 1)..]);
+    return dot > 0 && _extensions.Contains(last[(dot + 1)..]);
   }
 }

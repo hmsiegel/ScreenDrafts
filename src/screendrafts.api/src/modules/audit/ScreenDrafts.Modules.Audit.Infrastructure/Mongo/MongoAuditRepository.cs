@@ -1,7 +1,4 @@
-﻿using MongoDB.Bson.Serialization;
-using MongoDB.Bson.Serialization.Serializers;
-
-namespace ScreenDrafts.Modules.Audit.Infrastructure.Mongo;
+﻿namespace ScreenDrafts.Modules.Audit.Infrastructure.Mongo;
 
 internal sealed class MongoAuditRepository
 {
@@ -146,7 +143,7 @@ internal sealed class MongoAuditRepository
 
     var trimmed = json.TrimStart();
 
-    if (trimmed.StartsWith('['))
+    if (trimmed.Length > 0 && trimmed[0] == '[')
     {
       return new BsonDocument("value", BsonSerializer.Deserialize<BsonArray>(json));
     }
