@@ -1,4 +1,4 @@
-namespace ScreenDrafts.Modules.Audit.Features.Insights.GetActivityInsights;
+﻿namespace ScreenDrafts.Modules.Audit.Features.Insights.GetActivityInsights;
 
 internal sealed class GetActivityInsightsQueryHandler(
   IDbConnectionFactory connectionFactory,
@@ -125,7 +125,7 @@ internal sealed class GetActivityInsightsQueryHandler(
   // "ScreenDrafts.Modules.Drafts.IntegrationEvents.DraftCompletedIntegrationEvent" -> "DraftCompleted"
   internal static string ShortEventName(string fullName)
   {
-    var name = fullName[(fullName.LastIndexOf('.') + 1)..];
+    var name = fullName[(fullName.AsSpan().LastIndexOf('.') + 1)..];
 
     return
       name.EndsWith(IntegrationEventSuffix, StringComparison.Ordinal)

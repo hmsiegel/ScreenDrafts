@@ -123,4 +123,5 @@
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
   </ItemGroup>
+  <Import Project="Directory.Packages.net11.props" Condition="'$(AppTfm)' == 'net11.0'" />
 </Project>
