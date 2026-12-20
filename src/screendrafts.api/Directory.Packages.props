@@ -4,7 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- All -->
-    <PackageVersion Include="AWSSDK.S3" Version="4.1.100.1" />
+    <PackageVersion Include="AWSSDK.S3" Version="4.1.100.2" />
     <PackageVersion Include="dbup-postgresql" Version="7.0.1" />
     <PackageVersion Include="MailKit" Version="5.1.1" />
     <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.16" />
