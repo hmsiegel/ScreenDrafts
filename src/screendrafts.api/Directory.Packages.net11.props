@@ -1,0 +1,44 @@
+<Project>
+  <!--
+    Version overrides used only by the .NET 11 canary (-p:AppTfm=net11.0).
+    Imported at the end of Directory.Packages.props. "Update" changes the version
+    declared there, so the net10.0 build never sees this file's values.
+    Delete this file and the Import on upgrade day, after moving the base pins to 11.x.
+  -->
+  <PropertyGroup>
+    <!-- net11.0 prunes the Microsoft.Extensions.*.Abstractions packages. The explicit
+         references are redundant there. Remove them on upgrade day; tolerate them now. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1510</WarningsNotAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Update="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+    <PackageVersion Update="Microsoft.EntityFrameworkCore" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.EntityFrameworkCore.Design" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.EntityFrameworkCore.Relational" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Extensions.Caching.StackExchangeRedis" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Extensions.Configuration" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Extensions.Configuration.Abstractions" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Extensions.Configuration.Binder" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Extensions.Configuration.FileExtensions" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Extensions.Configuration.Json" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Extensions.Configuration.KeyPerFile" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
+    <PackageVersion Update="System.Security.Cryptography.Pkcs" Version="11.0.0" />
+    <!-- Microsoft.AspNetCore.OpenApi 11 requires Microsoft.OpenApi 3.x (held item on the dashboard) -->
+    <PackageVersion Update="Microsoft.OpenApi" Version="3.11.0" />
+    <!-- Provider and logging packages that publish an 11.x line -->
+    <PackageVersion Update="EFCore.NamingConventions" Version="11.0.0" />
+    <PackageVersion Update="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
+    <PackageVersion Update="Npgsql.OpenTelemetry" Version="11.0.0" />
+    <PackageVersion Update="Serilog.AspNetCore" Version="11.0.1" />
+    <PackageVersion Update="Serilog.Extensions.Hosting" Version="11.0.1" />
+    <PackageVersion Update="Serilog.Extensions.Logging" Version="11.0.1" />
+    <PackageVersion Update="Serilog.Settings.Configuration" Version="11.0.1" />
+  </ItemGroup>
+</Project>

@@ -153,7 +153,7 @@ static void DumpEntity(IEntityType entity, StringBuilder sb)
       ", ",
       idx.Properties.Select(p =>
       {
-        return p.GetColumnName(storeObject) ?? p.Name;
+        return p is IReadOnlyProperty rp ? rp.GetColumnName(storeObject) ?? p.Name : p.Name;
       })
     );
 
