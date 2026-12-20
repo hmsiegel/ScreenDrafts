@@ -86,6 +86,11 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Unpin SDK
+        run: |
+          jq 'del(.sdk)' src/screendrafts.api/global.json > global.json.tmp
+          mv global.json.tmp src/screendrafts.api/global.json
+
       - name: Build ${{ matrix.name }} image (amd64, no push)
         run: >
           docker build
