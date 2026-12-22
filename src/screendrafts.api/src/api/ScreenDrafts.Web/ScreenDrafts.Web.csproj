@@ -30,6 +30,7 @@
     <PackageReference Include="Serilog.Sinks.Seq" />
     <PackageReference Include="SharpCompress" />
     <PackageReference Include="VaultSharp.Extensions.Configuration" />
+    <PackageReference Include="YamlDotNet" />
   </ItemGroup>
 
   <ItemGroup>
