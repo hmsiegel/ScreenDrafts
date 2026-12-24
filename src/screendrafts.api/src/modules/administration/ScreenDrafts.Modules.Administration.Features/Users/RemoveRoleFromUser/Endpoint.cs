@@ -5,7 +5,7 @@ internal sealed class Endpoint() : ScreenDraftsEndpoint<RemoveRoleFromUserReques
   public override void Configure()
   {
     Delete(UserRoutes.UserRoles);
-    Policies(AdministrationAuth.Permissions.UserUpdate);
+    Policies(AdministrationAuth.Permissions.UsersManage);
     Description(x =>
     {
       x.WithTags(AdministrationOpenApi.Tags.Administration)

@@ -17,7 +17,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<ListUsersRequest, PagedRes
         .Produces(StatusCodes.Status401Unauthorized)
         .Produces(StatusCodes.Status403Forbidden);
     });
-    Policies(AdministrationAuth.Permissions.UserRead);
+    Policies(AdministrationAuth.Permissions.UsersManage);
   }
 
   public override async Task HandleAsync(ListUsersRequest req, CancellationToken ct)

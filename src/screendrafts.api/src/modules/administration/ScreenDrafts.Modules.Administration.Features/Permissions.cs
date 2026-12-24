@@ -7,6 +7,7 @@ internal static class AdministrationAuth
     // Users
     internal const string UserRead = "users:read";
     internal const string UserUpdate = "users:update";
+    internal const string UsersManage = "users:manage";
 
     // Roles
     internal const string RoleRead = "roles:read";
