@@ -14,7 +14,7 @@ internal sealed class Endpoint() : ScreenDraftsEndpoint<AddRoleToUserRequest>
         .Produces(StatusCodes.Status401Unauthorized)
         .Produces(StatusCodes.Status403Forbidden);
     });
-    Policies(AdministrationAuth.Permissions.UserUpdate);
+    Policies(AdministrationAuth.Permissions.UsersManage);
   }
 
   public override async Task HandleAsync(AddRoleToUserRequest req, CancellationToken ct)

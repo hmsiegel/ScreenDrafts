@@ -15,7 +15,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<SendPasswordResetRequest>
         .Produces(StatusCodes.Status403Forbidden)
         .Produces(StatusCodes.Status404NotFound);
     });
-    Policies(AdministrationAuth.Permissions.UserUpdate);
+    Policies(AdministrationAuth.Permissions.UsersManage);
   }
 
   public override async Task HandleAsync(SendPasswordResetRequest req, CancellationToken ct)
