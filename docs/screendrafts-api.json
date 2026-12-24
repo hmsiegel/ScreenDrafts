@@ -2913,21 +2913,6 @@
         ],
         "description": "Removes a campaign from a draft.",
         "operationId": "Drafts.RemoveCampaign",
-        "requestBody": {
-          "content": {
-            "*/*": {
-              "schema": {
-                "$ref": "#/components/schemas/ClearCampaignDraftRequest"
-              }
-            },
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClearCampaignDraftRequest"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "204": {
             "description": "No Content"
@@ -9679,6 +9664,51 @@
         ]
       }
     },
+    "/users/register/drafter": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "operationId": "Users.RegisterDrafter",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDrafterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterDrafterResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        },
+        "security": [
+          { }
+        ]
+      }
+    },
     "/users/email-change/bootstrap/validate": {
       "get": {
         "tags": [
@@ -11623,17 +11653,6 @@
           }
         }
       },
-      "ClearCampaignDraftRequest": {
-        "required": [
-          "draftId"
-        ],
-        "type": "object",
-        "properties": {
-          "draftId": {
-            "type": "string"
-          }
-        }
-      },
       "ClearDraftPositionAssignmentRequest": {
         "type": "object",
         "properties": {
@@ -12956,6 +12975,41 @@
           },
           "canJoin": {
             "type": "boolean"
+          }
+        }
+      },
+      "EdgeProbing": {
+        "type": "object",
+        "properties": {
+          "requests": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "share": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "distinctPaths": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "topPaths": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EdgeTrafficPath"
+            }
           }
         }
       },
@@ -15899,6 +15953,9 @@
             "items": {
               "$ref": "#/components/schemas/EdgeTrafficAgent"
             }
+          },
+          "probing": {
+            "$ref": "#/components/schemas/EdgeProbing"
           },
           "totalRequests": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -22419,6 +22476,38 @@
             "items": {
               "$ref": "#/components/schemas/RecordHolder"
             }
+          }
+        }
+      },
+      "RegisterDrafterRequest": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "middleName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RegisterDrafterResponse": {
+        "required": [
+          "userPublicId",
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "userPublicId": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
           }
         }
       },
