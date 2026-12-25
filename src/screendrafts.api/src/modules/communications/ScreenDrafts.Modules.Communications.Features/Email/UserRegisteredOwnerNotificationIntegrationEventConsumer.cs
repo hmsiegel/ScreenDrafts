@@ -30,7 +30,10 @@ internal sealed partial class UserRegisteredOwnerNotificationIntegrationEventCon
 
     var ownerAddress = _options.Address;
 
-    if (string.IsNullOrWhiteSpace(ownerAddress))
+    if (
+      string.IsNullOrWhiteSpace(ownerAddress)
+      || PlaceholderEmail.IsPlaceholder(integrationEvent.Email)
+    )
     {
       return;
     }

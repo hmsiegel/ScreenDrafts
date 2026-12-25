@@ -8,6 +8,7 @@ import AdminTabs from "./admin-tabs";
 import { Metadata } from "next";
 import { env } from "@/lib/env";
 import EmailBootstrapPanel from "./email-bootstrap-panel";
+import RegisterDrafterCard from "./register-drafter-card";
 
 export const metadata: Metadata = { title: "Administration" };
 export const dynamic = "force-dynamic";
@@ -39,7 +40,7 @@ export default async function AdminPage() {
 
   return (
     <div className="min-h-screen bg-light-blue">
-      <div className="page-x py-8 lg:py-10 max-w-[1200px] mx-auto">
+      <div className="page-x py-8 lg:py-10 max-w-300 mx-auto">
         <p className="font-mono text-[11px] tracking-widest text-sd-ink/50 mb-6">/ ADMIN</p>
         <h1 className="font-oswald font-bold text-[36px] sm:text-[48px] lg:text-[56px] leading-none text-sd-ink mb-6 sm:mb-10">
           ADMINISTRATION
@@ -54,6 +55,11 @@ export default async function AdminPage() {
                 accessToken={session?.accessToken}
                 apiBase={apiBase}
               />
+            </AdminCard>
+          }
+          drafterPanel={
+            <AdminCard title="Add Drafter">
+              <RegisterDrafterCard accessToken={session?.accessToken} apiBase={apiBase} />
             </AdminCard>
           }
           passwordPanel={

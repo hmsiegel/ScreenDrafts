@@ -23,13 +23,14 @@ internal sealed class UserRegisteredDomainEventHandler(ISender sender, IEventBus
 
     await _eventBus.PublishAsync(
       new UserRegisteredIntegrationEvent(
-        domainEvent.Id,
-        domainEvent.OccurredOnUtc,
-        result.Value.UserId,
-        result.Value.Email,
-        result.Value.FirstName,
-        result.Value.LastName,
-        result.Value.MiddleName
+        id: domainEvent.Id,
+        occurredOnUtc: domainEvent.OccurredOnUtc,
+        userId: result.Value.UserId,
+        email: result.Value.Email,
+        firstName: result.Value.FirstName,
+        lastName: result.Value.LastName,
+        middleName: result.Value.MiddleName,
+        isDrafter: domainEvent.IsDrafter
       ),
       cancellationToken: cancellationToken
     );
