@@ -9,7 +9,8 @@ public sealed class UserRegisteredIntegrationEvent(
   string email,
   string firstName,
   string lastName,
-  string? middleName
+  string? middleName,
+  bool isDrafter = false
 ) : IntegrationEvent(id, occurredOnUtc)
 {
   public Guid UserId { get; init; } = userId;
@@ -21,4 +22,5 @@ public sealed class UserRegisteredIntegrationEvent(
   public string LastName { get; init; } = lastName;
 
   public string? MiddleName { get; init; } = middleName;
+  public bool IsDrafter { get; init; } = isDrafter;
 }

@@ -299,7 +299,7 @@ export interface IClient {
     /**
      * @return No Content
      */
-    drafts_RemoveCampaign(body: ClearCampaignDraftRequest, signal?: AbortSignal): Promise<void>;
+    drafts_RemoveCampaign(signal?: AbortSignal): Promise<void>;
 
     /**
      * @return OK
@@ -1166,6 +1166,11 @@ export interface IClient {
      * @return Created
      */
     users_RegisterSocialUser(body: RegisterSocialUserRequest, signal?: AbortSignal): Promise<string>;
+
+    /**
+     * @return OK
+     */
+    users_RegisterDrafter(body: RegisterDrafterRequest, signal?: AbortSignal): Promise<RegisterDrafterResponse>;
 
     /**
      * @return OK
@@ -4178,18 +4183,14 @@ export class Client implements IClient {
     /**
      * @return No Content
      */
-    drafts_RemoveCampaign(body: ClearCampaignDraftRequest, signal?: AbortSignal): Promise<void> {
+    drafts_RemoveCampaign(signal?: AbortSignal): Promise<void> {
         let url_ = this.baseUrl + "/drafts/{publicId}/campaign";
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = JSON.stringify(body);
-
         let options_: RequestInit = {
-            body: content_,
             method: "DELETE",
             signal,
             headers: {
-                "Content-Type": "*/*",
             }
         };
 
@@ -13142,6 +13143,63 @@ export class Client implements IClient {
     /**
      * @return OK
      */
+    users_RegisterDrafter(body: RegisterDrafterRequest, signal?: AbortSignal): Promise<RegisterDrafterResponse> {
+        let url_ = this.baseUrl + "/users/register/drafter";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            signal,
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processUsers_RegisterDrafter(_response);
+        });
+    }
+
+    protected processUsers_RegisterDrafter(response: Response): Promise<RegisterDrafterResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as RegisterDrafterResponse;
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("Bad Request", status, _responseText, _headers);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 409) {
+            return response.text().then((_responseText) => {
+            return throwException("Conflict", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<RegisterDrafterResponse>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
     users_ValidateEmailBootstrapToken(body: ValidateEmailBootstrapTokenRequest, signal?: AbortSignal): Promise<EmailBootstrapTokenValidationResponse> {
         let url_ = this.baseUrl + "/users/email-change/bootstrap/validate";
         url_ = url_.replace(/[?&]$/, "");
@@ -15016,12 +15074,6 @@ export interface ClaimEmailBootstrapRequest {
     [key: string]: any;
 }
 
-export interface ClearCampaignDraftRequest {
-    draftId: string;
-
-    [key: string]: any;
-}
-
 export interface ClearDraftPositionAssignmentRequest {
     draftPartId?: string;
     positionId?: string;
@@ -15443,6 +15495,15 @@ export interface DraftUserCapabilities {
     canStart: boolean;
     canUpdateBoard: boolean;
     canJoin: boolean;
+
+    [key: string]: any;
+}
+
+export interface EdgeProbing {
+    requests?: number;
+    share?: number;
+    distinctPaths?: number;
+    topPaths?: EdgeTrafficPath[];
 
     [key: string]: any;
 }
@@ -16290,6 +16351,7 @@ export interface GetEdgeTrafficInsightsResponse {
     statusMix?: EdgeStatusMix;
     topPaths?: EdgeTrafficPath[];
     topHumanAgents?: EdgeTrafficAgent[];
+    probing?: EdgeProbing;
     totalRequests?: number;
     botRequests?: number;
 
@@ -18159,6 +18221,21 @@ export interface RecordItem {
     value: number;
     qualifier?: string | undefined;
     holders?: RecordHolder[];
+
+    [key: string]: any;
+}
+
+export interface RegisterDrafterRequest {
+    firstName?: string;
+    lastName?: string;
+    middleName?: string | undefined;
+
+    [key: string]: any;
+}
+
+export interface RegisterDrafterResponse {
+    userPublicId: string;
+    email: string;
 
     [key: string]: any;
 }

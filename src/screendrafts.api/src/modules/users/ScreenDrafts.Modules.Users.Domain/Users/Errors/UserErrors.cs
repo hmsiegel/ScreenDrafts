@@ -64,4 +64,7 @@ public static class UserErrors
       "UserErrors.PermissionNotFound",
       $"The permission with code {code} was not found."
     );
+
+  public static SDError DrafterAlreadyRegistered(string name) =>
+    SDError.Conflict("Users.DrafterAlreadyRegistered", $"{name} is already registered.");
 }

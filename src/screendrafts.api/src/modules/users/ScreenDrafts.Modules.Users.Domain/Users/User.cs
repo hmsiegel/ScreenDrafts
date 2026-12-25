@@ -57,7 +57,8 @@ public sealed class User : AggregateRoot<UserId, Guid>
     UserId? id = null,
     Guid? personId = null,
     string? personPublicId = null,
-    bool isSocialLogin = false
+    bool isSocialLogin = false,
+    bool isDrafter = false
   )
   {
     var user = new User(
@@ -73,7 +74,7 @@ public sealed class User : AggregateRoot<UserId, Guid>
       isSocialLogin: isSocialLogin
     );
 
-    user.Raise(new UserRegisteredDomainEvent(user.Id.Value));
+    user.Raise(new UserRegisteredDomainEvent(user.Id.Value, isDrafter));
 
     return user;
   }
