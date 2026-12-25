@@ -1,5 +1,5 @@
 const axios = require('axios');
-const cheerio = require('cheerio');
+const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const createCsvWriter = require('csv-writer').createObjectCsvWriter;
 
@@ -9,6 +9,8 @@ const START_URL = `${BASE_URL}/wiki/Category:Episodes`;
 const CSV_PATH = 'episodes.csv';
 const LOG_PATH = 'scrape_log.txt';
 const MAX_RETRIES = 3;
+const ELEMENT_NODE = 1;
+const TEXT_NODE = 3;
 
 const csvWriter = createCsvWriter({
    path: CSV_PATH,
@@ -51,10 +53,10 @@ async function getAllEpisodeUrls() {
       logMessage(`Fetching: ${nextUrl}`);
       try {
          const response = await axios.get(nextUrl);
-         const $ = cheerio.load(response.data);
+         const { document } = new JSDOM(response.data).window;
 
-         $('a.category-page__member-link').each((_, element) => {
-            const href = $(element).attr('href');
+         document.querySelectorAll('a.category-page__member-link').forEach((element) => {
+            const href = element.getAttribute('href');
             if (href && href.startsWith('/wiki/')) {
                const fullUrl = `${BASE_URL}${href}`;
                if (!previouslyScrapedUrls.has(fullUrl)) {
@@ -63,8 +65,8 @@ async function getAllEpisodeUrls() {
             }
          });
 
-         const nextLink = $('.category-page__pagination-next').attr('href');
-         nextUrl = nextLink.length ? new URL(nextLink, BASE_URL).href : null;
+         const nextLink = document.querySelector('.category-page__pagination-next')?.getAttribute('href');
+         nextUrl = nextLink ? new URL(nextLink, BASE_URL).href : null;
 
       } catch (error) {
          logMessage(`Error fetching ${nextUrl}: ${error.message}`);
@@ -81,22 +83,22 @@ async function scrapeEpisodeProfile(url, retries = 0) {
    try {
       logMessage(`Scraping profile: ${url}`);
       const { data: html } = await axios.get(url);
-      const $ = cheerio.load(html);
+      const { document } = new JSDOM(html).window;
 
-      const title = $('h1.page-header__title').text().trim();
-      const container = $('.mw-parser-output');
+      const title = document.querySelector('h1.page-header__title')?.textContent.trim() ?? '';
+      const container = document.querySelector('.mw-parser-output');
 
       let description = [];
       let currentParagraph = [];
       let seenAside = false;
       let stopText = "The following films were drafted";
 
-      for (let i = 0; i < container[0].children.length; i++) {
-         const node = container[0].children[i];
+      for (let i = 0; i < container.childNodes.length; i++) {
+         const node = container.childNodes[i];
 
          // Skip until we see the <aside>
          if (!seenAside) {
-            if (node.tagName === "aside") {
+            if (node.localName === "aside") {
                seenAside = true;
             }
             continue;
@@ -104,16 +106,15 @@ async function scrapeEpisodeProfile(url, retries = 0) {
 
          // Stop if this is a <p> with the "stop text"
          if (
-            node.type === "tag" &&
-            node.tagName === "p" &&
-            $(node).text().trim().startsWith(stopText)
+            node.localName === "p" &&
+            node.textContent.trim().startsWith(stopText)
          ) {
             break;
          }
 
          // Paragraphs after the aside and before stop marker
-         if (node.type === "tag" && node.tagName === "p") {
-            const text = $(node).text().trim();
+         if (node.localName === "p") {
+            const text = node.textContent.trim();
             if (text) {
                description.push(text);
             }
@@ -121,16 +122,12 @@ async function scrapeEpisodeProfile(url, retries = 0) {
          }
 
          // Inline nodes after <aside> and before first <p>
-         if (["text", "tag"].includes(node.type)) {
-            if (node.type === "text") {
-               currentParagraph.push(node.data?.trim() ?? "");
-            } else if (node.tagName === "b" || node.tagName === "strong") {
-               currentParagraph.push(`**${$(node).text().trim()}**`);
-            } else if (node.tagName === "a") {
-               currentParagraph.push($(node).text().trim());
-            } else {
-               currentParagraph.push($(node).text().trim());
-            }
+         if (node.nodeType === TEXT_NODE) {
+            currentParagraph.push(node.data.trim());
+         } else if (node.nodeType === ELEMENT_NODE && !["script", "style"].includes(node.localName)) {
+            const text = node.textContent.trim();
+            const isBold = node.localName === "b" || node.localName === "strong";
+            currentParagraph.push(isBold ? `**${text}**` : text);
          }
       }
 

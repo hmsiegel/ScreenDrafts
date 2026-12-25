@@ -1,5 +1,5 @@
 const axios = require('axios');
-const cheerio = require('cheerio');
+const { JSDOM } = require('jsdom');
 const { log } = require('console');
 const fs = require('fs');
 const { url } = require('inspector');
@@ -71,15 +71,15 @@ async function getAllDrafterUrls() {
    while (nextUrl) {
       logMessage(`Fetching page: ${nextUrl}`);
       const { data: html } = await axios.get(nextUrl);
-      const $ = cheerio.load(html);
-      $('.category-page__member-link').each((_, element) => {
-         const href = $(element).attr('href');
+      const { document } = new JSDOM(html).window;
+      document.querySelectorAll('.category-page__member-link').forEach((element) => {
+         const href = element.getAttribute('href');
          if (href && href.startsWith('/wiki/')) {
             profileUrls.add(new URL(href, BASE_URL).href);
          }
       });
 
-      const nextLink = $('.category-page__pagination-next').attr('href');
+      const nextLink = document.querySelector('.category-page__pagination-next')?.getAttribute('href');
       nextUrl = nextLink ? new URL(nextLink, BASE_URL).href : null;
       await delay(1000); // Delay to avoid rate limiting
    }
@@ -90,10 +90,10 @@ async function scrapeDrafterProfile(url, retries = 0) {
    try {
       logMessage(`Scraping profile: ${url}`);
       const { data: html } = await axios.get(url);
-      const $ = cheerio.load(html);
+      const { document } = new JSDOM(html).window;
 
-      const name = $('h1.page-header__title').text().trim();
-      const links = $(`.mw-parser-output a[href]`);
+      const name = document.querySelector('h1.page-header__title')?.textContent.trim() ?? '';
+      const links = document.querySelectorAll('.mw-parser-output a[href]');
 
       const socialHandles = {
          twitter: null,
@@ -102,8 +102,8 @@ async function scrapeDrafterProfile(url, retries = 0) {
          blueSky: null
       }
 
-      links.each((_, link) => {
-         const href = $(link).attr('href');
+      links.forEach((link) => {
+         const href = link.getAttribute('href');
          if (!href) return;
 
          if (hrefHostMatches(href, 'twitter.com') || hrefHostMatches(href, 'x.com')) {
