@@ -149,8 +149,6 @@ screendrafts
 │   └───screendrafts.ui                                               # Next.js Front-end (TypeScript + Tailwind)
 ├───test
 └───tools
-    ├───draft-scraper
-    ├───drafter-scraper
     └───rename-drafters
 ```
 
