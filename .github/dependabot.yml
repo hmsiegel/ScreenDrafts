@@ -6,8 +6,7 @@ updates:
     directories:
       - /src/screendrafts.ui
       - /src/screendrafts-keycloak-theme
-      - /tools/draft-scraper
-      - /tools/drafter-scraper
+
     schedule:
       interval: weekly
       day: monday
