@@ -49,7 +49,17 @@ public static class SubDraftErrors
 
   public static readonly SDError SpeedDraftRequiresExactlyTwoParticipants = SDError.Conflict(
     code: "SubDraft.SpeedDraftRequiresExactlyTwoParticipants",
-    description: "Speed draft requires exactly two participants."
+    description: "A sub-draft takes exactly two drafters. Choose a pair when when the draft part has more."
+  );
+
+  public static readonly SDError InvalidDrafterPair = SDError.Conflict(
+    code: "SubDraft.InvalidDrafterPair",
+    description: "A sub-draft takes two different drafters, both in this draft part."
+  );
+
+  public static readonly SDError ParticipantNotInSubDraft = SDError.Conflict(
+    code: "SubDraft.ParticipantNotInSubDraft",
+    description: "This participant is not drafting in this sub-draft."
   );
 
   public static readonly SDError PositionsAlreadySet = SDError.Conflict(

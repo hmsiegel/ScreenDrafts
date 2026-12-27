@@ -22,6 +22,23 @@ public sealed class SubDraft : Entity<SubDraftId>
   public string? SubjectImdbId { get; private set; } = default!;
   public GameBoard? GameBoard => _gameBoard;
 
+  // Both null: every participant in the draft part drafts in this sub-draft.
+  public Guid? DrafterOneId { get; private set; }
+  public Guid? DrafterTwoId { get; private set; }
+
+  public bool Includes(Participant participant) =>
+    DrafterOneId is null
+    || (
+      participant.Kind == ParticipantKind.Drafter
+      && (participant.Value == DrafterOneId || participant.Value == DrafterTwoId)
+    );
+
+  internal void AssignDrafters(Participant drafterOne, Participant drafterTwo)
+  {
+    DrafterOneId = drafterOne.Value;
+    DrafterTwoId = drafterTwo.Value;
+  }
+
   public static Result<SubDraft> Create(
     int index,
     DraftPartId draftPartId,

@@ -174,16 +174,28 @@ public sealed partial class DraftPart
     return Result.Success();
   }
 
-  public Result AddSubDraft(int index, string publicId)
+  public Result AddSubDraft(
+    int index,
+    string publicId,
+    IReadOnlyList<Participant>? drafters = null
+  )
   {
     if (DraftType != DraftType.SpeedDraft)
     {
       return Result.Failure(SubDraftErrors.SubDraftsOnlyAllowedForSpeedDrafts);
     }
 
-    if (_draftPartParticipants.Count != 2)
+    var pair = drafters ?? [];
+    var hasPair = pair.Count > 0;
+
+    if (!hasPair && _draftPartParticipants.Count != 2)
     {
       return Result.Failure(SubDraftErrors.SpeedDraftRequiresExactlyTwoParticipants);
+    }
+
+    if (hasPair && !IsValidDrafterPair(pair))
+    {
+      return Result.Failure(SubDraftErrors.InvalidDrafterPair);
     }
 
     if (_subDrafts.Any(s => s.Index == index))
@@ -196,6 +208,11 @@ public sealed partial class DraftPart
     if (result.IsFailure)
     {
       return Result.Failure(result.Errors[0]);
+    }
+
+    if (hasPair)
+    {
+      result.Value.AssignDrafters(pair[0], pair[1]);
     }
 
     _subDrafts.Add(result.Value);
@@ -294,7 +311,9 @@ public sealed partial class DraftPart
       return Result.Failure(SubDraftErrors.MustBeActive);
     }
 
-    if (_draftPartParticipants.Count != 2)
+    var players = ParticipantsIn(subDraft);
+
+    if (players.Count != 2)
     {
       return Result.Failure(SubDraftErrors.SpeedDraftRequiresExactlyTwoParticipants);
     }
@@ -302,6 +321,11 @@ public sealed partial class DraftPart
     if (!HasParticipant(winner))
     {
       return Result.Failure(DraftPartErrors.ParticipantDoesNotBelongToThisDraftPart(winner));
+    }
+
+    if (!subDraft.Includes(winner))
+    {
+      return Result.Failure(SubDraftErrors.ParticipantNotInSubDraft);
     }
 
     if (winnerChoice != "A" && winnerChoice != "B")
@@ -317,7 +341,7 @@ public sealed partial class DraftPart
     }
 
     var loserChoice = winnerChoice == "A" ? "B" : "A";
-    var loser = _draftPartParticipants.Select(dp => dp.ParticipantId).First(p => p != winner);
+    var loser = players.First(p => p != winner);
 
     var winnerPosition = board.DraftPositions.FirstOrDefault(p => p.Name == winnerChoice);
     var loserPosition = board.DraftPositions.FirstOrDefault(p => p.Name == loserChoice);
@@ -378,9 +402,12 @@ public sealed partial class DraftPart
 
     var carry = 0;
 
-    foreach (
-      var subDraft in _subDrafts.OrderBy(s => s.Index).TakeWhile(s => s.Index < subDraftIndex)
-    )
+    // A veto rolls over between the sub-drafts this participant plays; sitting one out adds nothing.
+    var earlier = _subDrafts
+      .Where(s => s.Index < subDraftIndex && s.Includes(participant))
+      .OrderBy(s => s.Index);
+
+    foreach (var subDraft in earlier)
     {
       carry = subDraft.ComputeVetoRemainder(participant, 1 + carry, vetoes);
     }
@@ -452,7 +479,7 @@ public sealed partial class DraftPart
 
     var remainders = new Dictionary<Participant, int>();
 
-    foreach (var participant in _draftPartParticipants.Select(dp => dp.ParticipantId))
+    foreach (var participant in ParticipantsIn(next))
     {
       var startingVetoesForNext = StartingVetoesForSubDraft(participant, next.Index, vetoes);
       remainders[participant] = startingVetoesForNext - 1;
@@ -461,4 +488,17 @@ public sealed partial class DraftPart
     UpdatedAtUtc = DateTime.UtcNow;
     return Result.Success<IReadOnlyDictionary<Participant, int>>(remainders);
   }
+
+  private List<Participant> ParticipantsIn(SubDraft subDraft) =>
+    [.. _draftPartParticipants.Select(dp => dp.ParticipantId).Where(subDraft.Includes)];
+
+  private bool IsInSubDraft(Participant participant, SubDraftId? subDraftId) =>
+    _subDrafts.FirstOrDefault(s => s.Id == subDraftId)?.Includes(participant) != false;
+
+  private bool IsValidDrafterPair(IReadOnlyList<Participant> drafters) =>
+    drafters.Count == 2
+    && drafters[0] != drafters[1]
+    && drafters.All(d =>
+      d.Kind == ParticipantKind.Drafter && FindParticipant(d) is { IsPhantom: false }
+    );
 }

@@ -24,6 +24,7 @@ internal sealed class Endpoint : ScreenDraftsEndpoint<AddSubDraftRequest, Create
     {
       DraftPartPublicId = req.DraftPartPublicId,
       Index = req.Index,
+      DrafterPublicIds = req.DrafterPublicIds,
     };
 
     var result = await Sender.Send(command, ct);

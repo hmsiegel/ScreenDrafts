@@ -103,6 +103,11 @@ public sealed partial class DraftPart
       return Result.Failure<PickId>(DraftPartErrors.PhantomCannotPlayPicks);
     }
 
+    if (!IsInSubDraft(participantId, subDraftId))
+    {
+      return Result.Failure<PickId>(SubDraftErrors.ParticipantNotInSubDraft);
+    }
+
     var pickResult = Pick.Create(
       position: draftPosition,
       movie: movie,
@@ -121,7 +126,7 @@ public sealed partial class DraftPart
 
     var pick = pickResult.Value;
 
-    var addResult = AddPickInternal(pick);
+    var addResult = AddPickInternal(pick, subDraftId);
 
     if (addResult.IsFailure)
     {
@@ -319,6 +324,11 @@ public sealed partial class DraftPart
     if (Status != DraftPartStatus.InProgress)
     {
       return Result.Failure(DraftPartErrors.DraftNotStarted);
+    }
+
+    if (!IsInSubDraft(issuerId, pick.SubDraftId))
+    {
+      return Result.Failure(SubDraftErrors.ParticipantNotInSubDraft);
     }
 
     var participant = GetParticipantRequired(issuerId);

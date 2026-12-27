@@ -10725,6 +10725,15 @@
               "string"
             ],
             "format": "int32"
+          },
+          "drafterPublicIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -14138,6 +14147,13 @@
               "null",
               "string"
             ]
+          },
+          "drafterIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },
@@ -15830,6 +15846,13 @@
           },
           "subjectName": {
             "type": "string"
+          },
+          "drafterIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },

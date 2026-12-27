@@ -381,9 +381,23 @@ public sealed partial class DraftPart : AggregateRoot<DraftPartId, Guid>
       return Result.Failure(DraftPartErrors.InvalidStatusForTriviaAssignment);
     }
 
+    var subDraft = _subDrafts.FirstOrDefault(sd => sd.Id == subDraftId);
+
+    if (subDraft == null)
+    {
+      return Result.Failure(SubDraftErrors.NotFound(subDraftId.Value));
+    }
+
+    var entries = results.ToList();
+
+    if (entries.Any(e => !subDraft.Includes(e.participant)))
+    {
+      return Result.Failure(SubDraftErrors.ParticipantNotInSubDraft);
+    }
+
     _triviaResults.RemoveAll(t => t.SubDraftId == subDraftId);
 
-    foreach (var (participant, position, questionsWon) in results)
+    foreach (var (participant, position, questionsWon) in entries)
     {
       if (_triviaResults.Any(t => t.SubDraftId == subDraftId && t.ParticipantId == participant))
       {
@@ -404,13 +418,6 @@ public sealed partial class DraftPart : AggregateRoot<DraftPartId, Guid>
       }
 
       _triviaResults.Add(result.Value);
-    }
-
-    var subDraft = _subDrafts.FirstOrDefault(sd => sd.Id == subDraftId);
-
-    if (subDraft == null)
-    {
-      return Result.Failure(SubDraftErrors.NotFound(subDraftId.Value));
     }
 
     var activateResult = subDraft.Activate();
