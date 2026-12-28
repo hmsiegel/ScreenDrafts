@@ -110,18 +110,22 @@ function PersonSubjectPicker({
     if (debounceRef.current) clearTimeout(debounceRef.current);
     if (query.trim().length < 2) {
       setResults([]);
+      setLoading(false);
       return;
     }
+    // A slow search can answer after a newer one; ignore it.
+    let stale = false;
     debounceRef.current = setTimeout(async () => {
       setLoading(true);
       try {
         const found = await searchImdbPeople(accessToken, query.trim());
-        setResults(found);
+        if (!stale) setResults(found);
       } finally {
-        setLoading(false);
+        if (!stale) setLoading(false);
       }
     }, 350);
     return () => {
+      stale = true;
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
   }, [query, accessToken]);
@@ -613,7 +617,7 @@ export default function CreateDraftForm({
           // failing on a 0-vs-N mismatch. canSubmit blocks every other
           // mismatch, so any non-zero selection here is already a match.
           positions:
-          // More than 2 speed drafters can't share one A/B board; each sub-draft has its own.
+            // More than 2 speed drafters can't share one A/B board; each sub-draft has its own.
             (totalParticipants === 0 && !isSpeedDraft) || needsPairs
               ? []
               : part.positions.map((p) => ({
@@ -1353,7 +1357,7 @@ export default function CreateDraftForm({
                     />
                   )}
                 </div>
-                                {needsPairs && (
+                {needsPairs && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:col-start-2 sm:col-span-2">
                     {([0, 1] as const).map((slot) => {
                       const selected = subject.drafterPublicIds[slot];

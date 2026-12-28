@@ -127,6 +127,15 @@ public interface ITmdbService
   /// <returns></returns>
   Task<string?> GetTvShowImdbIdAsync(int tmdbId, CancellationToken cancellationToken = default);
 
+  /// <summary>
+  /// Search people by name — GET /search/person. Returns only people TMDb can link to an
+  /// IMDb ID, since that ID is how the rest of the app identifies a person.
+  /// </summary>
+  Task<IReadOnlyList<TmdbPersonSearchResult>> SearchPeopleAsync(
+    string query,
+    CancellationToken cancellationToken = default
+  );
+
   Task<string?> GetPersonImdbIdAsync(
     int tmdbPersonId,
     CancellationToken cancellationToken = default

@@ -73,6 +73,11 @@ public sealed class FakeTmdbService : ITmdbService
     CancellationToken cancellationToken = default
   ) => Task.FromResult<string?>(null);
 
+  public Task<IReadOnlyList<TmdbPersonSearchResult>> SearchPeopleAsync(
+    string query,
+    CancellationToken cancellationToken = default
+  ) => Task.FromResult<IReadOnlyList<TmdbPersonSearchResult>>([]);
+
   public Task<string?> GetPersonImdbIdAsync(
     int tmdbPersonId,
     CancellationToken cancellationToken = default

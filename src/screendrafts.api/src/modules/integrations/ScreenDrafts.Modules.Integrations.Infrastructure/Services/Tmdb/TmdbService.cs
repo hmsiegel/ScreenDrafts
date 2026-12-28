@@ -304,6 +304,33 @@ internal sealed class TmdbService(HttpClient httpClient, IOptions<TmdbSettings> 
   }
 
   //  People
+  public async Task<IReadOnlyList<TmdbPersonSearchResult>> SearchPeopleAsync(
+    string query,
+    CancellationToken cancellationToken = default
+  )
+  {
+    var response = await _httpClient.GetFromJsonAsync<TmdbPersonSearchResponse>(
+      $"search/person?query={Uri.EscapeDataString(query)}&include_adult=false",
+      cancellationToken
+    );
+
+    // Each IMDb ID costs one more request, so only resolve the top matches.
+    var people = (response?.Results ?? []).Take(10).ToList();
+    var imdbIds = await FetchPersonImdbIdsAsync([.. people.Select(p => p.Id)], cancellationToken);
+
+    return people
+      .Where(p => !string.IsNullOrEmpty(imdbIds.GetValueOrDefault(p.Id)))
+      .Select(p => new TmdbPersonSearchResult
+      {
+        ImdbId = imdbIds[p.Id],
+        Name = p.Name,
+        Department = p.KnownForDepartment,
+        PhotoUrl = BuildPosterUrl(p.ProfilePath, "w185")?.ToString(),
+      })
+      .ToList()
+      .AsReadOnly();
+  }
+
   public async Task<string?> GetPersonImdbIdAsync(
     int tmdbPersonId,
     CancellationToken cancellationToken = default
@@ -837,6 +864,17 @@ internal sealed class TmdbService(HttpClient httpClient, IOptions<TmdbSettings> 
   private sealed record TmdbProductionCompanyApiResponse(
     [property: JsonPropertyName("id")] int Id,
     [property: JsonPropertyName("name")] string Name
+  );
+
+  private sealed record TmdbPersonSearchResponse(
+    [property: JsonPropertyName("results")] IReadOnlyList<TmdbPersonSearchItem> Results
+  );
+
+  private sealed record TmdbPersonSearchItem(
+    [property: JsonPropertyName("id")] int Id,
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("known_for_department")] string? KnownForDepartment,
+    [property: JsonPropertyName("profile_path")] string? ProfilePath
   );
 
   private sealed record TmdbFindPersonApiResponse(
