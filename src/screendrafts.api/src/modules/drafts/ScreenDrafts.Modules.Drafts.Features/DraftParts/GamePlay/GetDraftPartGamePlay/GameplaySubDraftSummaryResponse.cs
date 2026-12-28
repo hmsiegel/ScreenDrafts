@@ -8,4 +8,5 @@ internal sealed record GameplaySubDraftSummaryResponse
   public int? SubjectKind { get; init; }
   public string? SubjectName { get; init; }
   public string? SubjectImdbId { get; init; }
+  public IReadOnlyList<Guid> DrafterIds { get; init; } = [];
 }

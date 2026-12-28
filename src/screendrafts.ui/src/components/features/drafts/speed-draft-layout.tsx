@@ -106,9 +106,8 @@ function NavBlock({ entries }: { entries: NavEntry[] }) {
         <Link
           key={publicId}
           href={`/drafts/${publicId}`}
-          className={`flex-1 border border-sd-ink text-sd-ink font-oswald text-[12px] tracking-wide px-3 py-2 hover:bg-sd-ink hover:text-white transition-colors truncate ${
-            direction === "next" ? "text-right" : "text-left"
-          }`}
+          className={`flex-1 border border-sd-ink text-sd-ink font-oswald text-[12px] tracking-wide px-3 py-2 hover:bg-sd-ink hover:text-white transition-colors truncate ${direction === "next" ? "text-right" : "text-left"
+            }`}
           title={title ?? (direction === "prev" ? "Previous" : "Next")}
         >
           {direction === "prev" ? `‹ ${title ?? "Previous"}` : `${title ?? "Next"} ›`}
@@ -150,14 +149,14 @@ export function SpeedDraftLayout({
   const tabs: SubDraftTab[] =
     (part.subDrafts ?? []).length > 0
       ? [...(part.subDrafts ?? [])]
-          .sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
-          .map((sd) => ({
-            index: sd.index ?? 1,
-            label: subjectLabel(sd.subjectKind, sd.subjectName),
-          }))
+        .sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
+        .map((sd) => ({
+          index: sd.index ?? 1,
+          label: subjectLabel(sd.subjectKind, sd.subjectName),
+        }))
       : [...new Set((part.picks ?? []).map((p) => p.subDraftIndex ?? 1))]
-          .sort((a, b) => a - b)
-          .map((idx) => ({ index: idx, label: `Sub-Draft ${idx}` }));
+        .sort((a, b) => a - b)
+        .map((idx) => ({ index: idx, label: `Sub-Draft ${idx}` }));
 
   const [activeIndex, setActiveIndex] = useState<number>(tabs[0]?.index ?? 1);
 
@@ -211,6 +210,13 @@ export function SpeedDraftLayout({
       });
     }
   }
+
+  // A sub-draft with its own pair lists only those two; avatar colors stay as assigned above.
+  const activeDrafterIds: string[] =
+    part.subDrafts?.find((sd) => sd.index === activeIndex)?.drafterIds ?? [];
+  const activeDrafterEntries = drafterEntries.filter(
+    (d) => activeDrafterIds.length === 0 || activeDrafterIds.includes(d.id)
+  );
 
   // Hosts
   const hostEntries: PersonEntry[] = [];
@@ -280,7 +286,7 @@ export function SpeedDraftLayout({
         </div>
 
         <div className="max-w-[332px]">
-          <EpisodeImage imagePath={draft.imagePath} title={draft.title} publicId={draft.publicId}/>
+          <EpisodeImage imagePath={draft.imagePath} title={draft.title} publicId={draft.publicId} />
         </div>
 
         <div className="font-oswald font-semibold text-[22px] text-sd-ink leading-[1.15] tracking-tight mb-3">
@@ -306,7 +312,7 @@ export function SpeedDraftLayout({
           </div>
         )}
 
-        {drafterEntries.length > 0 && (
+        {activeDrafterEntries.length > 0 && (
           <div className="border-t border-sd-ink/10 pt-4 mt-4">
             <SectionLabel>DRAFTERS</SectionLabel>
             <PersonList entries={drafterEntries} />
@@ -371,9 +377,8 @@ export function SpeedDraftLayout({
                 <Link
                   key={publicId}
                   href={`/drafts/${publicId}`}
-                  className={`border border-sd-blue text-sd-blue font-oswald text-[12px] tracking-wide px-3 py-2 hover:bg-sd-blue hover:text-white transition-colors ${
-                    direction === "next" ? "text-right" : "text-left"
-                  }`}
+                  className={`border border-sd-blue text-sd-blue font-oswald text-[12px] tracking-wide px-3 py-2 hover:bg-sd-blue hover:text-white transition-colors ${direction === "next" ? "text-right" : "text-left"
+                    }`}
                 >
                   {direction === "prev" ? `‹ ${title ?? "Previous"}` : `${title ?? "Next"} ›`}
                 </Link>
@@ -422,22 +427,21 @@ export function SpeedDraftLayout({
               container clips vertically too, so a per-tab negative margin would be cut off. */}
           <div className="sm:flex sm:items-end border-b-2 border-sd-ink">
             <div className="flex overflow-x-auto overscroll-x-contain scrollbar-none mb-[-2px]">
-            {tabs.map((tab) => {
-              const isActive = tab.index === activeIndex;
-              return (
-                <button
-                  key={tab.index}
-                  onClick={() => setActiveIndex(tab.index)}
-                  className={`shrink-0 whitespace-nowrap font-oswald font-bold text-[13px] tracking-wide px-4 sm:px-5 py-2.5 transition-colors border-t-2 border-l-2 border-r-2 ${
-                    isActive
-                      ? "bg-sd-ink text-white border-sd-ink"
-                      : "bg-white text-sd-ink/50 border-sd-ink/20 hover:text-sd-ink hover:border-sd-ink/50"
-                  }`}
-                >
-                  {tab.label.toUpperCase()}
-                </button>
-              );
-            })}
+              {tabs.map((tab) => {
+                const isActive = tab.index === activeIndex;
+                return (
+                  <button
+                    key={tab.index}
+                    onClick={() => setActiveIndex(tab.index)}
+                    className={`shrink-0 whitespace-nowrap font-oswald font-bold text-[13px] tracking-wide px-4 sm:px-5 py-2.5 transition-colors border-t-2 border-l-2 border-r-2 ${isActive
+                        ? "bg-sd-ink text-white border-sd-ink"
+                        : "bg-white text-sd-ink/50 border-sd-ink/20 hover:text-sd-ink hover:border-sd-ink/50"
+                      }`}
+                  >
+                    {tab.label.toUpperCase()}
+                  </button>
+                );
+              })}
             </div>
             <div className="hidden sm:block ml-auto pl-4 pb-2 shrink-0 font-mono text-[11px] text-sd-ink/50 self-end">
               {totalFinalPicks} PICKS TOTAL · {activeFinalPicks.length} HERE
