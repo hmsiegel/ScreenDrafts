@@ -1559,6 +1559,7 @@ export interface GameplaySubDraftSummary {
   subjectKind: number | null;
   subjectName: string | null;
   subjectImdbId: string | null;
+  drafterIds: string[]; // Empty: every participant in the draft part.
 }
 
 export interface GameplayBoostersChampionAssignment {
@@ -2040,7 +2041,8 @@ export async function createPredictionContestant(
 export async function addSubDraft(
   accessToken: string,
   draftPartPublicId: string,
-  index: number
+  index: number,
+  drafterPublicIds?: string[]
 ): Promise<string> {
   const res = await fetch(`${apiBase}/draft-parts/${draftPartPublicId}/sub-drafts`, {
     method: "POST",
@@ -2048,7 +2050,7 @@ export async function addSubDraft(
       Authorization: `Bearer ${accessToken}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ draftPartPublicId, index }),
+    body: JSON.stringify({ draftPartPublicId, index, drafterPublicIds }),
   });
 
   if (!res.ok) {

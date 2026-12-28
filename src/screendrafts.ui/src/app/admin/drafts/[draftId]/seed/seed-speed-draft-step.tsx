@@ -247,6 +247,11 @@ export function SeedSpeedDraftStep({ draft, participants, accessToken, onDone }:
   // not on GetSubDraftGameplayResponse — the sub-draft query never selects
   // subject_kind/name/imdb_id at all, only status/index/publicId.
   const currentSummary = subDrafts.find((s) => s.publicId === current.subDraftPublicId);
+  const drafterIds = (currentSummary?.drafterIds ?? []).map((id) => id.toLowerCase());
+  const roundParticipants =
+    drafterIds.length === 0
+      ? participants
+      : participants.filter((p) => drafterIds.includes(p.participantIdValue.toLowerCase()));
 
   return (
     <div className="space-y-6 max-w-2xl">
@@ -255,10 +260,10 @@ export function SeedSpeedDraftStep({ draft, participants, accessToken, onDone }:
           <li
             key={s.publicId}
             className={`px-3 py-1.5 text-[11px] font-mono tracking-widest uppercase rounded border ${s.publicId === current.subDraftPublicId
-                ? "bg-sd-ink text-white border-sd-ink"
-                : s.status === SUB_DRAFT_STATUS.Completed
-                  ? "bg-white text-sd-ink border-sd-ink/30"
-                  : "bg-sd-paper text-sd-ink/30 border-sd-ink/10"
+              ? "bg-sd-ink text-white border-sd-ink"
+              : s.status === SUB_DRAFT_STATUS.Completed
+                ? "bg-white text-sd-ink border-sd-ink/30"
+                : "bg-sd-paper text-sd-ink/30 border-sd-ink/10"
               }`}
           >
             Sub-Draft {s.index}
@@ -271,7 +276,7 @@ export function SeedSpeedDraftStep({ draft, participants, accessToken, onDone }:
         <SpeedDraftTriviaSection
           draft={draft}
           subDraftPublicId={current.subDraftPublicId}
-          participants={participants}
+          participants={roundParticipants}
           accessToken={accessToken}
           onSubmitted={refresh}
         />
@@ -283,7 +288,7 @@ export function SeedSpeedDraftStep({ draft, participants, accessToken, onDone }:
           subDraftPublicId={current.subDraftPublicId}
           triviaResults={current.triviaResults}
           positions={current.draftPositions}
-          participants={participants}
+          participants={roundParticipants}
           accessToken={accessToken}
           onAssigned={refresh}
         />
@@ -304,7 +309,7 @@ export function SeedSpeedDraftStep({ draft, participants, accessToken, onDone }:
           initialPicks={current.picks}
           draftPositions={current.draftPositions}
           totalPicks={totalPicks}
-          participants={participants}
+          participants={roundParticipants}
           accessToken={accessToken}
           subjectKind={currentSummary.subjectKind ?? 2}
           subjectName={currentSummary.subjectName}
@@ -902,6 +907,10 @@ function SpeedDraftPicksSection({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [suggestedSlot, suggestedParticipant?.participantIdValue, nextPlayOrder, touchedFor]);
 
+  const roundBalances = balances.filter((b) =>
+    participants.some((p) => p.participantIdValue.toLowerCase() === b.participantId.toLowerCase())
+  );
+
   // Only drafters with a veto left can be offered as the vetoer.
   const eligibleVetoers = participants.filter((participant) => {
     const balance = balances.find(
@@ -1081,9 +1090,9 @@ function SpeedDraftPicksSection({
       </div>
 
       {/* Vetoes remaining per drafter for this sub-draft */}
-      {balances.length > 0 && (
+      {roundBalances.length > 0 && (
         <div className="bg-white border border-sd-ink/10 rounded-sm flex flex-wrap divide-x divide-sd-ink/5">
-          {balances.map((b) => {
+          {roundBalances.map((b) => {
             const position = draftPositions.find(
               (pos) => pos.assignedParticipantId?.toLowerCase() === b.participantId.toLowerCase()
             );

@@ -72,6 +72,8 @@ interface SubDraftSubjectDraft {
   // Null for Word, which stays free text.
   subjectImdbId: string | null;
   subjectPhotoUrl: string | null;
+  // [Drafter A, Drafter B] public ids. Used only when more than 2 drafters are selected.
+  drafterPublicIds: [string, string];
 }
 
 function defaultSubDraftSubjects(): SubDraftSubjectDraft[] {
@@ -81,6 +83,7 @@ function defaultSubDraftSubjects(): SubDraftSubjectDraft[] {
     subjectName: "",
     subjectImdbId: null,
     subjectPhotoUrl: null,
+    drafterPublicIds: ["", ""],
   }));
 }
 
@@ -268,8 +271,7 @@ export default function CreateDraftForm({
   const [hosts, setHosts] = useState<SelectedHost[]>([]);
   const [hostSearch, setHostSearch] = useState("");
   const [selectedDrafterIds, setSelectedDrafterIds] = useState<Set<string>>(new Set());
-
-  // Draft-level policy flags — mirror edit-draft-form.tsx's Core Details fields exactly.
+  const [drafterNames, setDrafterNames] = useState<Map<string, string>>(new Map());  // Draft-level policy flags — mirror edit-draft-form.tsx's Core Details fields exactly.
   // Neither is in the initial createDraft() payload (CreateDraftCommand's exact shape
   // isn't something I have visibility into), so both are set via a follow-up updateDraft()
   // call right after creation, before anything is redirected to. Safe: UpdateDraftCommand's
@@ -494,7 +496,8 @@ export default function CreateDraftForm({
     );
   }
 
-  function toggleDrafter(id: string) {
+  function toggleDrafter(id: string, displayName?: string) {
+    if (displayName) setDrafterNames((prev) => new Map(prev).set(id, displayName));
     setSelectedDrafterIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id); else next.add(id);
@@ -526,7 +529,16 @@ export default function CreateDraftForm({
 
   const hasPrimaryHost = hosts.length === 0 || hosts.some((h) => h.role === "Primary");
   const isSpeedDraft = selectedDraftType?.name === "SpeedDraft";
-  const speedDraftHasValidRoster = selectedDrafterIds.size === 2 && selectedTeamIds.size === 0;
+  const speedDraftHasValidRoster = selectedDrafterIds.size >= 2 && selectedTeamIds.size === 0;
+  // More than 2 drafters: each sub-draft names its own pair, and everyone selected must play.
+  const needsPairs = isSpeedDraft && selectedDrafterIds.size > 2;
+  const pairedDrafterIds = new Set(subDraftSubjects.flatMap((s) => s.drafterPublicIds));
+  const speedDraftPairsFilled =
+    !needsPairs ||
+    (subDraftSubjects.every(({ drafterPublicIds: [a, b] }) =>
+      selectedDrafterIds.has(a) && selectedDrafterIds.has(b) && a !== b
+    ) &&
+      [...selectedDrafterIds].every((id) => pairedDrafterIds.has(id)));
   const hasAtLeastOneHost = hosts.length >= 1;
   const speedDraftSubjectsFilled = subDraftSubjects.every(
     (s) =>
@@ -565,7 +577,7 @@ export default function CreateDraftForm({
     hasPrimaryHost &&
     !hasPartialParticipants &&
     (!isSpeedDraft ||
-      (speedDraftHasValidRoster && hasAtLeastOneHost && speedDraftSubjectsFilled));
+      (speedDraftHasValidRoster && speedDraftPairsFilled && hasAtLeastOneHost && speedDraftSubjectsFilled));
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -601,7 +613,8 @@ export default function CreateDraftForm({
           // failing on a 0-vs-N mismatch. canSubmit blocks every other
           // mismatch, so any non-zero selection here is already a match.
           positions:
-            totalParticipants === 0 && !isSpeedDraft
+          // More than 2 speed drafters can't share one A/B board; each sub-draft has its own.
+            (totalParticipants === 0 && !isSpeedDraft) || needsPairs
               ? []
               : part.positions.map((p) => ({
                 name: p.name,
@@ -667,7 +680,12 @@ export default function CreateDraftForm({
           // the current state of the aggregate, and running them concurrently
           // risks two calls both seeing the same "not yet added" state.
           for (const subject of subDraftSubjects) {
-            const subDraftPublicId = await addSubDraft(accessToken, draftPart.publicId, subject.index);
+            const subDraftPublicId = await addSubDraft(
+              accessToken,
+              draftPart.publicId,
+              subject.index,
+              needsPairs ? subject.drafterPublicIds : undefined
+            );
             await setSubDraftSubject(
               accessToken,
               draftPart.publicId,
@@ -1141,10 +1159,11 @@ export default function CreateDraftForm({
 
       {isSpeedDraft && (
         <p
-          className={`text-sm font-mono ${speedDraftHasValidRoster ? "text-sd-ink/50" : "text-sd-red"
+          className={`text-sm font-mono ${speedDraftHasValidRoster && speedDraftPairsFilled ? "text-sd-ink/50" : "text-sd-red"
             }`}
         >
-          Speed Drafts need exactly 2 individual drafters (Drafter A / Drafter B) — no teams
+          Speed Drafts need at least 2 individual drafters — no teams. With more than 2, assign
+          a pair to each sub-draft below; everyone selected must play
           — currently {selectedDrafterIds.size} drafter
           {selectedDrafterIds.size !== 1 ? "s" : ""}
           {selectedTeamIds.size > 0
@@ -1259,7 +1278,9 @@ export default function CreateDraftForm({
           draft, not here. This just stages what the host will reveal. */}
       {isSpeedDraft && (
         <section>
-          <h2 className={SECTION_HEADING}>Sub-Draft Subjects</h2>
+          <h2 className={SECTION_HEADING}>
+            {needsPairs ? "Sub-Draft Subjects & Drafters" : "Sub-Draft Subjects"}
+          </h2>
           <p className="text-[11px] font-mono text-sd-ink/50 mb-4">
             Hidden from drafters until revealed live. Only hosts can see these before air.
           </p>
@@ -1332,6 +1353,41 @@ export default function CreateDraftForm({
                     />
                   )}
                 </div>
+                                {needsPairs && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:col-start-2 sm:col-span-2">
+                    {([0, 1] as const).map((slot) => {
+                      const selected = subject.drafterPublicIds[slot];
+                      const other = subject.drafterPublicIds[slot === 0 ? 1 : 0];
+                      return (
+                        <div key={slot}>
+                          <label className={LABEL}>Drafter {slot === 0 ? "A" : "B"}</label>
+                          <select
+                            className={SELECT}
+                            value={selectedDrafterIds.has(selected) ? selected : ""}
+                            onChange={(e) => {
+                              const next: [string, string] = [...subject.drafterPublicIds];
+                              next[slot] = e.target.value;
+                              setSubDraftSubjects((prev) =>
+                                prev.map((s, i) =>
+                                  i === idx ? { ...s, drafterPublicIds: next } : s
+                                )
+                              );
+                            }}
+                          >
+                            <option value="">— Select drafter —</option>
+                            {[...selectedDrafterIds]
+                              .filter((id) => id !== other)
+                              .map((id) => (
+                                <option key={id} value={id}>
+                                  {drafterNames.get(id) ?? id}
+                                </option>
+                              ))}
+                          </select>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             ))}
           </div>
