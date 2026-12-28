@@ -14754,6 +14754,7 @@ export interface AddRoleToUserRequest {
 export interface AddSubDraftRequest {
     draftPartPublicId?: string;
     index: number;
+    drafterPublicIds?: string[] | undefined;
 
     [key: string]: any;
 }
@@ -15827,6 +15828,7 @@ export interface GameplaySubDraftSummaryResponse {
     subjectKind?: number | undefined;
     subjectName?: string | undefined;
     subjectImdbId?: string | undefined;
+    drafterIds?: string[];
 
     [key: string]: any;
 }
@@ -16316,6 +16318,7 @@ export interface GetDraftSubDraftResponse {
     index?: number;
     subjectKind?: number;
     subjectName?: string;
+    drafterIds?: string[];
 
     [key: string]: any;
 }

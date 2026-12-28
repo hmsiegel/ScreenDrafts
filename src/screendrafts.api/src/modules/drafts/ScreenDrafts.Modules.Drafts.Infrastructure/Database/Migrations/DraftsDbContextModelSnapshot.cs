@@ -1040,6 +1040,14 @@ namespace ScreenDrafts.Modules.Drafts.Infrastructure.Database.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("draft_part_id");
 
+                    b.Property<Guid?>("DrafterOneId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("drafter_one_id");
+
+                    b.Property<Guid?>("DrafterTwoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("drafter_two_id");
+
                     b.Property<int>("Index")
                         .HasColumnType("integer")
                         .HasColumnName("index");

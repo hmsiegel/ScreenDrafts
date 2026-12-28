@@ -484,7 +484,9 @@ internal sealed class GetDraftQueryHandler(IDbConnectionFactory dbConnectionFact
         sd.draft_part_id AS PartId,
         sd.index AS {nameof(GetDraftSubDraftResponse.Index)},
         sd.subject_kind AS {nameof(GetDraftSubDraftResponse.SubjectKind)},
-        sd.subject_name AS {nameof(GetDraftSubDraftResponse.SubjectName)}
+        sd.subject_name AS {nameof(GetDraftSubDraftResponse.SubjectName)},
+        sd.drafter_one_id AS DrafterOneId,
+        sd.drafter_two_id AS DrafterTwoId
       FROM drafts.sub_drafts sd
       WHERE sd.draft_part_id = ANY(@partIds)
       ORDER BY sd.draft_part_id, sd.index ASC;
@@ -494,10 +496,12 @@ internal sealed class GetDraftQueryHandler(IDbConnectionFactory dbConnectionFact
       Guid PartId,
       int Index,
       int SubjectKind,
-      string SubjectName
+      string SubjectName,
+      Guid? DrafterOneId,
+      Guid? DrafterTwoId
     )>(new CommandDefinition(subDraftSql, new { partIds }));
 
-    foreach (var (partId, index, subjectKind, subjectName) in subDraftRows)
+    foreach (var (partId, index, subjectKind, subjectName, oneId, twoId) in subDraftRows)
     {
       if (!partMap.TryGetValue(partId, out var part))
       {
@@ -509,6 +513,7 @@ internal sealed class GetDraftQueryHandler(IDbConnectionFactory dbConnectionFact
           Index = index,
           SubjectKind = subjectKind,
           SubjectName = subjectName,
+          DrafterIds = oneId is { } one && twoId is { } two ? [one, two] : [],
         }
       );
     }

@@ -30,7 +30,7 @@ interface Props {
   accessToken: string;
   selectedDrafterIds: Set<string>;
   selectedTeamIds: Set<string>;
-  onToggleDrafter: (id: string) => void;
+  onToggleDrafter: (id: string, displayName?: string) => void;
   onToggleTeam: (id: string) => void;
   initialParticipants?: InitialParticipant[];
 }
@@ -116,7 +116,7 @@ export function ParticipantsSection({
       next.set(id, displayName);
       return next;
     });
-    onToggleDrafter(id);
+    onToggleDrafter(id, displayName);
   }
 
   function handleToggleTeam(id: string, name: string) {

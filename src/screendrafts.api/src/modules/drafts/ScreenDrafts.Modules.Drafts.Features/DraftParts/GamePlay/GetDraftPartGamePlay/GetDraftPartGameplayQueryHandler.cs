@@ -382,7 +382,9 @@ internal sealed class GetDraftPartGameplayQueryHandler(
         sd.status                       AS {nameof(SubDraftRow.Status)},
         sd.subject_kind                 AS {nameof(SubDraftRow.SubjectKind)},
         sd.subject_name                 AS {nameof(SubDraftRow.SubjectName)},
-        sd.subject_imdb_id               AS {nameof(SubDraftRow.SubjectImdbId)}
+        sd.subject_imdb_id              AS {nameof(SubDraftRow.SubjectImdbId)},
+        sd.drafter_one_id               AS {nameof(SubDraftRow.DrafterOneId)},
+        sd.drafter_two_id               AS {nameof(SubDraftRow.DrafterTwoId)}
       FROM drafts.sub_drafts sd
       JOIN drafts.draft_parts dp ON dp.id = sd.draft_part_id
       WHERE dp.public_id = @DraftPartPublicId
@@ -703,6 +705,7 @@ internal sealed class GetDraftPartGameplayQueryHandler(
               SubjectKind = hideSubject ? null : sd.SubjectKind,
               SubjectName = hideSubject ? null : sd.SubjectName,
               SubjectImdbId = hideSubject ? null : sd.SubjectImdbId,
+              DrafterIds = sd is { DrafterOneId: { } one, DrafterTwoId: { } two } ? [one, two] : [],
             };
           }),
         ],
@@ -827,7 +830,9 @@ internal sealed class GetDraftPartGameplayQueryHandler(
     int Status,
     int? SubjectKind,
     string? SubjectName,
-    string? SubjectImdbId
+    string? SubjectImdbId,
+    Guid? DrafterOneId,
+    Guid? DrafterTwoId
   );
 
   private static int[] ParsePicks(string picks) =>

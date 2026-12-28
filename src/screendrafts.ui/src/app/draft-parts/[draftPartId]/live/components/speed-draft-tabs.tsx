@@ -15,6 +15,7 @@ interface SubDraftSummary {
   subjectKind: number | null;
   subjectName: string | null;
   subjectImdbId: string | null;
+  drafterIds?: string[]; // Empty: every participant in the draft part.
 }
 
 interface DraftPositionDetail {
@@ -651,10 +652,11 @@ function TriviaWinnerPicker({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Speed Drafts are always exactly 2 participants — reuse the main
-  // gameplay payload's list rather than fetching sub-draft-scoped
-  // participants (there's no such thing; participants are DraftPart-level).
-  const participants = gameplay.participants ?? [];
+  // Participants are DraftPart-level; narrow to this sub-draft's pair when it has one.
+  const drafterIds = summary.drafterIds ?? [];
+  const participants = (gameplay.participants ?? []).filter(
+    (p) => drafterIds.length === 0 || drafterIds.includes(p.participantId ?? ''),
+  );
 
   async function handleWinner(winnerId: string) {
     if (submitting || participants.length !== 2) return;

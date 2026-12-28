@@ -79,9 +79,9 @@ internal sealed class AdvanceSubDraftCommandHandler(
 
     if (nexSubDraft is not null)
     {
-      foreach (var participant in draftPart.Participants)
+      // Only the next pair: re-initializing anyone else would wipe their used-veto counts.
+      foreach (var (participant, remainder) in remainders)
       {
-        var remainder = remainders.GetValueOrDefault(participant, 0);
         var initResult = draftPart.InitializeParticipantVetoes(
           participant: participant,
           startingVetoes: 1,
