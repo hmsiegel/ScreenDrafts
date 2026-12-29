@@ -36,7 +36,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  DOTNET_VERSION: "10.x"
+  DOTNET_VERSION: "11.x"
 
 jobs:
   build-api:

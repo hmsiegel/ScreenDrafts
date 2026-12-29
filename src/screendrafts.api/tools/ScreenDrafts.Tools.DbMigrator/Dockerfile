@@ -1,10 +1,10 @@
 # The SDK stage always runs on the build machine's own CPU ($BUILDPLATFORM).
 # dotnet cross-compiles for the target CPU, so the arm64 image needs no emulation here.
-ARG DOTNET_VERSION=10.0
+ARG DOTNET_VERSION=11.0
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:$DOTNET_VERSION AS build
 ARG BUILD_CONFIGURATION=Release
 ARG TARGETARCH
-ARG APP_TFM=net10.0
+ARG APP_TFM=net11.0
 WORKDIR /src
 
 COPY . .

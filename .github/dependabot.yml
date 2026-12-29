@@ -29,7 +29,7 @@ updates:
       docker-images:
         patterns: ["*"]
     ignore:
-      # Staying on .NET 10; move to 11 deliberately, with TargetFramework and CI.
+      # Moving to .NET 11
       - dependency-name: "dotnet/*"
         update-types: ["version-update:semver-major"]
 

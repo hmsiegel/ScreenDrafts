@@ -1,4 +1,4 @@
-ARG DOTNET_VERSION=10.0
+ARG DOTNET_VERSION=11.0
 FROM mcr.microsoft.com/dotnet/aspnet:$DOTNET_VERSION AS base
 
 RUN apt-get update \
@@ -16,7 +16,7 @@ EXPOSE 8081
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:$DOTNET_VERSION AS build
 ARG BUILD_CONFIGURATION=Release
 ARG TARGETARCH
-ARG APP_TFM=net10.0
+ARG APP_TFM=net11.0
 WORKDIR /src
 COPY . .
 RUN case "$TARGETARCH" in \
