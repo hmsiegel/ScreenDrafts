@@ -14,7 +14,7 @@
       "groupSlug": "dotnet-minor-patch"
     },
     {
-      "description": "Majors (EF Core 11, etc.) wait on the Dependency Dashboard until you tick them. Staying on .NET 10.",
+      "description": "Majors (EF Core 11, etc.) wait on the Dependency Dashboard until you tick them. Moving to .NET 11.",
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true
     },

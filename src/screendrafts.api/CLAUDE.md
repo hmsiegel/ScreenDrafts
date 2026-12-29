@@ -62,7 +62,7 @@ dotnet ef migrations add <MigrationName> --project src/modules/drafts/ScreenDraf
 ## Architecture
 
 ### Modular Monolith
-The solution is a .NET 10 modular monolith. Each module is completely self-contained with its own domain, data access, and API surface.
+The solution is a .NET 11 modular monolith. Each module is completely self-contained with its own domain, data access, and API surface.
 
 **Modules** (under `src/modules/`):
 - `administration` — admin-level configuration
@@ -144,7 +144,7 @@ Sensitive development settings (connection strings, secrets) go in `appsettings.
 ### Build Constraints
 - `TreatWarningsAsErrors=true` globally — all compiler warnings break the build.
 - `SonarAnalyzer.CSharp` is enabled on all projects. Fix Sonar issues before committing.
-- Target framework: `net10.0`. SDK: `10.0.101`.
+- Target framework: `net11.0`. SDK: `11.0.101`.
 - Central package management via `Directory.Packages.props` — do not add version attributes to individual `<PackageReference>` elements; add/update versions only in `Directory.Packages.props`.
 
 ### Testing Conventions
