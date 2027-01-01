@@ -255,7 +255,7 @@ services:
   # localhost (use an SSH tunnel). Never publish it on a public address.
   # Needs /opt/screendrafts/dozzle/data/users.yml before it starts (see infrastructure/README.md).
   screendrafts.dozzle:
-    image: amir20/dozzle:v11.6.6
+    image: amir20/dozzle:v11.6.7
     restart: unless-stopped
     environment:
       DOZZLE_NO_ANALYTICS: 'true'
